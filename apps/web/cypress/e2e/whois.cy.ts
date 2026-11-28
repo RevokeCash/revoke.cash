@@ -2,21 +2,12 @@ import { ChainId } from '@revoke.cash/core/chains/ids';
 import { Selectors, TEST_URL } from 'cypress/support/utils';
 
 // This depends on me keeping these domains registered
-const RESULTION_FIXTURES = [
-  'kalis.eth',
-  'kalis.crypto',
-  'kalis.avax',
-  'KaLiS.ETh',
-  'KAlis.cryptO',
-  'kALis.AVaX',
-  'misTer.blockchAIN',
-];
+const RESULTION_FIXTURES = ['kalis.eth', 'kalis.crypto', 'KaLiS.ETh', 'KAlis.cryptO', 'misTer.blockchAIN'];
 
 // This depends on people keeping these domains registered
 const REVERSE_RESOLUTION_FIXTURES = [
   ['0xe126b3E5d052f1F575828f61fEBA4f4f2603652a', 'kalis.eth'],
   ['0x16959Ac6E43f509F9d16De76B3B6f60D908BF816', 'apocalypticbear.x'],
-  ['0xc6fED32F84fca103E946eB21Ad16fD7887a3CEc5', 'coconaut.avax'],
 ];
 
 // This depends on me keeping open approvals to these spenders. Permit2 comes from an all-chains label (chain 0),

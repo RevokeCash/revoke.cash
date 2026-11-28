@@ -1,8 +1,8 @@
 import { getChainName, isSupportedChain, ROUNDED_DOWN_NETWORK_COUNT } from '@revoke.cash/core/chains';
 import { isNullish } from '@revoke.cash/core/utils';
 import { shortenAddress } from '@revoke.cash/core/utils/formatting';
-import { getAddressAndDomainName } from '@revoke.cash/core/whois';
 import AllowancesPageContent from 'components/allowances/dashboard/AllowancesPageContent';
+import { getCachedAddressAndDomainName } from 'lib/utils/whois.server';
 import type { Metadata, NextPage } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
@@ -26,7 +26,7 @@ export const generateMetadata = async ({ params, searchParams }: Props): Promise
 
   const t = await getTranslations({ locale });
 
-  const { address, domainName } = await getAddressAndDomainName(addressOrName);
+  const { address, domainName } = await getCachedAddressAndDomainName(addressOrName);
   const addressDisplay = domainName ?? shortenAddress(address)!;
 
   const searchChainIdNumber = Number(searchChainId || 1);

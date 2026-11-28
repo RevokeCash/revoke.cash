@@ -56,11 +56,6 @@ const tags = {
       {children}
     </Href>
   ),
-  'avvy-link': (children: ReactNode) => (
-    <Href href="https://avvy.domains" className="font-medium" underline="hover" html external>
-      {children}
-    </Href>
-  ),
   'wei-link': (children: ReactNode) => (
     <Href href="https://wei.domains" className="font-medium" underline="hover" html external>
       {children}

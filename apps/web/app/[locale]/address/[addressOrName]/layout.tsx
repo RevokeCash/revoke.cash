@@ -2,12 +2,12 @@ import {
   getActivePremiumEntitlementsWithSingleRetry,
   summarizeEntitlements,
 } from '@revoke.cash/core/premium/entitlements';
-import { getAddressAndDomainName } from '@revoke.cash/core/whois';
 import CrispViewedAddress from 'app/CrispViewedAddress';
 import SharedLayout from 'app/layouts/SharedLayout';
 import AddressPageExperience from 'components/address/AddressPageExperience';
 import { AddressIdentityContextProvider } from 'lib/hooks/page-context/AddressIdentityContext';
 import NextIntlClientProvider from 'lib/i18n/NextIntlClientProvider';
+import { getCachedAddressAndDomainName } from 'lib/utils/whois.server';
 import { notFound } from 'next/navigation';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -28,7 +28,7 @@ const AddressPageLayout = async ({ params, children }: Props) => {
 
   const messages = await getMessages({ locale });
 
-  const { address, domainName } = await getAddressAndDomainName(addressOrName);
+  const { address, domainName } = await getCachedAddressAndDomainName(addressOrName);
   if (!address) notFound();
 
   // The address page falls back to the free experience when the entitlement lookup fails

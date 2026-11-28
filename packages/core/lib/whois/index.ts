@@ -1,10 +1,9 @@
-import { AVVY_DOMAINS_ABI, UNSTOPPABLE_DOMAINS_ABI, WEI_DOMAINS_ABI } from '@revoke.cash/core/abis';
+import { UNSTOPPABLE_DOMAINS_ABI, WEI_DOMAINS_ABI } from '@revoke.cash/core/abis';
 import { createViemPublicClientForChain } from '@revoke.cash/core/chains';
 import { ChainId } from '@revoke.cash/core/chains/ids';
 import {
   ADDRESS_ZERO,
   ALCHEMY_API_KEY,
-  AVVY_DOMAINS_ADDRESS,
   GWEI_DOMAINS_ADDRESS,
   UNSTOPPABLE_DOMAINS_ETH_ADDRESS,
   UNSTOPPABLE_DOMAINS_POLYGON_ADDRESS,
@@ -12,6 +11,7 @@ import {
 } from '@revoke.cash/core/constants';
 import type { RiskFactor } from '@revoke.cash/core/risk';
 import type { Nullable } from '@revoke.cash/core/types';
+import { SECOND } from '@revoke.cash/core/utils/time';
 import { UNSTOPPABLE_TLDS } from '@revoke.cash/core/whois/unstoppable-tlds';
 import ky from 'ky';
 import { type Address, getAddress, isAddress, type PublicClient } from 'viem';
@@ -22,18 +22,21 @@ export interface SpenderData {
   riskFactors?: Array<RiskFactor>;
 }
 
-// Note that we do not use the official UD or Avvy resolution libraries below because they are big and use Ethers.js
+const NAME_SERVICE_HTTP_OPTIONS = { timeout: 5 * SECOND, retryCount: 1 };
 
 const GlobalClients = {
   ETHEREUM: createViemPublicClientForChain(
     ChainId.Ethereum,
     `https://eth-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+    undefined,
+    NAME_SERVICE_HTTP_OPTIONS,
   )!,
   POLYGON: createViemPublicClientForChain(
     ChainId.Polygon,
     `https://polygon-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+    undefined,
+    NAME_SERVICE_HTTP_OPTIONS,
   )!,
-  AVALANCHE: createViemPublicClientForChain(ChainId.Avalanche, 'https://api.avax.network/ext/bc/C/rpc')!,
 } as const;
 
 // No catch: a failed request (a 403 without an API session, a 5xx) reaches React Query as an error, so it is not cached
@@ -118,40 +121,6 @@ export const resolveUnsName = async (unsName?: string): Promise<Address | null> 
   }
 };
 
-export const lookupAvvyName = async (address?: Address): Promise<Nullable<string>> => {
-  if (!address) return null;
-
-  try {
-    const name = await GlobalClients.AVALANCHE.readContract({
-      abi: AVVY_DOMAINS_ABI,
-      address: AVVY_DOMAINS_ADDRESS,
-      functionName: 'reverseResolveEVMToName',
-      args: [address],
-    });
-
-    return name || null;
-  } catch {
-    return null;
-  }
-};
-
-export const resolveAvvyName = async (avvyName?: string): Promise<Address | null> => {
-  if (!avvyName) return null;
-
-  try {
-    const address = await GlobalClients.AVALANCHE.readContract({
-      abi: AVVY_DOMAINS_ABI,
-      address: AVVY_DOMAINS_ADDRESS,
-      functionName: 'resolveStandard',
-      args: [avvyName, 3n],
-    });
-
-    return getAddress(address?.toLowerCase()) || null;
-  } catch {
-    return null;
-  }
-};
-
 // Wei Name Service (.wei) and Gwei Name Service (.gwei) share the same contract interface
 export const lookupWeiName = async (address?: Address): Promise<Nullable<string>> => {
   return lookupWeiDomainsName(WEI_DOMAINS_ADDRESS, address);
@@ -210,13 +179,10 @@ const resolveWeiDomainsName = async (contractAddress: Address, name?: string): P
 export const lookupDomainName = async (address: Address) => {
   try {
     const unsNamePromise = lookupUnsName(address);
-    const avvyNamePromise = lookupAvvyName(address);
     const weiNamePromise = lookupWeiName(address);
     const gweiNamePromise = lookupGweiName(address);
     const ensName = await lookupEnsName(address);
-    return (
-      ensName ?? (await unsNamePromise) ?? (await avvyNamePromise) ?? (await weiNamePromise) ?? (await gweiNamePromise)
-    );
+    return ensName ?? (await unsNamePromise) ?? (await weiNamePromise) ?? (await gweiNamePromise);
   } catch {
     return null;
   }
@@ -228,8 +194,6 @@ export const parseInputAddress = async (inputAddressOrName: string): Promise<Add
   const tld = parts.length > 1 ? parts.pop() : null;
 
   if (tld) {
-    // Avvy Domains
-    if (tld === 'avax') return resolveAvvyName(sanitisedInput);
     // Wei Name Service
     if (tld === 'wei') return resolveWeiName(sanitisedInput);
     // Gwei Name Service

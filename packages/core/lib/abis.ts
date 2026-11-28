@@ -95,11 +95,6 @@ export const UNSTOPPABLE_DOMAINS_ABI = parseAbi([
   'function reverseNameOf(address addr) external view returns (string memory)',
 ]);
 
-export const AVVY_DOMAINS_ABI = parseAbi([
-  'function resolveStandard(string calldata name, uint256 key) external view returns (string memory)',
-  'function reverseResolveEVMToName(address addy) external view returns (string memory preimage)',
-]);
-
 // Shared by Wei Name Service (.wei) and Gwei Name Service (.gwei)
 export const WEI_DOMAINS_ABI = parseAbi([
   'function resolve(uint256 tokenId) external view returns (address)',
