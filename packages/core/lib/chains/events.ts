@@ -1,4 +1,3 @@
-import { AGW_SESSIONS_ABI } from '@revoke.cash/core/abis';
 import blocksCache from '@revoke.cash/core/cache/blocks';
 import eventsCache from '@revoke.cash/core/cache/events';
 import { createViemPublicClientForChain, type DocumentedChainId, getChainName } from '@revoke.cash/core/chains';
@@ -8,13 +7,12 @@ import { EventDataSourceOutOfSyncError } from '@revoke.cash/core/events/errors';
 import { buildTokenEventFilters } from '@revoke.cash/core/events/filters';
 import { processErc721ApprovalEvents, removeLoneRevokeEvents } from '@revoke.cash/core/events/processing';
 import type { LogsProvider } from '@revoke.cash/core/events/providers';
-import { addressToTopic, sortTokenEventsChronologically } from '@revoke.cash/core/events/utils';
-import { parseSessionCreatedLog, type SessionCreatedEvent } from '@revoke.cash/core/sessions';
+import { sortTokenEventsChronologically } from '@revoke.cash/core/events/utils';
 import { fetchTokenLabel, getEventTokenReference, getTokenMetadata } from '@revoke.cash/core/tokens';
 import { deduplicateArray, isNullish } from '@revoke.cash/core/utils';
 import { isSpamError, isTransientError, stringifyError } from '@revoke.cash/core/utils/errors';
 import { mapAsync, withTimeout } from '@revoke.cash/core/utils/promises';
-import { type Address, getAbiItem, type PublicClient, toEventSelector } from 'viem';
+import type { Address, PublicClient } from 'viem';
 import { addThousandsSeparators } from '../utils/formatting';
 import { SECOND } from '../utils/time';
 
@@ -203,40 +201,4 @@ const enrichTokenEvents = async (
   );
 
   return sortTokenEventsChronologically(enrichedEvents).reverse();
-};
-
-export const getSessionEvents = async (
-  chainId: DocumentedChainId,
-  address: Address,
-  logsProvider: LogsProvider,
-): Promise<SessionCreatedEvent[]> => {
-  if (chainId !== ChainId.Abstract) {
-    throw new Error('Sessions are only supported on Abstract');
-  }
-
-  // If the address is an EOA and has no transactions, we can skip fetching events for efficiency. Note that all deployed contracts have a nonce of >= 1
-  // See https://eips.ethereum.org/EIPS/eip-161
-  const chainName = getChainName(chainId);
-  const publicClient = createViemPublicClientForChain(chainId);
-  const nonce = await publicClient.getTransactionCount({ address });
-  if (nonce === 0) {
-    console.log(`${chainName}: Skipping event fetching for EOA with no transactions (${address})`);
-    return [];
-  }
-
-  const { fromBlock, toBlock } = await getEventPrerequisites(chainId, logsProvider);
-
-  const eventSelector = toEventSelector(getAbiItem({ abi: AGW_SESSIONS_ABI, name: 'SessionCreated' }));
-  const addressTopic = addressToTopic(address);
-
-  const sessionEvents = await eventsCache.getLogs(
-    logsProvider,
-    { topics: [eventSelector, addressTopic], fromBlock, toBlock },
-    chainId,
-    'SessionCreated',
-  );
-
-  const parsedEvents = sessionEvents.map((log) => parseSessionCreatedLog(log, chainId));
-
-  return parsedEvents;
 };

@@ -100,7 +100,6 @@ const OPENSEA_CHAINS: OpenSeaChain[] = [
   { chainId: 80094, chainSlug: 'bera_chain' },
   { chainId: 360, chainSlug: 'shape' },
   { chainId: 130, chainSlug: 'unichain' },
-  { chainId: 2741, chainSlug: 'abstract' },
   { chainId: 999, chainSlug: 'hyperevm' },
   { chainId: 5031, chainSlug: 'somnia' },
   { chainId: 143, chainSlug: 'monad' },

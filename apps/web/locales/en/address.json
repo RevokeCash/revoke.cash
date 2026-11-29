@@ -80,12 +80,8 @@
     "chain": "Network",
     "date": "Date",
     "event_type": "Event Type",
-    "expiration": "Expiration",
     "last_checked": "Last Checked",
     "last_updated": "Last Updated",
-    "policy_type": "Permission Type",
-    "session_hash": "Session Identifier",
-    "signer": "Authorized Signer",
     "spender": "Approved Spender",
     "status": "Status",
     "transaction": "Transaction",
@@ -102,7 +98,7 @@
     "status_loaded": "loaded",
     "status_loading": "loading",
     "title": "Approval History",
-    "transfer_support_tooltip": "Approved Transfer detection is not supported on some networks, including zkSync Era, Abstract, and Scroll.",
+    "transfer_support_tooltip": "Approved Transfer detection is not supported on some networks, including zkSync Era and Scroll.",
     "upsell": {
       "cta": "Discover Premium",
       "description": "Premium shows transfers that were executed through your token approvals, with the exact spender that moved them.",
@@ -119,12 +115,6 @@
     "connected": "Connected",
     "nft": "NFT",
     "not_connected": "Not Connected",
-    "policy_type": {
-      "all": "Transfers & Calls",
-      "calls": "Contract Calls",
-      "none": "None",
-      "transfers": "Transfers"
-    },
     "token": "Token"
   },
   "meta": {
@@ -135,8 +125,7 @@
     "allowances": "Approvals",
     "delegations": "Delegations",
     "exploits": "Exploits",
-    "history": "History",
-    "sessions": "Sessions"
+    "history": "History"
   },
   "permit2": {
     "expiration": "Expires {inTime}"
@@ -179,24 +168,6 @@
   "search": {
     "history": "Search by Spender or Token",
     "spender": "Search by Spender"
-  },
-  "sessions": {
-    "info": {
-      "description": "Sessions are a permissions system similar to token approvals, but with a few key differences. While token approvals specify a permission for an address to take tokens from your wallet, sessions can be used to specify a permission for another address to sign specific transactions on your behalf when interacting with smart contracts. These sessions are currently only available on Abstract when using the <i>Abstract Global Wallet</i>, but might be available on other chains in the future.",
-      "title": "What Are Sessions?"
-    },
-    "table": {
-      "none_found": "No sessions found",
-      "title": "Active Sessions"
-    },
-    "tooltips": {
-      "policy_type": {
-        "all": "This session is authorized to call {callPoliciesCount} different functions and transfer tokens to {transferPoliciesCount} different addresses",
-        "calls": "This session is authorized to call {callPoliciesCount} different functions",
-        "none": "This session has no permissions",
-        "transfers": "This session is authorized to transfer tokens to {transferPoliciesCount} different addresses"
-      }
-    }
   },
   "sorting": {
     "columns": {

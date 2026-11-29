@@ -80,12 +80,8 @@
     "chain": "ネットワーク",
     "date": "日付",
     "event_type": "イベントの種類",
-    "expiration": "有効期限",
     "last_checked": "最終確認日",
     "last_updated": "最終更新日",
-    "policy_type": "許可タイプ",
-    "session_hash": "セッション識別子",
-    "signer": "承認済み署名者",
     "spender": "承認済み支出者",
     "status": "ステータス",
     "transaction": "トランザクション",
@@ -102,7 +98,7 @@
     "status_loaded": "読み込み済み",
     "status_loading": "読み込み中",
     "title": "承認履歴",
-    "transfer_support_tooltip": "一部のネットワーク(zkSync Era、Abstract、Scrollなど)では、承認済みの転送の検出に対応していません。",
+    "transfer_support_tooltip": "一部のネットワーク(zkSync Era、Scrollなど)では、承認済みの転送の検出に対応していません。",
     "upsell": {
       "cta": "プレミアムを詳しく見る",
       "description": "プレミアムでは、トークン承認を通じて実行された転送を、実際にトークンを動かした支出者とあわせて確認できます。",
@@ -119,12 +115,6 @@
     "connected": "接続中",
     "nft": "NFT",
     "not_connected": "未接続",
-    "policy_type": {
-      "all": "トランスファー&コール",
-      "calls": "コントラクトコール",
-      "none": "なし",
-      "transfers": "トランスファー"
-    },
     "token": "トークン"
   },
   "meta": {
@@ -135,8 +125,7 @@
     "allowances": "許可",
     "delegations": "委任",
     "exploits": "エクスプロイト",
-    "history": "履歴",
-    "sessions": "セッション"
+    "history": "履歴"
   },
   "permit2": {
     "expiration": "{inTime}に期限が切れます"
@@ -179,24 +168,6 @@
   "search": {
     "history": "支出者またはトークンで検索する",
     "spender": "支出者で検索する"
-  },
-  "sessions": {
-    "info": {
-      "description": "セッションはトークン承認に似た権限システムですが、いくつかの重要な違いがあります。トークン承認では、あるアドレスがウォレットからトークンを取得する権限を指定しますが、セッションでは、スマートコントラクトとやり取りする際に、別のアドレスがユーザーに代わって特定のトランザクションに署名する権限を指定できます。これらのセッションは現在、<i>Abstract Global Wallet</i>を使用する場合はAbstractでのみ利用可能ですが、将来的には他のチェーンでも利用できるようになるかもしれません。",
-      "title": "セッションとは何ですか。"
-    },
-    "table": {
-      "none_found": "セッションは見つかりませんでした",
-      "title": "アクティブセッション"
-    },
-    "tooltips": {
-      "policy_type": {
-        "all": "このセッションには、{callPoliciesCount}個の異なる関数を呼び出し、{transferPoliciesCount}個の異なるアドレスにトークンを転送する権限があります。",
-        "calls": "このセッションには、{callPoliciesCount}個の異なる関数を呼び出す権限があります。",
-        "none": "このセッションには権限がありません。",
-        "transfers": "このセッションには、{transferPoliciesCount}個の異なるアドレスにトークンを転送する権限があります。"
-      }
-    }
   },
   "sorting": {
     "columns": {

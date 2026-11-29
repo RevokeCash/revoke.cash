@@ -46,7 +46,6 @@ export const CHAIN_SELECT_MAINNETS = [
   ChainId.Rollux,
   ChainId.Scroll,
   ChainId.RISE,
-  ChainId.Abstract,
   ChainId.FlowEVM,
   ChainId.Soneium,
   ChainId.Celo,
@@ -71,7 +70,6 @@ export const CHAIN_SELECT_MAINNETS = [
   ChainId.HyperEVM,
   ChainId.Somnia,
   ChainId.TelosEVM,
-  ChainId.ZetaChain,
   ChainId.Boba,
   ChainId.Shido,
   ChainId.Doma,
@@ -108,22 +106,6 @@ export const ROUNDED_DOWN_NETWORK_COUNT = Math.floor(CHAIN_SELECT_MAINNETS.lengt
 const ETH: NativeCurrency = { name: 'Ether', symbol: 'ETH', decimals: 18 };
 
 export const CHAINS = {
-  [ChainId.Abstract]: new Chain({
-    type: SupportType.PROVIDER,
-    chainId: ChainId.Abstract,
-    name: 'Abstract',
-    nativeCurrency: ETH,
-    coingeckoNetworkId: 'abstract',
-    coingeckoAssetPlatformId: 'abstract',
-    logoUrl: '/assets/images/vendor/chains/abstract.jpg',
-    infoUrl: 'https://abs.xyz',
-    explorerUrl: 'https://abscan.org',
-    rpc: {
-      main: `https://abstract-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
-      free: 'https://api.mainnet.abs.xyz',
-    },
-    deployedContracts: { multicall3: { address: '0xAa4De41dba0Ca5dCBb288b7cC6b708F3aaC759E7', blockCreated: 5288 } },
-  }),
   [ChainId.Animechain]: new Chain({
     type: SupportType.PROVIDER,
     chainId: ChainId.Animechain,
@@ -1610,22 +1592,6 @@ export const CHAINS = {
       main: `https://lb.drpc.live/xdc/${DRPC_API_KEY}`,
       free: 'https://rpc.ankr.com/xdc',
     },
-  }),
-  [ChainId.ZetaChain]: new Chain({
-    type: SupportType.BLOCKSCOUT,
-    chainId: ChainId.ZetaChain,
-    name: 'ZetaChain',
-    nativeCurrency: { name: 'Zeta', symbol: 'ZETA', decimals: 18 },
-    nativeTokenCoingeckoId: 'zetachain',
-    coingeckoNetworkId: 'zetachain',
-    logoUrl: '/assets/images/vendor/chains/zetachain.svg',
-    infoUrl: 'https://zetachain.com/docs',
-    explorerUrl: 'https://zetascan.com',
-    rpc: {
-      main: `https://zetachain-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
-      free: 'https://zetachain-evm.blockpi.network/v1/rpc/public',
-    },
-    deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 1632781 } },
   }),
   [ChainId.ZkSyncEra]: new Chain({
     type: SupportType.PROVIDER,

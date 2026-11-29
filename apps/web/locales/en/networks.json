@@ -5,7 +5,6 @@
   "learn_more": "Learn more about {chainName} on <info-link>its website</info-link>.",
   "native_token": "The native token of {chainName} is {nativeToken}.",
   "networks": {
-    "abstract": "Abstract is a Layer 2 scaling solution for Ethereum. It is built using zkSync's ZK Stack, which means that it uses zkEVM technology. Abstract is focused on building a network that can attract consumers from outside of the crypto space and comes with several key features, such as its native account abstraction and Abstract Global Wallet.",
     "animechain": "Animechain is a blockchain that was created for the anime ecosystem by the team behind the Azuki NFT collection. It uses ANIME as its native token, which also powers the community platform Anime.com. It is built using Arbitrum's Orbit framework with settlement on Arbitrum One, a Layer 2 scaling solution for Ethereum.",
     "apechain": "ApeChain is a Layer 2 blockchain that is created to be the dedicated infrastructure layer for the ApeCoin ecosystem. It uses APE as its native token to enhance its utility, and it offers native yield for several important assets. It is built using Arbitrum's Orbit framework with settlement on Arbitrum One, a Layer 2 scaling solution for Ethereum.",
     "arbitrum": "Arbitrum is a Layer 2 scaling solution for Ethereum. Arbitrum is an optimistic rollup, which means that it periodically submits batches of transaction data to the Ethereum mainnet. This results in cheaper and faster transactions than if the transactions would be executed on Ethereum directly. It one of the most popular Layer 2 solutions for Ethereum, and its adoption has skyrocketed in 2023.",
@@ -82,7 +81,6 @@
     "viction": "Viction is a Layer 1 blockchain using a Proof of Stake consensus mechanism. Its design is based on having a network of separate \"app chains\", anchored by a common settlement on the Viction base chain.",
     "world-chain": "World Chain is an Layer 2 blockchain built around the World Coin ecosystem. It provides free gas fees for all humans verified on the World Coin platform. World Chain is built on Optimism's Open Source OP Stack, so just like Optimism it uses optimistic rollup technology.",
     "xdc": "XDC is a Layer 1 blockchain with a consensus mechanism based on Delegated Proof of Stake. It is focused on providing fast and low-cost transactions for the tokenization of real-world assets and enterprise use cases.",
-    "zetachain": "ZetaChain is a Layer 1 blockchain with a consensus mechanism based on Proof of Stake that is currently in development. It aims to provide infrastructure for developers to build cross-chain applications connecting to other EVM chains and non-EVM chains alike.",
     "zksync-era": "zkSync Era is a Layer 2 scaling solution and one of the first projects to use the novel zkEVM technology. This technology offers very low fees while maintaining strong security guarantees through the use of zero-knowledge proofs. zkSync previously created zkSync Lite, which was an early version of zkRollup technology that was not yet EVM compatible. zkSync Era is the next iteration, adding full EVM support."
   },
   "title": "What Is {chainName}?"

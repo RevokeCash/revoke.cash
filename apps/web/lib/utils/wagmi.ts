@@ -1,4 +1,3 @@
-import { abstractWalletConnector } from '@abstract-foundation/agw-react/connectors';
 import { toPrivyWalletConnector } from '@privy-io/cross-app-connect/rainbow-kit';
 import {
   createViemPublicClientForChain,
@@ -10,8 +9,6 @@ import type { Chain } from 'viem';
 import { createConfig } from 'wagmi';
 import { coinbaseWallet, injected, safe, walletConnect } from 'wagmi/connectors';
 
-// The Abstract connector always registers itself with this hardcoded id
-export const ABSTRACT_CONNECTOR_ID = 'xyz.abs.privy';
 export const VEEFRIENDS_CONNECTOR_ID = 'cm5158iom02kdwmj4wj527lc4';
 export const GLYPH_CONNECTOR_ID = 'cly38x0w10ac945q9yg9sm71i';
 
@@ -44,7 +41,6 @@ export const connectors = [
       ]
     : []),
   coinbaseWallet({ appName: 'Revoke.cash' }),
-  abstractWalletConnector(),
   veeFriendsConnector,
   glyphConnector,
 ];

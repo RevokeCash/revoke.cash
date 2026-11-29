@@ -5,7 +5,6 @@
   "learn_more": "要了解更多{chainName}相关信息，请前往<info-link>官网</info-link>。",
   "native_token": "{chainName}的原生代币是{nativeToken}。",
   "networks": {
-    "abstract": "Abstract 是以太坊的第 2 层（Layer 2）扩展解决方案，使用 zkSync 的 ZK Stack 构建，也就是说运用了 zkEVM 技术。Abstract 致力于构建一个可以吸引加密空间之外消费者的网络世界，具备多个特色功能，例如其原生账户抽象和 Abstract Global Wallet。",
     "animechain": "Animechain 是由 Azuki NFT 系列背后的团队为动漫生态系统创建的区块链。它使用 ANIME 作为其原生代币，该代币也为社区平台 Anime.com 提供支持。Animechain 采用 Arbitrum 的 Orbit 框架构建，并在以太坊的第 2 层（Layer 2）扩展解决方案 Arbitrum One 上进行结算。",
     "apechain": "ApeChain 是第 2 层（Layer 2）区块链，旨在成为 ApeCoin 生态系统的专用基础设施层。ApeChain 使用 APE 作为其原生代币来增强实用性，并为几种重要资产提供原生收益。ApeChain 采用 Arbitrum 的 Orbit 框架构建，并在以太坊的第 2 层扩展解决方案 Arbitrum One 上进行结算。",
     "arbitrum": "Arbitrum 是以太坊的第 2 层（Layer 2）扩展解决方案。Arbitrum 采用 Optimistic Rollup 技术，定期向以太坊主网批量提交交易数据。相比直接在以太坊上执行交易，这样交易更为便宜、更快捷。这是以太坊最受欢迎的第 2 层扩展解决方案之一，采用率在 2023 年激增。",
@@ -82,7 +81,6 @@
     "viction": "Viction 是以权益证明（PoS）作为共识机制的第 1 层（Layer 1）区块链，其设计基于各自独立的“应用链”组成的网络，这些应用链将通过 Viction 基础链上的共同结算进行锚定。",
     "world-chain": "World Chain 是围绕 World Coin 生态系统构建的第 2 层（Layer 2）区块链，对所有经 World Coin 平台验证的真人用户免除汽油费。World Chain 基于 Optimism 的 OP Stack 构建，因此与 Optimism 一样，也使用了 Optimistic Rollup 技术。",
     "xdc": "XDC 是第 1 层（Layer 1）区块链，其共识机制基于委托权益证明（DPoS）。XDC 致力于为现实世界资产代币化和企业用例提供快速、低成本的交易。",
-    "zetachain": "ZetaChain 是第 1 层（Layer 1）区块链，其共识机制基于权益证明（PoS），目前正在开发中。它旨在为开发人员提供基础设施，以打造可链接到其他 EVM 链和非 EVM 链的跨链应用程序。",
     "zksync-era": "zkSync Era 是第 2 层（Layer 2）扩展解决方案，也是最早使用 zkEVM 创新技术的项目之一。这项技术利用零知识证明，在费用极低的同时保持强大的安全保障。zkSync 之前创建了 zkSync Lite，这是 zkRollup 技术的早期版本，不兼容 EVM。zkSync Era 是迭代版，全面兼容 EVM。"
   },
   "title": "什么是{chainName}？"

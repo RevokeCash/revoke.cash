@@ -5,40 +5,6 @@ __metadata:
   version: 10
   cacheKey: 10
 
-"@abstract-foundation/agw-client@npm:1.12.3, @abstract-foundation/agw-client@npm:^1.12.3":
-  version: 1.12.3
-  resolution: "@abstract-foundation/agw-client@npm:1.12.3"
-  peerDependencies:
-    typescript: ">=5.0.4"
-    viem: ^2.37.0
-  peerDependenciesMeta:
-    typescript:
-      optional: true
-  checksum: 10/afc05841920999d20359a55ff97e11e0c1abab785b5a6c49b8ae308d8500bfe94e58c040a2b9d9db328f554fb903c956a0628177d7a3e11c7b083018b2d0a402
-  languageName: node
-  linkType: hard
-
-"@abstract-foundation/agw-react@npm:^1.13.0":
-  version: 1.13.0
-  resolution: "@abstract-foundation/agw-react@npm:1.13.0"
-  dependencies:
-    "@abstract-foundation/agw-client": "npm:1.12.3"
-    "@privy-io/cross-app-connect": "npm:^0.5.2"
-  peerDependencies:
-    "@privy-io/react-auth": ^2.21.2 || ^3
-    "@tanstack/react-query": ^5
-    react: ">=18"
-    secp256k1: ">=5.0.1"
-    typescript: ">=5.0.4"
-    viem: ^2.37.0
-    wagmi: ^2.17.5
-  peerDependenciesMeta:
-    typescript:
-      optional: true
-  checksum: 10/c2d995d85792f9344fa039f7e06390a0a97fdfe1053c929fbfce5815daa9abd189296cb1c0f472819bf8423645fb4264a93b7dede7f27d5b21160268768ff74f
-  languageName: node
-  linkType: hard
-
 "@adraffy/ens-normalize@npm:1.10.1":
   version: 1.10.1
   resolution: "@adraffy/ens-normalize@npm:1.10.1"
@@ -3502,29 +3468,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@privy-io/cross-app-connect@npm:^0.5.2":
-  version: 0.5.15
-  resolution: "@privy-io/cross-app-connect@npm:0.5.15"
-  dependencies:
-    "@noble/curves": "npm:^1.9.7"
-    "@noble/hashes": "npm:^1.8.0"
-    "@privy-io/encoding": "npm:0.2.1"
-    "@privy-io/popup": "npm:0.0.4"
-    "@scure/base": "npm:~1.1.2"
-    fflate: "npm:^0.8.2"
-  peerDependencies:
-    "@rainbow-me/rainbowkit": ^2.2.3
-    "@wagmi/core": ^2.16.4
-    viem: 2.52.0
-  peerDependenciesMeta:
-    "@rainbow-me/rainbowkit":
-      optional: true
-    "@wagmi/core":
-      optional: true
-  checksum: 10/427dcb76fc4d542752e37897112a9e783209f59a4a2eb495c418dbfafa7d9086d261ca8e47768fd73c84dbd25c3560873b1ca43720446b79ff230b6e0565fbf3
-  languageName: node
-  linkType: hard
-
 "@privy-io/cross-app-connect@npm:^0.6.2":
   version: 0.6.2
   resolution: "@privy-io/cross-app-connect@npm:0.6.2"
@@ -3548,28 +3491,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@privy-io/encoding@npm:0.2.1":
-  version: 0.2.1
-  resolution: "@privy-io/encoding@npm:0.2.1"
-  dependencies:
-    "@scure/base": "npm:^1.2.6"
-  checksum: 10/e4524f0834dde0ec1ea9e42944ed4a03eb1fcdc3e3a79c7773bec886b21b0743cbdbc939f08834b7f63779581a7e0bb371576926473fa38e94a3500af058a73d
-  languageName: node
-  linkType: hard
-
 "@privy-io/encoding@npm:0.2.2":
   version: 0.2.2
   resolution: "@privy-io/encoding@npm:0.2.2"
   dependencies:
     "@scure/base": "npm:^1.2.6"
   checksum: 10/c0b0083c6040a945984ea10abf9a52b3f879a0e148dc69e8e6a455ba64e809fedae03883cb7709fe3942b17d0749cb4937f6dd6aac9ae3bad119f96fd931cb96
-  languageName: node
-  linkType: hard
-
-"@privy-io/popup@npm:0.0.4":
-  version: 0.0.4
-  resolution: "@privy-io/popup@npm:0.0.4"
-  checksum: 10/b46c92989ea7269639677d1708fc62c27fe571a721721adb74d3084739b62421987646ea47cd5bf1a7131e0964291002417700d07cb0eacfcf0c2a03a7a41ebe
   languageName: node
   linkType: hard
 
@@ -16786,8 +16713,6 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "web@workspace:apps/web"
   dependencies:
-    "@abstract-foundation/agw-client": "npm:^1.12.3"
-    "@abstract-foundation/agw-react": "npm:^1.13.0"
     "@coinbase/wallet-sdk": "npm:^4.3.7"
     "@cypress/grep": "npm:^6.0.3"
     "@dotenvx/dotenvx": "npm:^2.21.0"

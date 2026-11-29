@@ -1,6 +1,6 @@
 import { deduplicateArray } from '@revoke.cash/core/utils';
 import { throwIfTransactionReverted, waitForTransactionConfirmation } from '@revoke.cash/core/wallet';
-import { ABSTRACT_CONNECTOR_ID, GLYPH_CONNECTOR_ID, VEEFRIENDS_CONNECTOR_ID, wagmiConfig } from 'lib/utils/wagmi';
+import { GLYPH_CONNECTOR_ID, VEEFRIENDS_CONNECTOR_ID, wagmiConfig } from 'lib/utils/wagmi';
 import { type Hash, type PublicClient, publicActions, type WalletClient } from 'viem';
 import type { Connector } from 'wagmi';
 import { getConnection } from 'wagmi/actions';
@@ -16,7 +16,6 @@ export const getWalletIcon = (connector: Connector): string | undefined => {
   const mapping: Record<string, string> = {
     // Injected wallets
     '1inchwallet': '/assets/images/vendor/wallets/1inch.svg',
-    abstract: '/assets/images/vendor/wallets/abstract.jpg',
     backpack: '/assets/images/vendor/wallets/backpack.svg',
     'bifrost wallet': '/assets/images/vendor/wallets/bifrost.svg',
     bitkeep: '/assets/images/vendor/wallets/bitkeep.svg',
@@ -96,8 +95,7 @@ export const filterAndSortConnectors = (connectors: readonly Connector[]) => {
     if (connector.id === 'io.metamask') return 0;
 
     // App-specific connectors that are always configured should never outrank the user's own wallets
-    // (the Abstract connector's dotted id would otherwise match the discovered connector check below)
-    if ([ABSTRACT_CONNECTOR_ID, VEEFRIENDS_CONNECTOR_ID, GLYPH_CONNECTOR_ID].includes(connector.id)) return 4;
+    if ([VEEFRIENDS_CONNECTOR_ID, GLYPH_CONNECTOR_ID].includes(connector.id)) return 4;
 
     // Sort other multi-provider discovered connectors next
     if (connector.id.includes('.')) return 1;

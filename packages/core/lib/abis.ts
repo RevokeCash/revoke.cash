@@ -101,18 +101,6 @@ export const WEI_DOMAINS_ABI = parseAbi([
   'function reverseResolve(address addr) external view returns (string memory)',
 ]);
 
-export const AGW_SESSIONS_ABI = parseAbi([
-  'function sessionStatus(address account, bytes32 sessionHash) external view returns (uint8)',
-  'function revokeKey(bytes32 sessionHash) external',
-  'event SessionCreated(address indexed account, bytes32 indexed sessionHash, SessionSpec sessionSpec)',
-  'event SessionRevoked(address indexed account, bytes32 indexed sessionHash)',
-  'struct SessionSpec { address signer; uint256 expiresAt; UsageLimit feeLimit; CallSpec[] callPolicies; TransferSpec[] transferPolicies; }',
-  'struct CallSpec { address target; bytes4 selector; uint256 maxValuePerUse; UsageLimit valueLimit; Constraint[] constraints; }',
-  'struct UsageLimit { uint8 limitType; uint256 limit; uint256 period; }',
-  'struct Constraint { uint8 condition; uint64 index; bytes32 refValue; UsageLimit limit; }',
-  'struct TransferSpec { address target; uint256 maxValuePerUse; UsageLimit valueLimit; }',
-]);
-
 export const DELEGATE_V1_ABI = parseAbi([
   'function checkDelegateForAll(address delegate, address vault) external view returns (bool)',
   'function checkDelegateForContract(address delegate, address vault, address contract_) external view returns (bool)',

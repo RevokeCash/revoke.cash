@@ -19,8 +19,6 @@
     "tsx": "yarn env tsx"
   },
   "dependencies": {
-    "@abstract-foundation/agw-client": "^1.12.3",
-    "@abstract-foundation/agw-react": "^1.13.0",
     "@coinbase/wallet-sdk": "^4.3.7",
     "@floating-ui/react": "^0.27.20",
     "@headlessui/react": "^2.2.10",

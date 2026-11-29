@@ -68,7 +68,6 @@ const FEE_ROUTES: Partial<Record<ChainId, TreasuryRoute>> = {
   [ChainId.Rootstock]: symbiosisTo('ETH', 'Base'),
   // Kraken has a Linea method, but it credits deposits only after L1 finality, which takes up to 32 hours
   [ChainId.Linea]: relayTo('ETH', 'Base'),
-  [ChainId.Abstract]: relayTo('ETH', 'Base'),
   [ChainId.Soneium]: relayTo('ETH', 'Base'),
   [ChainId.MegaETH]: relayTo('ETH', 'Base'),
   [ChainId.Shape]: relayTo('ETH', 'Base'),

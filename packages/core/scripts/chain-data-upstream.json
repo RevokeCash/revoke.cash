@@ -508,17 +508,6 @@
       "decimals": 18
     }
   },
-  "2741": {
-    "name": "Abstract",
-    "explorerUrl": "https://abscan.org",
-    "rpcUrl": "https://api.mainnet.abs.xyz",
-    "infoUrl": "https://abs.xyz",
-    "nativeCurrency": {
-      "name": "Ether",
-      "symbol": "ETH",
-      "decimals": 18
-    }
-  },
   "2818": {
     "name": "Morph",
     "explorerUrl": "https://explorer.morphl2.io",
@@ -637,18 +626,6 @@
     "nativeCurrency": {
       "name": "USDC",
       "symbol": "USDC",
-      "decimals": 18
-    }
-  },
-  "7000": {
-    "name": "ZetaChain Mainnet",
-    "status": "active",
-    "explorerUrl": "https://zetascan.com",
-    "rpcUrl": "https://zetachain-evm.blockpi.network/v1/rpc/public",
-    "infoUrl": "https://zetachain.com/docs",
-    "nativeCurrency": {
-      "name": "Zeta",
-      "symbol": "ZETA",
       "decimals": 18
     }
   },

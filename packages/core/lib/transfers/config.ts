@@ -16,7 +16,6 @@ export const APPROVED_TRANSFERS_UNSUPPORTED_CHAINS: number[] = [
   ChainId.BOB, // rpc.gobob.xyz requires an API key for debug methods (probed 2026-11-06)
   // ZKsync-stack nodes ignore withLog, so their traces never contain the frame logs extraction requires
   ChainId.ZkSyncEra,
-  ChainId.Abstract,
   ChainId.Lens,
   // These chains' tracers accept withLog but return no frame logs (probed 2026-08-02)
   ChainId.Aurora,
@@ -24,7 +23,6 @@ export const APPROVED_TRANSFERS_UNSUPPORTED_CHAINS: number[] = [
   ChainId.Scroll,
   ChainId.TAC,
   ChainId.Viction,
-  ChainId.ZetaChain,
 ];
 
 export const isApprovedTransfersSupportedChain = (chainId: number): boolean => {

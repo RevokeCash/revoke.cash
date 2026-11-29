@@ -80,12 +80,8 @@
     "chain": "Red",
     "date": "Fecha",
     "event_type": "Tipo de Evento",
-    "expiration": "Vencimiento",
     "last_checked": "Última Comprobación",
     "last_updated": "Última Actualización",
-    "policy_type": "Tipo de Permiso",
-    "session_hash": "Identificador de Sesión",
-    "signer": "Firmante Autorizado",
     "spender": "Gastador Autorizado",
     "status": "Estado",
     "transaction": "Transacción",
@@ -102,7 +98,7 @@
     "status_loaded": "cargado",
     "status_loading": "cargando",
     "title": "Historial de Aprobaciones",
-    "transfer_support_tooltip": "La detección de Transferencias Aprobadas no está disponible en algunas redes, incluidas zkSync Era, Abstract y Scroll.",
+    "transfer_support_tooltip": "La detección de Transferencias Aprobadas no está disponible en algunas redes, incluidas zkSync Era y Scroll.",
     "upsell": {
       "cta": "Descubrir Premium",
       "description": "Premium muestra las transferencias que se ejecutaron a través de tus aprobaciones de tokens, con el gastador exacto que las movió.",
@@ -119,12 +115,6 @@
     "connected": "Conectado",
     "nft": "NFT",
     "not_connected": "No Conectado",
-    "policy_type": {
-      "all": "Transferencias y Llamadas",
-      "calls": "Llamadas a Contratos",
-      "none": "Ninguno",
-      "transfers": "Transferencias"
-    },
     "token": "Token"
   },
   "meta": {
@@ -135,8 +125,7 @@
     "allowances": "Autorizaciones",
     "delegations": "Delegaciones",
     "exploits": "Exploits",
-    "history": "Historial",
-    "sessions": "Sesiones"
+    "history": "Historial"
   },
   "permit2": {
     "expiration": "Caduca {inTime}"
@@ -179,24 +168,6 @@
   "search": {
     "history": "Buscar por Gastador o Token",
     "spender": "Buscar por Gastador"
-  },
-  "sessions": {
-    "info": {
-      "description": "Las sesiones son un sistema de permisos similar a las aprobaciones de tokens, pero con algunas diferencias clave. Mientras que las aprobaciones de tokens especifican un permiso para que una dirección tome tokens de tu cartera, las sesiones pueden utilizarse para especificar un permiso para que otra dirección firme transacciones específicas en tu nombre al interactuar con contratos inteligentes. Actualmente, estas sesiones solo están disponibles en Abstract cuando se utiliza la <i>Abstract Global Wallet</i>, pero podrían estar disponibles en otras cadenas en el futuro.",
-      "title": "¿Qué Son las Sesiones?"
-    },
-    "table": {
-      "none_found": "No se han encontrado sesiones",
-      "title": "Sesiones Activas"
-    },
-    "tooltips": {
-      "policy_type": {
-        "all": "Esta sesión está autorizada a llamar a {callPoliciesCount} funciones diferentes y a transferir tokens a {transferPoliciesCount} direcciones diferentes",
-        "calls": "Esta sesión está autorizada a llamar a {callPoliciesCount} funciones diferentes",
-        "none": "Esta sesión no tiene permisos",
-        "transfers": "Esta sesión está autorizada a transferir tokens a {transferPoliciesCount} direcciones diferentes"
-      }
-    }
   },
   "sorting": {
     "columns": {

@@ -80,12 +80,8 @@
     "chain": "网络",
     "date": "日期",
     "event_type": "事件类型",
-    "expiration": "到期",
     "last_checked": "上次检查",
     "last_updated": "上次更新",
-    "policy_type": "权限类型",
-    "session_hash": "会话标识符",
-    "signer": "授权签署人",
     "spender": "被授权人（Spender）",
     "status": "状态",
     "transaction": "交易",
@@ -102,7 +98,7 @@
     "status_loaded": "已加载",
     "status_loading": "加载中",
     "title": "授权历史",
-    "transfer_support_tooltip": "部分网络(包括 zkSync Era、Abstract 和 Scroll)不支持检测授权转账。",
+    "transfer_support_tooltip": "部分网络(包括 zkSync Era 和 Scroll)不支持检测授权转账。",
     "upsell": {
       "cta": "了解 Premium",
       "description": "Premium 会显示通过您的代币授权执行的转账，并标明实际转移代币的被授权人。",
@@ -119,12 +115,6 @@
     "connected": "已连接",
     "nft": "NFT",
     "not_connected": "未连接",
-    "policy_type": {
-      "all": "转账与调用",
-      "calls": "合约调用",
-      "none": "无",
-      "transfers": "转账"
-    },
     "token": "代币"
   },
   "meta": {
@@ -135,8 +125,7 @@
     "allowances": "授权",
     "delegations": "委托",
     "exploits": "漏洞",
-    "history": "历史",
-    "sessions": "会话"
+    "history": "历史"
   },
   "permit2": {
     "expiration": "于 {inTime} 过期"
@@ -179,24 +168,6 @@
   "search": {
     "history": "按被授权人或代币搜索",
     "spender": "按被授权人（Spender）搜索"
-  },
-  "sessions": {
-    "info": {
-      "description": "会话是一种权限系统，类似代币授权，但有一些关键区别。代币授权授予某个地址从您的钱包中转出代币的权限，而会话则可用于授予另一个地址在与智能合约交互时代表您签署特定交易的权限。这些会话目前只有在使用<i>Abstract Global Wallet</i>时才能在 Abstract 上使用，但将来可能会应用到其他链上。",
-      "title": "什么是会话？"
-    },
-    "table": {
-      "none_found": "未找到会话",
-      "title": "活跃会话"
-    },
-    "tooltips": {
-      "policy_type": {
-        "all": "此会话有权调用 {callPoliciesCount} 个不同的函数，并将代币转移到 {transferPoliciesCount} 个不同的地址",
-        "calls": "此会话有权调用 {callPoliciesCount} 个不同的函数",
-        "none": "此会话没有权限",
-        "transfers": "此会话有权将代币转移到 {transferPoliciesCount} 个不同的地址"
-      }
-    }
   },
   "sorting": {
     "columns": {

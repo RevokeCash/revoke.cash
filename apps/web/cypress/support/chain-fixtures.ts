@@ -4,7 +4,6 @@ import type { Address } from 'viem';
 
 export const TEST_ADDRESSES: Record<SupportedChainId, Address> = {
   // Mainnets
-  [ChainId.Abstract]: '0x08A8494EcA0AaA732B6292c23b8904ea627F156b',
   [ChainId.Animechain]: '0x3B747C372C2088963ABc2194B7D5ADe238965b33',
   [ChainId.ApeChain]: '0x722E2E4c15bE1fDDEd3C86f4100bC32b181827F5',
   [ChainId.Arbitrum]: '0xB278126845e513438F0Ce9d9f845e9336730d750',
@@ -88,6 +87,5 @@ export const TEST_ADDRESSES: Record<SupportedChainId, Address> = {
   [ChainId.Viction]: '0x2CB38284290009Bb9557821300CA1eA5E32c01ad',
   [ChainId.WorldChain]: '0x6A9Cf2489cA50c5dAe3b31cddace1D8c9096630b',
   [ChainId.XDC]: '0x87dB6eA45E2F960A4DDFCfcef86264CdA78fF5E5',
-  [ChainId.ZetaChain]: '0xc9636B935FB6b3Ce48654a0009755D58F473c064',
   [ChainId.ZkSyncEra]: '0x82FdF36736f3f8eE6f04Ab96eA32213c8d826FaA',
 } as const;

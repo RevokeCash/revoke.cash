@@ -21,7 +21,6 @@ export const findBlockByTimestamp = async (
     [ChainId.Sei]: 79123881,
     [ChainId.Injective]: -1,
     [ChainId.Shido]: -1,
-    [ChainId.ZetaChain]: -1,
   };
 
   const minValidChainBlock = MIN_VALID_BLOCKS[client.chain!.id] ?? 1;

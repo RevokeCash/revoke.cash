@@ -13,13 +13,7 @@ export class DelegateV2Platform extends AbstractDelegatePlatform {
     super(publicClient, chainId);
     this.address = '0x00000000000000447e69651d841bD8D104Bed493';
 
-    const ZKSYNC_CHAINS = [
-      ChainId.Abstract,
-      // ChainId.AbstractSepoliaTestnet,
-      ChainId.ZkSyncEra,
-      ChainId.ZkSyncSepoliaTestnet,
-      ChainId.Treasure,
-    ];
+    const ZKSYNC_CHAINS = [ChainId.ZkSyncEra, ChainId.ZkSyncSepoliaTestnet, ChainId.Treasure];
 
     // Chains based on zkSync have a different address (see https://github.com/delegatexyz/delegate-registry)
     if (ZKSYNC_CHAINS.includes(chainId)) {
