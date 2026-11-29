@@ -26,6 +26,11 @@ export const labelsAddressTypeEnum = labelsSchema.enum('address_type', ['spender
 export const SPENDER_RISK_TYPES = ['blocklist', 'deprecated', 'exploit', 'unsafe'] as const;
 type SpenderRiskType = (typeof SPENDER_RISK_TYPES)[number];
 
+// The sources of the risk factors in indexer.spender_checks, which labels.spenders.false_positive_risk_factors can hide.
+// Curated, exploit and ScamSniffer factors have their own edits.
+export const CHECK_RISK_SOURCES = ['onchain', 'webacy', 'blockscout'] as const;
+type CheckRiskSource = (typeof CHECK_RISK_SOURCES)[number];
+
 export const labelsSpenders = labelsSchema.table(
   'spenders',
   {
@@ -38,6 +43,12 @@ export const labelsSpenders = labelsSchema.table(
     contractRole: text('contract_role'),
     // Served as {type, source: 'whois', data}
     riskFactors: jsonb('risk_factors').notNull().$type<Array<{ type: SpenderRiskType; data?: string }>>().default([]),
+    // Risk factors of the check row that are wrong for this spender, e.g. a Webacy blocklist flag on a known router.
+    // The merge leaves out every check factor with the same type and source.
+    falsePositiveRiskFactors: jsonb('false_positive_risk_factors')
+      .notNull()
+      .$type<Array<{ type: string; source: CheckRiskSource }>>()
+      .default([]),
   },
   (table) => [
     primaryKey({ name: 'spenders_pkey', columns: [table.chainId, table.address] }),
@@ -46,6 +57,10 @@ export const labelsSpenders = labelsSchema.table(
     check(
       'spenders_risk_factor_types',
       sql`jsonb_typeof(${table.riskFactors}) = 'array' AND jsonb_path_query_array(${table.riskFactors}, '$[*].type') <@ ${sql.raw(`'${JSON.stringify(SPENDER_RISK_TYPES)}'::jsonb`)}`,
+    ),
+    check(
+      'spenders_false_positive_sources',
+      sql`jsonb_typeof(${table.falsePositiveRiskFactors}) = 'array' AND jsonb_path_query_array(${table.falsePositiveRiskFactors}, '$[*].source') <@ ${sql.raw(`'${JSON.stringify(CHECK_RISK_SOURCES)}'::jsonb`)}`,
     ),
   ],
 );

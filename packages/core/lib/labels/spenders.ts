@@ -11,6 +11,7 @@ import { lowercaseAddressArray } from '@revoke.cash/core/db/types/lowercase-addr
 import { nullableColumn } from '@revoke.cash/core/db/utils';
 import {
   ALL_CHAINS_CHAIN_ID,
+  type FalsePositiveRiskFactor,
   type SpenderCheck,
   type SpenderLabel,
   type SpenderLabelRiskFactor,
@@ -82,6 +83,7 @@ const selectSpenderCheckBranch = (db: DatabaseWriter, chainId: number, addresses
       kind: sql<SpenderRowKind>`'check'`,
       name: indexerSpenderChecks.name,
       labelRiskFactors: sql<SpenderLabelRiskFactor[] | null>`NULL::jsonb`,
+      labelFalsePositiveRiskFactors: sql<FalsePositiveRiskFactor[] | null>`NULL::jsonb`,
       riskFactors: nullableColumn(indexerSpenderChecks.riskFactors),
       exploitName: sql<string | null>`NULL::text`,
       enrichedAt: indexerSpenderChecks.enrichedAt,
@@ -105,6 +107,7 @@ const selectSpenderLabelBranch = (db: DatabaseWriter, chainId: number, addresses
       kind: sql<SpenderRowKind>`'label'`,
       name: labelsSpenders.name,
       labelRiskFactors: nullableColumn(labelsSpenders.riskFactors),
+      labelFalsePositiveRiskFactors: nullableColumn(labelsSpenders.falsePositiveRiskFactors),
       riskFactors: sql<RiskFactor[] | null>`NULL::jsonb`,
       exploitName: sql<string | null>`NULL::text`,
       enrichedAt: sql<Date | null>`NULL::timestamptz`,
@@ -127,6 +130,7 @@ const selectSpenderExploitBranch = (db: DatabaseWriter, chainId: number, address
       kind: sql<SpenderRowKind>`'exploit'`,
       name: sql<string | null>`NULL::text`,
       labelRiskFactors: sql<SpenderLabelRiskFactor[] | null>`NULL::jsonb`,
+      labelFalsePositiveRiskFactors: sql<FalsePositiveRiskFactor[] | null>`NULL::jsonb`,
       riskFactors: sql<RiskFactor[] | null>`NULL::jsonb`,
       exploitName: labelsExploits.name,
       enrichedAt: sql<Date | null>`NULL::timestamptz`,
@@ -151,6 +155,7 @@ const selectSpenderScamSnifferBranch = (db: DatabaseWriter, addressHashes: strin
       kind: sql<SpenderRowKind>`'scamsniffer'`,
       name: sql<string | null>`NULL::text`,
       labelRiskFactors: sql<SpenderLabelRiskFactor[] | null>`NULL::jsonb`,
+      labelFalsePositiveRiskFactors: sql<FalsePositiveRiskFactor[] | null>`NULL::jsonb`,
       riskFactors: sql<RiskFactor[] | null>`NULL::jsonb`,
       exploitName: sql<string | null>`NULL::text`,
       enrichedAt: sql<Date | null>`NULL::timestamptz`,
@@ -185,6 +190,7 @@ const toSpenderLabel = (row: SpenderLabelRow): SpenderLabel => ({
   address: row.address,
   name: row.name,
   riskFactors: row.labelRiskFactors ?? [],
+  falsePositiveRiskFactors: row.labelFalsePositiveRiskFactors ?? [],
 });
 
 const toSpenderCheck = (row: SpenderRow): SpenderCheck => ({

@@ -5,6 +5,17 @@ import type { SpenderData } from '@revoke.cash/core/whois';
 import ky from 'ky';
 import type { Address } from 'viem';
 
+interface WebacyTag {
+  key: string;
+  type?: string;
+  severity?: number;
+}
+
+// Webacy gives every tag a severity. From 7 up it is a strong indicator, such as a confirmed hack, sanctions or phishing
+// (https://docs.webacy.com/severity-levels). Only addressRisk tags say that the address itself is malicious: tokenRisk
+// and marketRisk tags with a high severity (e.g. is_fake_token) describe a token, not the spender.
+const STRONG_SEVERITY = 7;
+
 export class WebacySpenderCheck {
   private queue: RequestQueue;
 
@@ -22,6 +33,7 @@ export class WebacySpenderCheck {
       [ChainId.Base]: 'base',
       [ChainId.BNBChain]: 'bsc',
       [ChainId.Sei]: 'sei',
+      [ChainId.RobinhoodChain]: 'robinhood',
     };
 
     const chainIdentifier = chainIdentifiers[chainId];
@@ -37,7 +49,8 @@ export class WebacySpenderCheck {
       );
 
       const ALLOWLIST_TAGS = ['trust_list'];
-      const BLOCKLIST_TAGS = ['blacklist_doubt', 'stealing_attack', 'phishing_activities', 'is_blacklisted'];
+      // Not is_blacklisted: it means that a token contract has a blacklist function, not that the address is on one
+      const BLOCKLIST_TAGS = ['blacklist_doubt', 'stealing_attack', 'phishing_activities'];
       const UNSAFE_TAGS = [
         'can_take_back_ownership',
         'transfer_without_approval',
@@ -55,7 +68,8 @@ export class WebacySpenderCheck {
         'improper_signature_validation',
       ];
 
-      // Note: We're ignoring fraudulent_malicious since it is too broad. Instead we check for specific tags
+      // Note: We're ignoring fraudulent_malicious since it is too broad (it also holds token tags such as is_fake_token).
+      // Instead we check for specific tags
       const IGNORE_CATEGORIES = [
         'governance_issues',
         'miner_manipulable',
@@ -63,16 +77,19 @@ export class WebacySpenderCheck {
         'fraudulent_malicious',
       ];
 
+      const isBlocklistTag = (tag: WebacyTag) =>
+        BLOCKLIST_TAGS.includes(tag.key) || (tag.type === 'addressRisk' && (tag.severity ?? 0) >= STRONG_SEVERITY);
+
       const riskFactors: RiskFactor[] = (data?.issues ?? []).flatMap((issue: any) => {
-        const tags = issue?.tags?.map((tag: any) => tag.key) as string[];
+        const tags: WebacyTag[] = issue?.tags ?? [];
         const categories = Object.keys(issue?.categories ?? {});
 
-        const tagFactors = tags.flatMap((tag: string) => {
-          if (tag === 'is_closed_source') return [{ type: 'closed_source', source: 'webacy' }];
-          if (tag === 'is_proxy') return [{ type: 'proxy', source: 'webacy' }];
-          if (UNSAFE_TAGS.includes(tag)) return [{ type: 'unsafe', source: 'webacy' }];
-          if (BLOCKLIST_TAGS.includes(tag)) return [{ type: 'blocklist', source: 'webacy' }];
-          if (ALLOWLIST_TAGS.includes(tag)) return [{ type: 'allowlist', source: 'webacy' }];
+        const tagFactors = tags.flatMap((tag) => {
+          if (tag.key === 'is_closed_source') return [{ type: 'closed_source', source: 'webacy' }];
+          if (tag.key === 'is_proxy') return [{ type: 'proxy', source: 'webacy' }];
+          if (UNSAFE_TAGS.includes(tag.key)) return [{ type: 'unsafe', source: 'webacy' }];
+          if (isBlocklistTag(tag)) return [{ type: 'blocklist', source: 'webacy' }];
+          if (ALLOWLIST_TAGS.includes(tag.key)) return [{ type: 'allowlist', source: 'webacy' }];
           return [];
         });
 

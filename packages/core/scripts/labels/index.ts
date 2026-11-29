@@ -23,6 +23,7 @@ import { type DatabaseTransaction, getDb, getTransactionalDb } from '@revoke.cas
 import { auditEvents } from '@revoke.cash/core/db/schema/audit';
 import { indexerSpenderChecks } from '@revoke.cash/core/db/schema/indexer';
 import {
+  CHECK_RISK_SOURCES,
   labelsExploitAddresses,
   labelsExploits,
   labelsScamSnifferBlocklist,
@@ -35,6 +36,7 @@ import { getCachedSpenderMetadata } from '@revoke.cash/core/indexer/spender-meta
 import { getCachedTokenMetadata } from '@revoke.cash/core/indexer/token-metadata';
 import {
   ALL_CHAINS_CHAIN_ID,
+  type FalsePositiveRiskFactor,
   isLabelChainId,
   isTokenDecimals,
   isTokenLogoUrl,
@@ -51,7 +53,7 @@ import {
 } from '@revoke.cash/core/labels/merge';
 import { scamSnifferAddressHash } from '@revoke.cash/core/labels/scamsniffer';
 import { getTokenLabel } from '@revoke.cash/core/labels/tokens';
-import type { RiskFactor } from '@revoke.cash/core/risk';
+import { type RiskFactor, RiskFactorScore } from '@revoke.cash/core/risk';
 import type { AddressOnChain } from '@revoke.cash/core/types';
 import { deduplicateArray } from '@revoke.cash/core/utils';
 import { mapAsyncSequential } from '@revoke.cash/core/utils/promises';
@@ -72,13 +74,14 @@ import {
   planExploitChanges,
 } from './exploit-changes';
 import { countAffectedWallets } from './impact';
-import { deleteSpenderLabel, setSpenderLabel, toStoredRiskFactors } from './spenders';
+import { deleteSpenderLabel, setSpenderLabel, toStoredFalsePositives, toStoredRiskFactors } from './spenders';
 import { deleteTokenLabel, editTokenLabel, type TokenLabelFields } from './tokens';
 
 const USAGE = `Usage (from the repo root):
   yarn labels get <chainId> <address>
   yarn labels spender set <chainId|all> <address> [--name <name>|none] [--contract-role <role>|none]
-                          [--risk <type>[=<data>]]... [--risk none] --reason <reason>
+                          [--risk <type>[=<data>]]... [--risk none]
+                          [--false-positive <type>:<source>]... [--false-positive none] --reason <reason>
   yarn labels spender delete <chainId|all> <address> --reason <reason>
   yarn labels token set <chainId> <address> [--symbol <symbol>] [--decimals <0-${MAX_TOKEN_DECIMALS}>] [--logo-url <url>]
                         [--spam true|false|none] [--note <note>] --reason <reason>
@@ -93,6 +96,10 @@ const USAGE = `Usage (from the repo root):
                and the admin audit log show it.
   --risk       one risk factor per --risk: a type (deprecated, unsafe or blocklist), or a type and its data as
                type=data. Together they replace the whole set. A named exploit goes through exploit set.
+  --false-positive
+               one wrong risk factor of the spender check per --false-positive, as type:source with source
+               ${CHECK_RISK_SOURCES.join(' or ')}, e.g. blocklist:webacy. The merge leaves it out. Together they replace the
+               whole set. ScamSniffer false positives go in a migration (labels.scamsniffer_blocklist).
   none         clears the field (for every option above that takes a value)
   --reason     required for every write: the issue URL, the pull request or the evidence
   exploit set  applies every exploits/<slug>.json of the approval-exploit-list clone and deletes every database
@@ -103,6 +110,7 @@ const OPTIONS = {
   name: { type: 'string' },
   'contract-role': { type: 'string' },
   risk: { type: 'string', multiple: true },
+  'false-positive': { type: 'string', multiple: true },
   symbol: { type: 'string' },
   decimals: { type: 'string' },
   'logo-url': { type: 'string' },
@@ -115,7 +123,7 @@ type OptionName = keyof typeof OPTIONS;
 
 const COMMAND_OPTIONS = {
   get: [],
-  'spender set': ['name', 'contract-role', 'risk', 'reason'],
+  'spender set': ['name', 'contract-role', 'risk', 'false-positive', 'reason'],
   'spender delete': ['reason'],
   'token set': ['symbol', 'decimals', 'logo-url', 'spam', 'note', 'reason'],
   'token delete': ['reason'],
@@ -155,6 +163,7 @@ const SPENDER_COLUMNS = [
   ['name', 'name'],
   ['contractRole', 'contract_role'],
   ['riskFactors', 'risk_factors'],
+  ['falsePositiveRiskFactors', 'false_positive_risk_factors'],
 ] as const satisfies ReadonlyArray<readonly [keyof SpenderLabelAuditValues, string]>;
 
 interface WriteOptions {
@@ -169,6 +178,7 @@ type Command =
       spenderName?: string | null;
       contractRole?: string | null;
       riskFactors?: SpenderLabelRiskFactor[];
+      falsePositiveRiskFactors?: FalsePositiveRiskFactor[];
     } & AddressOnChain &
       WriteOptions)
   | ({ kind: 'spender delete' } & AddressOnChain & WriteOptions)
@@ -265,7 +275,7 @@ const printAddressLabels = async ({ chainId, address }: CommandOf<'get'>): Promi
   return true;
 };
 
-// Only the passed fields change. --risk replaces the whole set.
+// Only the passed fields change. --risk and --false-positive replace the whole set.
 const planSpenderSet = async (command: CommandOf<'spender set'>): Promise<WritePlan> => {
   const { chainId, address } = command;
   const before = await getSpenderLabel(chainId, address);
@@ -276,6 +286,7 @@ const planSpenderSet = async (command: CommandOf<'spender set'>): Promise<WriteP
     name: command.spenderName === undefined ? (before?.name ?? null) : command.spenderName,
     contractRole: command.contractRole === undefined ? (before?.contractRole ?? null) : command.contractRole,
     riskFactors: command.riskFactors ?? before?.riskFactors ?? [],
+    falsePositiveRiskFactors: command.falsePositiveRiskFactors ?? before?.falsePositiveRiskFactors ?? [],
   };
 
   // spenders_name_or_risk
@@ -514,9 +525,10 @@ const printSpenderPlan = async (
     console.log("Warning: this removes the imported 'exploit' risk factor, and the CLI cannot add it back.");
   }
 
-  if (!haveSameRiskFactors(before?.riskFactors ?? [], after?.riskFactors ?? [])) {
-    await printImpact(chainId, address, 'spender');
-  }
+  const isRiskChanged =
+    !haveSameRiskFactors(before?.riskFactors ?? [], after?.riskFactors ?? []) ||
+    !haveSameFalsePositives(before?.falsePositiveRiskFactors ?? [], after?.falsePositiveRiskFactors ?? []);
+  if (isRiskChanged) await printImpact(chainId, address, 'spender');
 };
 
 const printTokenPlan = async (
@@ -653,7 +665,13 @@ const getSpenderLabel = async (chainId: number, address: Address): Promise<Spend
     .select()
     .from(labelsSpenders)
     .where(and(eq(labelsSpenders.chainId, chainId), eq(labelsSpenders.address, address)));
-  return label && { ...label, riskFactors: toStoredRiskFactors(label.riskFactors) };
+  return (
+    label && {
+      ...label,
+      riskFactors: toStoredRiskFactors(label.riskFactors),
+      falsePositiveRiskFactors: toStoredFalsePositives(label.falsePositiveRiskFactors),
+    }
+  );
 };
 
 const toTokenValues = (label: TokenLabel): TokenLabelAuditValues => ({
@@ -665,7 +683,14 @@ const toTokenValues = (label: TokenLabel): TokenLabelAuditValues => ({
 });
 
 const toSpenderAuditValues = (label: SpenderLabelWithRole | undefined): SpenderLabelAuditValues | null => {
-  return label ? { name: label.name, contractRole: label.contractRole, riskFactors: label.riskFactors } : null;
+  if (!label) return null;
+
+  return {
+    name: label.name,
+    contractRole: label.contractRole,
+    riskFactors: label.riskFactors,
+    falsePositiveRiskFactors: label.falsePositiveRiskFactors,
+  };
 };
 
 // The addresses stay in the clone's git history
@@ -677,11 +702,16 @@ const haveSameSpenderValues = (before: SpenderLabelWithRole, after: SpenderLabel
   return (
     before.name === after.name &&
     before.contractRole === after.contractRole &&
-    haveSameRiskFactors(before.riskFactors, after.riskFactors)
+    haveSameRiskFactors(before.riskFactors, after.riskFactors) &&
+    haveSameFalsePositives(before.falsePositiveRiskFactors, after.falsePositiveRiskFactors)
   );
 };
 
 const haveSameRiskFactors = (before: SpenderLabelRiskFactor[], after: SpenderLabelRiskFactor[]): boolean => {
+  return JSON.stringify(before) === JSON.stringify(after);
+};
+
+const haveSameFalsePositives = (before: FalsePositiveRiskFactor[], after: FalsePositiveRiskFactor[]): boolean => {
   return JSON.stringify(before) === JSON.stringify(after);
 };
 
@@ -724,14 +754,23 @@ const parseCommand = (): Command => {
       const contractRole =
         contractRoleText === undefined ? undefined : parseClearableText(contractRoleText, 'contract-role');
       const riskFactors = values.risk === undefined ? undefined : parseRiskFactors(values.risk);
-      if (spenderName === undefined && contractRole === undefined && riskFactors === undefined) {
-        return exitWithUsage('Pass at least one of --name, --contract-role and --risk');
+      const falsePositiveText = values['false-positive'];
+      const falsePositiveRiskFactors =
+        falsePositiveText === undefined ? undefined : parseFalsePositives(falsePositiveText);
+      if (
+        spenderName === undefined &&
+        contractRole === undefined &&
+        riskFactors === undefined &&
+        falsePositiveRiskFactors === undefined
+      ) {
+        return exitWithUsage('Pass at least one of --name, --contract-role, --risk and --false-positive');
       }
       return {
         kind,
         spenderName,
         contractRole,
         riskFactors,
+        falsePositiveRiskFactors,
         ...parseAddressOperands(kind, operands, true),
         ...parseWriteOptions(values),
       };
@@ -817,6 +856,37 @@ const parseRiskFactor = (value: string): SpenderLabelRiskFactor => {
   if (data === '') return exitWithUsage(`--risk ${type}= needs data after the '=', or no '='`);
 
   return data === undefined ? { type } : { type, data };
+};
+
+// Each --false-positive value is one check risk factor. A single `--false-positive none` clears the set.
+const parseFalsePositives = (values: string[]): FalsePositiveRiskFactor[] => {
+  if (values.length === 1 && values[0] === NONE) return [];
+  if (values.includes(NONE)) {
+    return exitWithUsage('--false-positive none clears the set, so it cannot be combined with factors');
+  }
+
+  return toStoredFalsePositives(values.map(parseFalsePositive));
+};
+
+// type:source, e.g. blocklist:webacy. The type must be a risk type that the app knows, so a typo cannot hide nothing.
+const parseFalsePositive = (value: string): FalsePositiveRiskFactor => {
+  const [type, source, ...rest] = value.split(':').map((part) => part.trim());
+
+  if (rest.length > 0 || !type || !source) {
+    return exitWithUsage(`--false-positive takes type:source, e.g. blocklist:webacy, not '${value}'`);
+  }
+
+  if (!isCheckRiskSource(source)) {
+    return exitWithUsage(`--false-positive takes the source ${CHECK_RISK_SOURCES.join(' or ')}, not '${source}'`);
+  }
+
+  if (!Object.hasOwn(RiskFactorScore, type)) {
+    return exitWithUsage(
+      `--false-positive takes a risk type of ${Object.keys(RiskFactorScore).join(', ')}, not '${type}'`,
+    );
+  }
+
+  return { type, source };
 };
 
 // Only the passed options become fields, so editTokenLabel writes only those columns
@@ -921,6 +991,10 @@ const isCommandKind = (value: string): value is CommandKind => Object.hasOwn(COM
 
 const isEditableRiskType = (value: string): value is SpenderRiskType => {
   return (EDITABLE_RISK_TYPES as string[]).includes(value);
+};
+
+const isCheckRiskSource = (value: string): value is FalsePositiveRiskFactor['source'] => {
+  return (CHECK_RISK_SOURCES as readonly string[]).includes(value);
 };
 
 const formatChain = (chainId: number): string => {

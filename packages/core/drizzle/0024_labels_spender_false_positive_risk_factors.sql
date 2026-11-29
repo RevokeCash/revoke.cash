@@ -1,0 +1,2 @@
+ALTER TABLE "labels"."spenders" ADD COLUMN "false_positive_risk_factors" jsonb DEFAULT '[]'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "labels"."spenders" ADD CONSTRAINT "spenders_false_positive_sources" CHECK (jsonb_typeof("labels"."spenders"."false_positive_risk_factors") = 'array' AND jsonb_path_query_array("labels"."spenders"."false_positive_risk_factors", '$[*].source') <@ '["onchain","webacy","blockscout"]'::jsonb);

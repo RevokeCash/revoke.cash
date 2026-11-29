@@ -22,14 +22,19 @@ import { parseErrorMessage } from '@revoke.cash/core/utils/errors';
 import { mapAsyncBounded } from '@revoke.cash/core/utils/promises';
 import { DAY } from '@revoke.cash/core/utils/time';
 import type { SpenderData } from '@revoke.cash/core/whois';
+import { BlockscoutSpenderCheck } from '@revoke.cash/core/whois/spender/risk/BlockscoutSpenderCheck';
 import { OnchainSpenderCheck } from '@revoke.cash/core/whois/spender/risk/OnchainSpenderCheck';
 import { WebacySpenderCheck } from '@revoke.cash/core/whois/spender/risk/WebacySpenderCheck';
 import { and, eq, gte, inArray, isNull, lt, lte, or, type SQL, sql } from 'drizzle-orm';
 import { unionAll } from 'drizzle-orm/pg-core';
 import { type Address, getAddress, type Hex } from 'viem';
 
-// Only revoke.cash's own checks. Names, curated risk, exploits and ScamSniffer are labels.* rows, joined at read time.
-const SPENDER_CHECKS = [new OnchainSpenderCheck(), new WebacySpenderCheck(WEBACY_API_KEY)];
+// Only revoke.cash's own checks. Curated names and risk, exploits and ScamSniffer are labels.* rows, joined at read time.
+const SPENDER_CHECKS = [
+  new OnchainSpenderCheck(),
+  new WebacySpenderCheck(WEBACY_API_KEY),
+  new BlockscoutSpenderCheck(),
+];
 
 export const SPENDER_METADATA_STALE_AFTER_MS = 1 * DAY;
 
@@ -73,7 +78,8 @@ export const enrichSpender = async (chainId: number, spenderAddress: Address): P
   }
 };
 
-// A rejected or empty check adds nothing. The first check that sets a name wins (today only the on-chain check does).
+// A rejected or empty check adds nothing. The first check that sets a name wins, so the on-chain names (OpenSea (old),
+// Scam Delegate) beat the Blockscout names.
 const checkSpender = async (
   spenderAddress: Address,
   chainId: number,

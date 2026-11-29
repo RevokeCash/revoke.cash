@@ -47,7 +47,9 @@ export interface AuditActionDetails {
   };
 }
 
-export type SpenderLabelAuditValues = Pick<SpenderLabelWithRole, 'name' | 'contractRole' | 'riskFactors'>;
+// falsePositiveRiskFactors is missing from the events that were written before it existed
+export type SpenderLabelAuditValues = Pick<SpenderLabelWithRole, 'name' | 'contractRole' | 'riskFactors'> &
+  Partial<Pick<SpenderLabelWithRole, 'falsePositiveRiskFactors'>>;
 
 export type TokenLabelAuditValues = Pick<TokenLabel, 'symbol' | 'decimals' | 'logoUrl' | 'isSpam' | 'note'>;
 

@@ -23,6 +23,10 @@ const SOURCES: Record<string, DataSourceLink> = {
     name: 'Webacy',
     url: 'https://webacy.com/',
   },
+  blockscout: {
+    name: 'Blockscout',
+    url: 'https://www.blockscout.com/',
+  },
   nefture: {
     name: 'Nefture',
     url: 'https://nefture.com/',

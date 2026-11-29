@@ -2,7 +2,11 @@
 import type { DatabaseWriter } from '@revoke.cash/core/db/client';
 import { labelsSpenders } from '@revoke.cash/core/db/schema/labels';
 import { excluded } from '@revoke.cash/core/db/utils';
-import type { SpenderLabelRiskFactor, SpenderLabelWithRole } from '@revoke.cash/core/labels/merge';
+import type {
+  FalsePositiveRiskFactor,
+  SpenderLabelRiskFactor,
+  SpenderLabelWithRole,
+} from '@revoke.cash/core/labels/merge';
 import { deduplicateArray } from '@revoke.cash/core/utils';
 import { and, eq } from 'drizzle-orm';
 import type { Address } from 'viem';
@@ -17,6 +21,7 @@ export const setSpenderLabel = async (writer: DatabaseWriter, label: SpenderLabe
         name: excluded(labelsSpenders.name),
         contractRole: excluded(labelsSpenders.contractRole),
         riskFactors: excluded(labelsSpenders.riskFactors),
+        falsePositiveRiskFactors: excluded(labelsSpenders.falsePositiveRiskFactors),
       },
     });
 };
@@ -33,6 +38,16 @@ export const toStoredRiskFactors = (riskFactors: SpenderLabelRiskFactor[]): Spen
   const storedRiskFactors = riskFactors.map(({ type, data }) => (data === undefined ? { type } : { type, data }));
   return deduplicateArray(storedRiskFactors, getRiskFactorSortKey).toSorted((first, second) =>
     getRiskFactorSortKey(first).localeCompare(getRiskFactorSortKey(second)),
+  );
+};
+
+// The one form of a false_positive_risk_factors list, by the same rules as toStoredRiskFactors: no duplicates, sorted,
+// and the keys in one order
+export const toStoredFalsePositives = (falsePositives: FalsePositiveRiskFactor[]): FalsePositiveRiskFactor[] => {
+  const storedFalsePositives = falsePositives.map(({ type, source }) => ({ type, source }));
+  const getSortKey = ({ type, source }: FalsePositiveRiskFactor) => `${type}:${source}`;
+  return deduplicateArray(storedFalsePositives, getSortKey).toSorted((first, second) =>
+    getSortKey(first).localeCompare(getSortKey(second)),
   );
 };
 

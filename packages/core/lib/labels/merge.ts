@@ -34,6 +34,9 @@ export type SpenderLabel = Omit<SpenderLabelWithRole, 'contractRole'>;
 export type SpenderLabelRiskFactor = SpenderLabel['riskFactors'][number];
 export type SpenderRiskType = SpenderLabelRiskFactor['type'];
 
+// One element of labels.spenders.false_positive_risk_factors: a check risk factor that the merge leaves out
+export type FalsePositiveRiskFactor = SpenderLabel['falsePositiveRiskFactors'][number];
+
 // One labels.tokens row
 export type TokenLabel = typeof labelsTokens.$inferSelect;
 
@@ -91,7 +94,7 @@ export const mergeSpenderRows = (rows: SpenderRows): MergedSpenderMetadata => {
   const riskFactors = deduplicateArray(
     [
       ...getCuratedRiskFactors(rows),
-      ...(rows.check?.riskFactors ?? []),
+      ...getCheckRiskFactors(rows),
       ...rows.exploitNames.map((exploitName) => ({ type: 'exploit', source: 'whois', data: exploitName })),
       ...(rows.scamSnifferListed ? [{ type: 'blocklist', source: 'scamsniffer' }] : []),
     ],
@@ -182,6 +185,21 @@ export const isTokenLogoUrl = (logoUrl: string): boolean => {
 const getCuratedRiskFactors = (rows: Pick<SpenderRows, 'chainLabel' | 'allChainsLabel'>): RiskFactor[] => {
   const labelRiskFactors = [...(rows.chainLabel?.riskFactors ?? []), ...(rows.allChainsLabel?.riskFactors ?? [])];
   return labelRiskFactors.map(({ type, data }) => ({ type, source: 'whois', ...(data === undefined ? {} : { data }) }));
+};
+
+// The check's risk factors without the ones that a chain or all-chains label marks as false positives
+const getCheckRiskFactors = (rows: Pick<SpenderRows, 'chainLabel' | 'allChainsLabel' | 'check'>): RiskFactor[] => {
+  const falsePositives = [
+    ...(rows.chainLabel?.falsePositiveRiskFactors ?? []),
+    ...(rows.allChainsLabel?.falsePositiveRiskFactors ?? []),
+  ];
+
+  return (rows.check?.riskFactors ?? []).filter(
+    (riskFactor) =>
+      !falsePositives.some(
+        (falsePositive) => falsePositive.type === riskFactor.type && falsePositive.source === riskFactor.source,
+      ),
+  );
 };
 
 // The one dedupe key of risk factors, for the check write (enrichSpender) and the merged read
