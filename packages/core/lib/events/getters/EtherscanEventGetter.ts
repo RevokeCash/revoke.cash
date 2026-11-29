@@ -10,11 +10,11 @@ import {
 import type { Filter, Log } from '@revoke.cash/core/events';
 import { EventLogsUnavailableError, LatestBlockUnavailableError } from '@revoke.cash/core/events/errors';
 import { ViemLogsProvider } from '@revoke.cash/core/events/providers';
-import ky, { kyQueue } from '@revoke.cash/core/ky';
+import ky, { kyQueue, redactApiKeys } from '@revoke.cash/core/ky';
 import { RequestQueue } from '@revoke.cash/core/request-queue';
 import type { EtherscanPlatform } from '@revoke.cash/core/types';
 import { isNullish } from '@revoke.cash/core/utils';
-import { isLogResponseSizeError } from '@revoke.cash/core/utils/errors';
+import { isLogResponseSizeError, parseErrorMessage } from '@revoke.cash/core/utils/errors';
 import type { KyInstance } from 'ky';
 import { type Address, getAddress, type Hash, type Hex } from 'viem';
 import type { EventGetter } from './EventGetter';
@@ -60,8 +60,8 @@ export class EtherscanEventGetter implements EventGetter {
 
     const blockNumber = Number(result.result);
     if (!blockNumber) {
-      console.log(`${apiUrl}?${new URLSearchParams(searchParams).toString()}`);
-      throw new LatestBlockUnavailableError(chainId);
+      console.log(redactApiKeys(`${apiUrl}?${new URLSearchParams(searchParams).toString()}`));
+      throw new LatestBlockUnavailableError(chainId, `unexpected response ${JSON.stringify(result)}`);
     }
     return blockNumber;
   }
@@ -78,8 +78,9 @@ export class EtherscanEventGetter implements EventGetter {
     try {
       data = await client.get(apiUrl, { searchParams }).json<LogsResponse>();
     } catch (e) {
-      console.log(e);
-      console.log(`${apiUrl}?${new URLSearchParams(searchParams).toString()}`);
+      // Logging the error object itself would print the ky request, which still has the API key in its URL
+      console.log(parseErrorMessage(e));
+      console.log(redactApiKeys(`${apiUrl}?${new URLSearchParams(searchParams).toString()}`));
 
       if (isLogResponseSizeError(e)) throw new Error('Log response size exceeded');
 

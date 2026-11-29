@@ -1,5 +1,6 @@
 import { BLOCKSCOUT_SUPPORTED_CHAINS, getChainApiKey, getChainApiUrl } from '@revoke.cash/core/chains';
 import { EventDataSourceOutOfSyncError, LatestBlockUnavailableError } from '@revoke.cash/core/events/errors';
+import { redactApiKeys } from '@revoke.cash/core/ky';
 import { parseErrorMessage } from '@revoke.cash/core/utils/errors';
 import type { Hex } from 'viem';
 import { createExplorerClients, EtherscanEventGetter } from './EtherscanEventGetter';
@@ -41,7 +42,7 @@ export class BlockScoutEventGetter extends EtherscanEventGetter implements Event
     const [latestBlock, indexingStatus] = await Promise.allSettled([latestBlockPromise, indexingStatusPromise]);
 
     if (latestBlock.status !== 'fulfilled') {
-      console.log(`${apiUrl}?${new URLSearchParams(searchParams).toString()}`);
+      console.log(redactApiKeys(`${apiUrl}?${new URLSearchParams(searchParams).toString()}`));
       throw new LatestBlockUnavailableError(chainId, parseErrorMessage(latestBlock.reason));
     }
 
@@ -57,7 +58,7 @@ export class BlockScoutEventGetter extends EtherscanEventGetter implements Event
     const blockNumber = Number(latestBlock.value.result);
     if (!blockNumber) {
       console.log(latestBlock.value);
-      console.log(`${apiUrl}?${new URLSearchParams(searchParams).toString()}`);
+      console.log(redactApiKeys(`${apiUrl}?${new URLSearchParams(searchParams).toString()}`));
       throw new LatestBlockUnavailableError(chainId, `unexpected response ${JSON.stringify(latestBlock.value)}`);
     }
 

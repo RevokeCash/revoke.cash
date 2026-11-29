@@ -6,9 +6,11 @@ export const kyQueue = new PQueue({ concurrency: 50 });
 // Matches search params such as apiKey=... or apikey=... in a URL
 const API_KEY_SEARCH_PARAM_PATTERN = /([?&][^=&\s]*key=)[^&\s]+/gi;
 
+export const redactApiKeys = (text: string): string => text.replace(API_KEY_SEARCH_PARAM_PATTERN, '$1REDACTED');
+
 // Ky error messages include the request URL, so API keys are redacted before the error is logged, stored or sent to clients
 const redactApiKeysInErrorMessage: BeforeErrorHook = ({ error }) => {
-  error.message = error.message.replace(API_KEY_SEARCH_PARAM_PATTERN, '$1REDACTED');
+  error.message = redactApiKeys(error.message);
   return error;
 };
 
