@@ -176,6 +176,13 @@
       "when": 1795865110784,
       "tag": "0024_labels_spender_false_positive_risk_factors",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795934348158,
+      "tag": "0025_indexer_drop_spender_metadata_and_icon_url",
+      "breakpoints": true
     }
   ]
 }

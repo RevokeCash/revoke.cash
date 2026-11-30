@@ -175,7 +175,6 @@ export const indexerTokenMetadata = indexerSchema.table(
     symbol: text('symbol'),
     decimals: integer('decimals'),
     totalSupply: numeric('total_supply', { mode: 'bigint' }),
-    iconUrl: text('icon_url'),
     spamReason: indexerSpamReasonEnum('spam_reason'),
     enrichmentError: text('enrichment_error'),
     enrichedAt: timestamp('enriched_at', { withTimezone: true }),
@@ -195,31 +194,8 @@ export const indexerTokenMetadata = indexerSchema.table(
   ],
 );
 
-export const indexerSpenderMetadata = indexerSchema.table(
-  'spender_metadata',
-  {
-    chainId: integer('chain_id').notNull(),
-    spenderAddress: lowercaseAddress('spender_address').notNull(),
-    name: text('name'),
-    riskFactors: jsonb('risk_factors').notNull().$type<RiskFactor[]>().default([]),
-    enrichmentError: text('enrichment_error'),
-    enrichedAt: timestamp('enriched_at', { withTimezone: true }),
-    updatedAt: timestamp('updated_at', { withTimezone: true })
-      .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
-  },
-  (table) => [
-    primaryKey({ name: 'spender_metadata_pkey', columns: [table.chainId, table.spenderAddress] }),
-    index('idx_spender_metadata_enriched_at').on(table.chainId, table.enrichedAt),
-    index('idx_spender_metadata_unenriched')
-      .on(table.chainId, table.spenderAddress)
-      .where(sql`${table.enrichedAt} IS NULL`),
-  ],
-);
-
 // Results of revoke.cash's own spender checks (on-chain and Webacy). Names, curated risk, exploits and ScamSniffer
-// come from labels.*. Replaces indexer.spender_metadata, which stays until the old code can no longer run.
+// come from labels.*.
 export const indexerSpenderChecks = indexerSchema.table(
   'spender_checks',
   {

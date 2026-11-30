@@ -60,7 +60,6 @@ export const enrichToken = async (
       symbol: metadata.symbol,
       decimals: metadata.decimals ?? null,
       totalSupply: metadata.totalSupply ?? null,
-      iconUrl: metadata.logoUrl ?? null,
       spamReason: null,
       enrichmentError: null,
     });
@@ -269,7 +268,6 @@ type UpsertValues = { tokenStandard: TokenStandard } & Partial<{
   symbol: string | null;
   decimals: number | null;
   totalSupply: bigint | null;
-  iconUrl: string | null;
   spamReason: SpamReason | null;
   enrichmentError: string | null;
 }>;
