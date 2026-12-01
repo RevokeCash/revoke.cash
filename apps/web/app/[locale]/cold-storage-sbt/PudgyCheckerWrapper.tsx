@@ -1,7 +1,6 @@
 'use client';
 
 import { ChainId } from '@revoke.cash/core/chains/ids';
-import NoticeBanner from 'components/common/NoticeBanner';
 import AddressForm from 'components/exploits/AddressForm';
 import { AddressIdentityContextProvider } from 'lib/hooks/page-context/AddressIdentityContext';
 import { AddressPageContextProvider } from 'lib/hooks/page-context/AddressPageContext';
@@ -15,15 +14,11 @@ const PudgyCheckerWrapper = () => {
   const [address, setAddress] = useState<Address | undefined>();
 
   // TODO: Move AddressForm out of exploits into some more generic component
-  // The Pudgy Penguins SBT API is temporarily not working, so the form is disabled until it is back
   return (
     <Suspense>
       <AddressIdentityContextProvider address={address!}>
         <AddressPageContextProvider address={address!} initialChainId={ChainId.Ethereum}>
-          <NoticeBanner style="warning">{t('pudgy.search.temporarily_disabled')}</NoticeBanner>
-          <div inert className="opacity-60">
-            <AddressForm onSubmit={setAddress} placeholder={t('pudgy.search.placeholder')} />
-          </div>
+          <AddressForm onSubmit={setAddress} placeholder={t('pudgy.search.placeholder')} />
           <PudgyChecker />
         </AddressPageContextProvider>
       </AddressIdentityContextProvider>

@@ -11,13 +11,12 @@ import { handleApiRouteError } from 'lib/api/errors';
 import { parseRequest } from 'lib/api/validation';
 import ky from 'lib/ky';
 import { type NextRequest, NextResponse } from 'next/server';
-import type { Hash } from 'viem';
 import { z } from 'zod';
-import { PUDGY_API_KEY, PUDGY_API_URL } from '../constants';
+import { PUDGY_API_KEY, PUDGY_MINT_URL } from '../constants';
 
 interface PudgyApiResponse {
   success: boolean;
-  taskId: Hash;
+  taskId: string;
 }
 
 const schemas = {
@@ -32,8 +31,8 @@ export async function POST(req: NextRequest) {
       rateLimiter: RateLimiters.PUDGY,
     });
 
-    if (!PUDGY_API_KEY || !PUDGY_API_URL) {
-      throw new ApiError(500, 'PUDGY_API_KEY or PUDGY_API_URL is not set');
+    if (!PUDGY_API_KEY) {
+      throw new ApiError(500, 'PUDGY_API_KEY is not set');
     }
 
     const { body } = await parseRequest(req, undefined, schemas);
@@ -82,7 +81,10 @@ export async function POST(req: NextRequest) {
 
     try {
       response = await ky
-        .post(PUDGY_API_URL, { json: { receiver: address }, headers: { 'x-api-key': PUDGY_API_KEY } })
+        .post(PUDGY_MINT_URL, {
+          json: { receiver: address, idempotencyKey: address },
+          headers: { 'x-api-key': PUDGY_API_KEY },
+        })
         .json<PudgyApiResponse>();
     } catch (error) {
       // Only the message: the ky error object holds the request headers, which include the API key
