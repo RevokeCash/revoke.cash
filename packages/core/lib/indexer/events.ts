@@ -137,7 +137,7 @@ export const indexEvents = async (address: Address, chainId: DocumentedChainId):
 
     // A token contract is never a personal wallet, and indexing one is endless work. Only this chain is paused, since
     // the same address is usually not a token on other chains
-    if (await isTokenContract(address, publicClient)) {
+    if (await isTokenContract(address, chainId, publicClient)) {
       await upsertEventsState(db, address, chainId, {
         disabledAt: new Date(),
         lastError: `Address is a token contract on ${getChainName(chainId)}`,
@@ -248,13 +248,13 @@ const countAddressEvents = async (chainId: DocumentedChainId, addressTopic: Hex,
   return eventCount;
 };
 
-const isTokenContract = async (address: Address, publicClient: PublicClient): Promise<boolean> => {
+const isTokenContract = async (address: Address, chainId: number, publicClient: PublicClient): Promise<boolean> => {
   // Wallets without code and EIP-7702 delegated wallets are never tokens
   if ((await getAccountType(address, publicClient)) !== 'smart_contract') return false;
 
   const results = await Promise.allSettled([
-    throwIfNotErc20(address, publicClient),
-    throwIfNotErc721(address, publicClient),
+    throwIfNotErc20(address, publicClient, chainId),
+    throwIfNotErc721(address, publicClient, chainId),
   ]);
 
   return results.some((result) => result.status === 'fulfilled');

@@ -87,7 +87,7 @@ export const getTokenMetadata = async (
           publicClient.readContract({ address: token.address, abi: ERC721_ABI, functionName: 'name' }),
           token.address,
         ),
-      throwIfNotErc721(token.address, publicClient),
+      throwIfNotErc721(token.address, publicClient, chainId),
       tokenLabel ? undefined : throwIfSpamBytecode(token.address, publicClient),
       // tokenLabel ? undefined : throwIfPhantomBalance(token.address, publicClient),
     ]);
@@ -106,9 +106,7 @@ export const getTokenMetadata = async (
       ),
     tokenLabel?.decimals ??
       publicClient.readContract({ address: token.address, abi: ERC20_ABI, functionName: 'decimals' }),
-    // TODO: I'm temporarily disabling this check because of false positives on Sei network
-    // Make sure to add this back when we have a solution for Sei
-    tokenLabel || chainId === ChainId.Sei ? undefined : throwIfNotErc20(token.address, publicClient), // Don't check if we have a label
+    tokenLabel ? undefined : throwIfNotErc20(token.address, publicClient, chainId),
     tokenLabel ? undefined : throwIfPhantomBalance(token.address, publicClient),
     tokenLabel ? undefined : throwIfSpamBytecode(token.address, publicClient),
   ]);
@@ -140,13 +138,13 @@ export const getTokenMetadataUnknown = async (
 
 const createRandomAddress = (): Address => getAddress(bytesToHex(crypto.getRandomValues(new Uint8Array(20))));
 
-export const throwIfNotErc20 = async (address: Address, publicClient: PublicClient) => {
+export const throwIfNotErc20 = async (address: Address, publicClient: PublicClient, chainId: number) => {
   // If the function allowance does not exist it will throw (and is not ERC20)
   const allowance = await publicClient.readContract({
     address,
     abi: ERC20_ABI,
     functionName: 'allowance',
-    args: [createRandomAddress(), createRandomAddress()],
+    args: getAddressesWithoutApproval(address, chainId),
   });
 
   // The only acceptable value for the allowance between two fresh addresses is 0
@@ -156,13 +154,13 @@ export const throwIfNotErc20 = async (address: Address, publicClient: PublicClie
   }
 };
 
-export const throwIfNotErc721 = async (address: Address, publicClient: PublicClient) => {
+export const throwIfNotErc721 = async (address: Address, publicClient: PublicClient, chainId: number) => {
   // If the function isApprovedForAll does not exist it will throw (and is not ERC721)
   const isApprovedForAll = await publicClient.readContract({
     address,
     abi: ERC721_ABI,
     functionName: 'isApprovedForAll',
-    args: [createRandomAddress(), createRandomAddress()],
+    args: getAddressesWithoutApproval(address, chainId),
   });
 
   // The only acceptable value for the operator approval between two fresh addresses is false
@@ -170,6 +168,14 @@ export const throwIfNotErc721 = async (address: Address, publicClient: PublicCli
   if (isApprovedForAll !== false) {
     throw new Error('Response to isApprovedForAll was not false, indicating that this is not an ERC721 contract');
   }
+};
+
+// Random addresses are fresh on every chain, but they do not work on Sei: the pointer contracts for CW20 and CW721
+// tokens revert for an address that has no linked Sei address. A contract always has a linked Sei address, so on Sei
+// the token's own address is the owner and the spender.
+const getAddressesWithoutApproval = (tokenAddress: Address, chainId: number): [Address, Address] => {
+  if (chainId === ChainId.Sei) return [tokenAddress, tokenAddress];
+  return [createRandomAddress(), createRandomAddress()];
 };
 
 // TODO: Improve spam checks
