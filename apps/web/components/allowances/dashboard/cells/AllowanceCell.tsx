@@ -30,7 +30,7 @@ const AllowanceCell = ({ allowance, onUpdate, timeMachineTimestamp }: Props) => 
   const { update } = useRevoke(allowance, onUpdate);
   const { i18nKey, amount, tokenId, symbol } = getAllowanceI18nValues(allowance);
 
-  const classes = twMerge('flex items-center gap-2', ['ru', 'es'].includes(locale) ? 'w-48' : 'w-40');
+  const classes = twMerge('flex items-center gap-2', ['ru', 'es'].includes(locale) ? 'w-44' : 'w-36');
 
   if (editing) {
     return (

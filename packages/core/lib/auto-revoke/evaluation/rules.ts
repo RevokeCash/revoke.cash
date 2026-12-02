@@ -8,7 +8,7 @@ import { activeSubscriptionsQuery, isSubscriptionActive } from '@revoke.cash/cor
 import type { SpenderData } from '@revoke.cash/core/whois';
 import { and, asc, eq, gt, lte } from 'drizzle-orm';
 import type { Address } from 'viem';
-import { filterUnknownRiskFactors, getRiskLevel, type RiskFactor } from '../../risk';
+import { deduplicateRiskFactors, getAllowanceRiskFactors, getRiskLevel, type RiskFactor } from '../../risk';
 import { ApiError } from '../../utils/errors';
 import { DAY, MINUTE } from '../../utils/time';
 import { requeueRulesBlockedActions } from '../actions';
@@ -356,7 +356,7 @@ const DEFAULT_RULES: AutoRevokeRules = {
 export const getMatchedTriggers = (allowance: TokenAllowanceData, rules: AutoRevokeRules): MatchedTrigger[] => {
   const payload = allowance.payload;
 
-  const riskFactors = rules.riskDetectionEnabled ? getRiskFactors(payload.spenderData) : [];
+  const riskFactors = rules.riskDetectionEnabled ? getAllowanceRiskFactors(allowance) : [];
   const triggers: MatchedTrigger[] = [];
 
   const exploitFactors = riskFactors.filter((riskFactor) => riskFactor.type === 'exploit');
@@ -383,7 +383,7 @@ export const getPrimaryTrigger = (matchedTriggers: MatchedTrigger[]): MatchedTri
 };
 
 export const getRiskFactors = (spenderData: SpenderData | null | undefined): RiskFactor[] =>
-  filterUnknownRiskFactors(spenderData?.riskFactors ?? []);
+  deduplicateRiskFactors(spenderData?.riskFactors ?? []);
 
 const shouldMatchRiskScore = (riskFactors: RiskFactor[], sensitivity: RiskSensitivity): boolean => {
   if (sensitivity === 'exploits_only') return false;

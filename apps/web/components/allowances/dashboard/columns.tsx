@@ -6,6 +6,13 @@ import {
   type OnUpdate,
   type TokenAllowanceData,
 } from '@revoke.cash/core/allowances';
+import {
+  calculateRiskScore,
+  getAllowanceRiskFactors,
+  getAllowanceRiskLevel,
+  getRiskLevel,
+  hasTrustRiskFactor,
+} from '@revoke.cash/core/risk';
 import { isErc721 } from '@revoke.cash/core/tokens';
 import { isNullish } from '@revoke.cash/core/utils';
 import { formatFixedPointBigInt } from '@revoke.cash/core/utils/formatting';
@@ -18,6 +25,7 @@ import AssetTypeCell from './cells/AssetTypeCell';
 import ControlsCell from './cells/ControlsCell';
 import GlobalSelectCell from './cells/GlobalSelectCell';
 import HeaderCell from './cells/HeaderCell';
+import RiskCell from './cells/RiskCell';
 import SelectCell from './cells/SelectCell';
 import SpenderCell from './cells/SpenderCell';
 import TransactionDateCell from './cells/TransactionDateCell';
@@ -40,6 +48,7 @@ export enum ColumnId {
   BALANCE = 'Balance',
   ALLOWANCE = 'Allowance',
   VALUE_AT_RISK = 'Value at Risk',
+  RISK = 'Risk',
   SPENDER = 'Approved Spender',
   LAST_UPDATED = 'Last Updated',
   ACTIONS = 'Actions',
@@ -87,6 +96,17 @@ export const accessors = {
   spender: (allowance: TokenAllowanceData) => {
     if (isNullish(allowance.payload.spenderData?.name)) return allowance.payload.spender;
     return `${allowance.payload.spenderData?.name} (${allowance.payload.spender})`;
+  },
+  riskScore: (allowance: TokenAllowanceData) => {
+    const riskFactors = getAllowanceRiskFactors(allowance);
+
+    // Wait for spender data before ranking rows that have no allowance-level risk factors yet
+    if (allowance.payload.spenderData === undefined && riskFactors.length === 0) return undefined;
+
+    const riskLevel = getRiskLevel(riskFactors);
+    if (riskLevel === 'low' && hasTrustRiskFactor(riskFactors)) return -1;
+
+    return calculateRiskScore(riskFactors);
   },
   timestamp: (allowance: TokenAllowanceData) => {
     return allowance.payload.lastUpdated.timestamp;
@@ -144,6 +164,10 @@ export const customFilterFns = {
     });
 
     return results.some((result) => result);
+  },
+  risk: (row: AllowancesRow, _columnId: string, filterValues: string[]) => {
+    const riskLevel = getAllowanceRiskLevel(row.original);
+    return filterValues.includes(riskLevel);
   },
 };
 
@@ -210,6 +234,16 @@ export const columns = columnHelper.columns([
     sortUndefined: 'last',
     enableColumnFilter: true,
     filterFn: customFilterFns.spender,
+  }),
+  columnHelper.accessor(accessors.riskScore, {
+    id: ColumnId.RISK,
+    header: () => <HeaderCell i18nKey="address.headers.risk" />,
+    cell: (info) => <RiskCell allowance={info.row.original} />,
+    enableSorting: true,
+    sortFn: sortFns.basic,
+    sortUndefined: 'last',
+    enableColumnFilter: true,
+    filterFn: customFilterFns.risk,
   }),
   columnHelper.accessor(accessors.timestamp, {
     id: ColumnId.LAST_UPDATED,

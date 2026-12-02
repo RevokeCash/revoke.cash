@@ -29,6 +29,7 @@ interface Props {
 const DEFAULT_SORTABLE_COLUMNS: SortableColumn[] = [
   { id: ColumnId.LAST_UPDATED, sortType: 'date' },
   { id: ColumnId.VALUE_AT_RISK, sortType: 'number' },
+  { id: ColumnId.RISK, sortType: 'number' },
   { id: ColumnId.SYMBOL, sortType: 'text' },
   { id: ColumnId.SPENDER, sortType: 'text' },
 ];

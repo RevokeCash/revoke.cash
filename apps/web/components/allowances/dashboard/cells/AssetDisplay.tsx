@@ -21,7 +21,7 @@ const AssetDisplay = ({ asset, showChainOverlay = false }: Props) => {
     : asset.metadata.symbol;
 
   return (
-    <div className="flex items-center gap-2 text-base w-48 lg:w-56">
+    <div className="flex items-center gap-2 text-base w-44 lg:w-48">
       <ChainOverlayLogo
         src={asset.metadata.logoUrl}
         alt={asset.metadata.symbol}

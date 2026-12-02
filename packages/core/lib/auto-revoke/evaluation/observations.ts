@@ -9,9 +9,9 @@ import { autoRevokeObservations } from '@revoke.cash/core/db/schema/auto-revoke'
 import type { indexerAllowances } from '@revoke.cash/core/db/schema/indexer';
 import { toLowercaseAddress } from '@revoke.cash/core/utils';
 import { and, eq, inArray, ne, sql } from 'drizzle-orm';
-import { calculateRiskScore } from '../../risk';
+import { getAllowanceRiskScore } from '../../risk';
 import { requeueObservationActions } from '../actions';
-import { getRiskFactors, type RuleContext, type TriggerDetails } from './rules';
+import type { RuleContext, TriggerDetails } from './rules';
 
 export type Observation = typeof autoRevokeObservations.$inferSelect;
 export type IndexedAllowance = typeof indexerAllowances.$inferSelect;
@@ -72,7 +72,7 @@ export const createObservations = async (candidates: ObservationCandidate[]): Pr
       lastUpdatedTimestamp: payload.lastUpdated.timestamp,
       tokenBalance: typeof candidate.allowance.balance === 'bigint' ? candidate.allowance.balance : null,
       valueAtRiskUsd: calculateValueAtRisk(candidate.allowance),
-      spenderRiskScore: calculateRiskScore(getRiskFactors(payload.spenderData)),
+      spenderRiskScore: getAllowanceRiskScore(candidate.allowance),
     };
   });
 

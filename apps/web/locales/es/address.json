@@ -82,6 +82,7 @@
     "event_type": "Tipo de Evento",
     "last_checked": "Última Comprobación",
     "last_updated": "Última Actualización",
+    "risk": "Riesgo",
     "spender": "Gastador Autorizado",
     "status": "Estado",
     "transaction": "Transacción",
@@ -147,6 +148,12 @@
   },
   "risk_factors": {
     "allowlist": "Dirección de gastador bien conocida",
+    "badges": {
+      "high": "Alto",
+      "low": "Bajo",
+      "medium": "Medio",
+      "unknown": "Desconocido"
+    },
     "blocklist": "Peligroso o malintencionado",
     "closed_source": "Código cerrado",
     "deprecated": "Obsoleto o desactualizado",
@@ -175,6 +182,7 @@
       "approved_spender": "Gastador Autorizado",
       "asset_name": "Nombre del Activo",
       "last_updated": "Última Actualización",
+      "risk": "Riesgo",
       "value_at_risk": "En Riesgo"
     },
     "fns": {

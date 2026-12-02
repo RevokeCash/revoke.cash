@@ -1,7 +1,7 @@
 import { createViemPublicClientForChain } from '@revoke.cash/core/chains';
 import { isNullish } from '@revoke.cash/core/utils';
 import type { SpenderData } from '@revoke.cash/core/whois';
-import type { Address, Hex } from 'viem';
+import type { Address, Hex, PublicClient } from 'viem';
 
 export class OnchainSpenderCheck {
   async getSpenderData(address: Address, chainId: number): Promise<SpenderData | null> {
@@ -22,6 +22,9 @@ export class OnchainSpenderCheck {
       if (this.isOpenSeaProxy(bytecode)) riskFactors.push({ type: 'deprecated', source: 'onchain' });
       if (this.isSuspiciousAddress(address)) riskFactors.push({ type: 'suspicious_address', source: 'onchain' });
       if (this.isCrimeEnjoyor(bytecode)) riskFactors.push({ type: 'blocklist', source: 'onchain' });
+      if (await this.isEip1967Proxy(address, bytecode, publicClient)) {
+        riskFactors.push({ type: 'proxy', source: 'onchain' });
+      }
 
       if (this.isOpenSeaProxy(bytecode)) {
         return { name: 'OpenSea (old)', riskFactors };
@@ -35,6 +38,35 @@ export class OnchainSpenderCheck {
     } catch {
       return null;
     }
+  }
+
+  async isEip1967Proxy(
+    address: Address,
+    bytecode: Hex | undefined,
+    publicClient: Pick<PublicClient, 'getStorageAt'>,
+  ): Promise<boolean> {
+    if (isNullish(bytecode) || bytecode === '0x' || this.isEip7702Account(bytecode)) return false;
+
+    // EIP-1967 standard storage slots: bytes32(uint256(keccak256('eip1967.proxy.{implementation|beacon}')) - 1)
+    const EIP1967_IMPLEMENTATION_SLOT: Hex = '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc';
+    const EIP1967_BEACON_SLOT: Hex = '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50';
+    const EIP1967_SLOTS: readonly Hex[] = [EIP1967_IMPLEMENTATION_SLOT, EIP1967_BEACON_SLOT];
+
+    const normalizedBytecode = bytecode.toLowerCase();
+    const matchingSlots = EIP1967_SLOTS.filter((slot) => normalizedBytecode.includes(slot.slice(2)));
+    if (matchingSlots.length === 0) return false;
+
+    const slotValues = await Promise.all(
+      matchingSlots.map((slot) => publicClient.getStorageAt({ address, slot }).catch(() => undefined)),
+    );
+
+    return slotValues.some((slotValue) => this.isNonZeroAddressSlot(slotValue));
+  }
+
+  isNonZeroAddressSlot(slotValue?: Hex): boolean {
+    if (!slotValue) return false;
+    // A 32-byte storage slot holding a 20-byte address has 12 leading zero bytes and a non-zero address
+    return /^0x0{24}[0-9a-fA-F]{40}$/.test(slotValue) && !/^0x0{64}$/.test(slotValue);
   }
 
   isEOA(bytecode: Hex | undefined, nonce: number): boolean {

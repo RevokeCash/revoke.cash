@@ -22,11 +22,11 @@ const AssetCell = ({ asset }: Props) => {
   const fiatBalanceText = formatFiatBalance(asset.balance, asset.metadata.price, asset.metadata.decimals);
 
   return (
-    <div className="flex items-center gap-1 py-1 w-48 lg:w-56 h-12">
+    <div className="flex items-center gap-1 py-1 w-44 lg:w-48 h-12">
       <div className="flex flex-col items-start gap-0.5">
         <AssetDisplay asset={asset} />
 
-        <div className="text-xs text-zinc-500 dark:text-zinc-400 flex gap-1 w-48 lg:w-56">
+        <div className="text-xs text-zinc-500 dark:text-zinc-400 flex gap-1 w-44 lg:w-48">
           {isBalanceLoading ? (
             <Loader isLoading className="h-4 w-24 rounded-sm" />
           ) : (

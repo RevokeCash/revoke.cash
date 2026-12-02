@@ -82,6 +82,7 @@
     "event_type": "Event Type",
     "last_checked": "Last Checked",
     "last_updated": "Last Updated",
+    "risk": "Risk",
     "spender": "Approved Spender",
     "status": "Status",
     "transaction": "Transaction",
@@ -147,6 +148,12 @@
   },
   "risk_factors": {
     "allowlist": "Well-known spender address",
+    "badges": {
+      "high": "High",
+      "low": "Low",
+      "medium": "Medium",
+      "unknown": "Unknown"
+    },
     "blocklist": "Dangerous or malicious",
     "closed_source": "Closed source",
     "deprecated": "Deprecated or outdated",
@@ -175,6 +182,7 @@
       "approved_spender": "Approved Spender",
       "asset_name": "Asset Name",
       "last_updated": "Last Updated",
+      "risk": "Risk",
       "value_at_risk": "Value at Risk"
     },
     "fns": {

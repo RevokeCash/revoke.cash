@@ -13,11 +13,11 @@ const ControlsCell = ({ allowance, onUpdate, timeMachineTimestamp }: Props) => {
   const { revoke } = useRevoke(allowance, onUpdate);
 
   if (!isNullish(timeMachineTimestamp)) {
-    return <div className="w-26 mr-0 mx-auto" />;
+    return <div className="min-w-20 mr-0 mx-auto" />;
   }
 
   return (
-    <div className="flex justify-end w-26 mr-0 mx-auto">
+    <div className="flex justify-end min-w-20 mr-0 mx-auto">
       <ControlsSection allowance={allowance} revoke={revoke} />
     </div>
   );

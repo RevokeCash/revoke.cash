@@ -82,6 +82,7 @@
     "event_type": "事件类型",
     "last_checked": "上次检查",
     "last_updated": "上次更新",
+    "risk": "风险",
     "spender": "被授权人（Spender）",
     "status": "状态",
     "transaction": "交易",
@@ -147,6 +148,12 @@
   },
   "risk_factors": {
     "allowlist": "知名被授权人（Spender）地址",
+    "badges": {
+      "high": "高",
+      "low": "低",
+      "medium": "中",
+      "unknown": "未知"
+    },
     "blocklist": "危险或恶意",
     "closed_source": "闭源",
     "deprecated": "已弃用或已过时",
@@ -175,6 +182,7 @@
       "approved_spender": "被授权人（Spender）",
       "asset_name": "资产名称",
       "last_updated": "上次更新",
+      "risk": "风险",
       "value_at_risk": "存在风险金额"
     },
     "fns": {

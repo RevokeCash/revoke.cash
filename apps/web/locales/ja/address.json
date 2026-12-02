@@ -82,6 +82,7 @@
     "event_type": "イベントの種類",
     "last_checked": "最終確認日",
     "last_updated": "最終更新日",
+    "risk": "リスク",
     "spender": "承認済み支出者",
     "status": "ステータス",
     "transaction": "トランザクション",
@@ -147,6 +148,12 @@
   },
   "risk_factors": {
     "allowlist": "よく知られている支出者のアドレス",
+    "badges": {
+      "high": "高",
+      "low": "低",
+      "medium": "中",
+      "unknown": "不明"
+    },
     "blocklist": "危険または悪意のある",
     "closed_source": "クローズドソース",
     "deprecated": "非推奨または古い",
@@ -175,6 +182,7 @@
       "approved_spender": "承認済み支出者",
       "asset_name": "資産名",
       "last_updated": "最終更新日",
+      "risk": "リスク",
       "value_at_risk": "リスク額"
     },
     "fns": {
