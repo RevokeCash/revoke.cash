@@ -368,8 +368,19 @@ export const getAllowanceI18nValues = (allowance: Pick<TokenAllowanceData, 'payl
   return { i18nKey };
 };
 
-export const getAllowanceKey = (allowance: TokenAllowanceData) => {
-  return `allowance-${allowance.chainId}-${allowance.owner}-${allowance.token.address}-${allowance.payload.spender}-${(allowance.payload as any).tokenId}`;
+export const getAllowanceKey = (allowance: TokenAllowanceData): string => {
+  const { chainId, owner, token, payload } = allowance;
+  const baseKey = `allowance-${chainId}-${owner}-${token.address}-${payload.type}-${payload.spender}`;
+
+  if (payload.type === AllowanceType.ERC721_SINGLE) {
+    return `${baseKey}-${payload.tokenId}`;
+  }
+
+  if (payload.type === AllowanceType.PERMIT2) {
+    return `${baseKey}-permit2:${payload.permit2Address}`;
+  }
+
+  return baseKey;
 };
 
 export const hasZeroAllowance = (allowance: AllowancePayload, tokenData: TokenData) => {
@@ -585,6 +596,9 @@ export const allowanceEquals = (a: TokenAllowanceData, b: TokenAllowanceData) =>
   if (a.payload.type !== b.payload.type) return false;
   if (a.payload.type === AllowanceType.ERC721_SINGLE && b.payload.type === AllowanceType.ERC721_SINGLE) {
     return a.payload.tokenId === b.payload.tokenId;
+  }
+  if (a.payload.type === AllowanceType.PERMIT2 && b.payload.type === AllowanceType.PERMIT2) {
+    return a.payload.permit2Address === b.payload.permit2Address;
   }
 
   return true;

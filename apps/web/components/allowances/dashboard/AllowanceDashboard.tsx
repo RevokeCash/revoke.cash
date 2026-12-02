@@ -1,6 +1,6 @@
 'use client';
 
-import type { Erc721SingleAllowance, TokenAllowanceData } from '@revoke.cash/core/allowances';
+import { getAllowanceKey } from '@revoke.cash/core/allowances';
 import { isNullish } from '@revoke.cash/core/utils';
 import { type RowSelectionState, useTable } from '@tanstack/react-table';
 import { allowancesTableFeatures, ColumnId, columns } from 'components/allowances/dashboard/columns';
@@ -10,10 +10,6 @@ import { updateTableFilters } from 'lib/utils/table';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AllowanceTableControls from './controls/AllowanceTableControls';
 import NoAllowancesFound from './NoAllowancesFound';
-
-const getRowId = (row: TokenAllowanceData) => {
-  return `${row.chainId}-${row.token.address}-${row.payload.spender}-${(row.payload as Erc721SingleAllowance).tokenId}`;
-};
 
 const AllowanceDashboard = () => {
   const { allowances, isLoading, error, onUpdate } = useAddressAllowances();
@@ -34,7 +30,10 @@ const AllowanceDashboard = () => {
       if (Object.keys(currentSelection).length === 0) return {};
 
       return data.reduce<RowSelectionState>((acc, allowance) => {
-        if (currentSelection[getRowId(allowance)]) acc[getRowId(allowance)] = true;
+        const allowanceKey = getAllowanceKey(allowance);
+        if (currentSelection[allowanceKey]) {
+          acc[allowanceKey] = true;
+        }
         return acc;
       }, {});
     });
@@ -50,7 +49,7 @@ const AllowanceDashboard = () => {
     enableRowSelection: (row) => isNullish(row.original.payload.revokeError),
     onRowSelectionChange: setRowSelection,
     autoResetPageIndex: false,
-    getRowId,
+    getRowId: getAllowanceKey,
     meta: { onUpdate },
     initialState: {
       sorting: [{ id: ColumnId.LAST_UPDATED, desc: true }],

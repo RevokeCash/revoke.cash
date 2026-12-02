@@ -1,6 +1,6 @@
 'use client';
 
-import type { Erc721SingleAllowance, OnUpdate, TokenAllowanceData } from '@revoke.cash/core/allowances';
+import { getAllowanceKey, type OnUpdate } from '@revoke.cash/core/allowances';
 import { isNullish } from '@revoke.cash/core/utils';
 import { formatFiatAmount } from '@revoke.cash/core/utils/formatting';
 import { SECOND } from '@revoke.cash/core/utils/time';
@@ -26,10 +26,6 @@ interface Props {
   allExpanded: boolean;
   defaultExpanded?: boolean;
 }
-
-const getRowId = (row: TokenAllowanceData) => {
-  return `${row.chainId}-${row.token.address}-${row.payload.spender}-${(row.payload as Erc721SingleAllowance).tokenId}`;
-};
 
 const ChainAllowanceSection = ({
   chainData,
@@ -68,7 +64,10 @@ const ChainAllowanceSection = ({
       if (Object.keys(currentSelection).length === 0) return {};
 
       return data.reduce<RowSelectionState>((acc, allowance) => {
-        if (currentSelection[getRowId(allowance)]) acc[getRowId(allowance)] = true;
+        const allowanceKey = getAllowanceKey(allowance);
+        if (currentSelection[allowanceKey]) {
+          acc[allowanceKey] = true;
+        }
         return acc;
       }, {});
     });
@@ -93,7 +92,7 @@ const ChainAllowanceSection = ({
       isNullish(row.original.payload.revokeError),
     onRowSelectionChange: setRowSelection,
     autoResetPageIndex: false,
-    getRowId,
+    getRowId: getAllowanceKey,
     meta: { onUpdate, timeMachineTimestamp },
     initialState: {
       pagination: {
