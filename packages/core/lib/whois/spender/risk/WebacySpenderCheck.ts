@@ -60,12 +60,15 @@ export class WebacySpenderCheck {
         'centralized_risk_low',
       ];
 
-      const BLOCKLIST_CATEGORIES = ['contract_reported', 'possible_drainer'];
+      const BLOCKLIST_CATEGORIES = ['contract_reported'];
+      // Not blocklist: since December 2026 Webacy puts unchecked_lowlevel (severity 0.1) in possible_drainer, which
+      // flags legit routers such as Uniswap V2 and SushiSwap
       const UNSAFE_CATEGORIES = [
         'poor_developer_practices',
         'contract_brickable',
         'contract_issues',
         'improper_signature_validation',
+        'possible_drainer',
       ];
 
       // Note: We're ignoring fraudulent_malicious since it is too broad (it also holds token tags such as is_fake_token).
@@ -77,8 +80,13 @@ export class WebacySpenderCheck {
         'fraudulent_malicious',
       ];
 
+      const IGNORE_ADDRESS_RISK_TAGS = ['sanctioned'];
+
       const isBlocklistTag = (tag: WebacyTag) =>
-        BLOCKLIST_TAGS.includes(tag.key) || (tag.type === 'addressRisk' && (tag.severity ?? 0) >= STRONG_SEVERITY);
+        BLOCKLIST_TAGS.includes(tag.key) ||
+        (tag.type === 'addressRisk' &&
+          !IGNORE_ADDRESS_RISK_TAGS.includes(tag.key) &&
+          (tag.severity ?? 0) >= STRONG_SEVERITY);
 
       const riskFactors: RiskFactor[] = (data?.issues ?? []).flatMap((issue: any) => {
         const tags: WebacyTag[] = issue?.tags ?? [];
