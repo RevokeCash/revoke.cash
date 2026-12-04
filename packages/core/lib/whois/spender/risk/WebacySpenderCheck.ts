@@ -7,14 +7,7 @@ import type { Address } from 'viem';
 
 interface WebacyTag {
   key: string;
-  type?: string;
-  severity?: number;
 }
-
-// Webacy gives every tag a severity. From 7 up it is a strong indicator, such as a confirmed hack, sanctions or phishing
-// (https://docs.webacy.com/severity-levels). Only addressRisk tags say that the address itself is malicious: tokenRisk
-// and marketRisk tags with a high severity (e.g. is_fake_token) describe a token, not the spender.
-const STRONG_SEVERITY = 7;
 
 export class WebacySpenderCheck {
   private queue: RequestQueue;
@@ -49,8 +42,21 @@ export class WebacySpenderCheck {
       );
 
       const ALLOWLIST_TAGS = ['trust_list'];
-      // Not is_blacklisted: it means that a token contract has a blacklist function, not that the address is on one
-      const BLOCKLIST_TAGS = ['blacklist_doubt', 'stealing_attack', 'phishing_activities'];
+      // We list the malicious-address tags by name, not by severity, because many tags with a high severity do not mean
+      // that the spender steals funds:
+      // - is_blacklisted: a token contract has a blacklist function, not that the address is on one
+      // - sanctioned: also holds OpenSanctions, which still lists Tornado Cash and contracts with Tornado fund flows
+      // - usdt_banned, busd_banned, etc.: stablecoin issuer freezes, e.g. Tether froze the MetaMask swap router
+      // - wash_trading: market behaviour, e.g. on the LI.FI diamond
+      const BLOCKLIST_TAGS = [
+        'blacklist_doubt',
+        'stealing_attack',
+        'phishing_activities',
+        'HACK',
+        'DPRK',
+        'flagged',
+        'ofac_sanctioned',
+      ];
       const UNSAFE_TAGS = [
         'can_take_back_ownership',
         'transfer_without_approval',
@@ -61,32 +67,22 @@ export class WebacySpenderCheck {
       ];
 
       const BLOCKLIST_CATEGORIES = ['contract_reported'];
-      // Not blocklist: since December 2026 Webacy puts unchecked_lowlevel (severity 0.1) in possible_drainer, which
-      // flags legit routers such as Uniswap V2 and SushiSwap
-      const UNSAFE_CATEGORIES = [
-        'poor_developer_practices',
-        'contract_brickable',
-        'contract_issues',
-        'improper_signature_validation',
-        'possible_drainer',
-      ];
+      const UNSAFE_CATEGORIES = ['contract_brickable', 'improper_signature_validation'];
 
       // Note: We're ignoring fraudulent_malicious since it is too broad (it also holds token tags such as is_fake_token).
       // Instead we check for specific tags
+      // contract_issues, poor_developer_practices and possible_drainer hold low-severity static analysis tags (e.g.
+      // unchecked_lowlevel, divide_before_multiply). Since December 2026 they show up on 75% of known legit spenders
+      // and on only 35% of exploited spenders, so they do not tell us anything about the risk.
       const IGNORE_CATEGORIES = [
         'governance_issues',
         'miner_manipulable',
         'address_characteristics',
         'fraudulent_malicious',
+        'contract_issues',
+        'poor_developer_practices',
+        'possible_drainer',
       ];
-
-      const IGNORE_ADDRESS_RISK_TAGS = ['sanctioned'];
-
-      const isBlocklistTag = (tag: WebacyTag) =>
-        BLOCKLIST_TAGS.includes(tag.key) ||
-        (tag.type === 'addressRisk' &&
-          !IGNORE_ADDRESS_RISK_TAGS.includes(tag.key) &&
-          (tag.severity ?? 0) >= STRONG_SEVERITY);
 
       const riskFactors: RiskFactor[] = (data?.issues ?? []).flatMap((issue: any) => {
         const tags: WebacyTag[] = issue?.tags ?? [];
@@ -96,19 +92,12 @@ export class WebacySpenderCheck {
           if (tag.key === 'is_closed_source') return [{ type: 'closed_source', source: 'webacy' }];
           if (tag.key === 'is_proxy') return [{ type: 'proxy', source: 'webacy' }];
           if (UNSAFE_TAGS.includes(tag.key)) return [{ type: 'unsafe', source: 'webacy' }];
-          if (isBlocklistTag(tag)) return [{ type: 'blocklist', source: 'webacy' }];
+          if (BLOCKLIST_TAGS.includes(tag.key)) return [{ type: 'blocklist', source: 'webacy' }];
           if (ALLOWLIST_TAGS.includes(tag.key)) return [{ type: 'allowlist', source: 'webacy' }];
           return [];
         });
 
         const categoryFactors = categories.flatMap((category: string) => {
-          // Proxies are included in the contract_issues category, but we want to treat them as a separate risk factor,
-          // so we ignore them here and add them in the tagFactors section
-          if (category === 'contract_issues') {
-            const categoryTags = Object.keys(issue.categories.contract_issues.tags);
-            if (categoryTags.length === 1 && categoryTags[0] === 'is_proxy') return [];
-          }
-
           if (IGNORE_CATEGORIES.includes(category)) return [];
           if (UNSAFE_CATEGORIES.includes(category)) return [{ type: 'unsafe', source: 'webacy' }];
           if (BLOCKLIST_CATEGORIES.includes(category)) return [{ type: 'blocklist', source: 'webacy' }];
