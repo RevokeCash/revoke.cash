@@ -18,11 +18,9 @@ To best answer this question, we need to understand the nature of the scam and h
 
 ## What was stolen?
 
-To understand what happened, it is important to _fully_ answer the question of _"what was stolen?"_. Did many different assets get stolen across multiple networks or wallets, then it is very likely that your seed phrase or private keys were compromised. If multiple assets weres stolen that had been approved for a specific smart contract, then it might be a _marketplace signature_ scam. If only one specific asset was stolen, then it might be a direct transfer or approval to a malicious smart contract.
+To understand what happened, it is important to _fully_ answer the question of _"what was stolen?"_. Did many different assets get stolen across multiple networks or wallets, then it is very likely that your seed phrase or private keys were compromised. If multiple assets were stolen that had been approved for a specific smart contract, then it might be a _marketplace signature_ scam. If only one specific asset was stolen, then it might be a direct transfer or approval to a malicious smart contract.
 
-::img{src="/assets/images/learn/how-did-i-get-scammed-light.png" alt="Flowchart" width="4138" height="3949"}
-
-We created this flowchart to help you better understand these possibilities and pathways. It's important to understand that these are general guidelines and that each case is unique. But this flowchart and the information in this article can help you understand what happened and what you can do about it. If you are still unsure about what happened, please reach out on [Discord](https://discord.gg/3Kg6wQHwvc).
+The sections below explain each of these possibilities in more detail. It's important to understand that these are general guidelines and that each case is unique. But the information in this article can help you understand what happened and what you can do about it. If you are still unsure about what happened, please reach out on [Discord](https://discord.gg/3Kg6wQHwvc).
 
 ## Seed Phrase Compromise
 
@@ -110,7 +108,7 @@ If only one specific asset was stolen from your wallet, then it can be either a 
 
 As with marketplace signatures and token approvals, direct transfers happen when a user visits a phishing website. The user is then tricked into signing a direct transfer of the asset in question to the attacker's wallet. Often times these transfers are disguised as named functions, such as "Security Update", "Claim" or "Claim Rewards" so that the user does not realize what they are signing.
 
-If you sign multiple consecutive transactions, the attacker can steal multiple assets from your wallet, which can make it seem like a seed phrase compromise or marketplace signature scam. One way to be sure is to send a small amount of the native token (e.g. ETH, POL or BNB) to the compromised wallet. If this token gets does not get stolen immediately, then it is likely that you fell victim to a direct transfer scam.
+If you sign multiple consecutive transactions, the attacker can steal multiple assets from your wallet, which can make it seem like a seed phrase compromise or marketplace signature scam. One way to be sure is to send a small amount of the native token (e.g. ETH, POL or BNB) to the compromised wallet. If this token does not get stolen immediately, then it is likely that you fell victim to a direct transfer scam.
 
 ### What can be done?
 
