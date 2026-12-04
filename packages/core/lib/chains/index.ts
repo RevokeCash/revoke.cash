@@ -507,8 +507,8 @@ export const CHAINS = {
     explorerUrl: 'https://elysium.kinetiq.xyz',
     infoUrl: 'https://elysium.kinetiq.xyz',
     rpc: {
-      main: `https://elysium-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
-      free: 'https://rpc.elysium.kinetiq.xyz',
+      main: 'https://rpc.elysium.kinetiq.xyz',
+      traces: `https://elysium-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 1343 } },
   }),
