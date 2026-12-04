@@ -22,7 +22,7 @@ To understand what happened, it is important to _fully_ answer the question of _
 
 ::img{src="/assets/images/learn/how-did-i-get-scammed-light.png" alt="Flowchart" width="4138" height="3949"}
 
-We created this flowchart to help you better understand these possibilities and pathways. It's important to understand that these are general guidelines and that each case is unique. But this flowchart and the information in this article can help you understand what happened and what you can do about it. If you are still unsure about what happened, please reach out on [Discord](https://discord.gg/revoke-cash).
+We created this flowchart to help you better understand these possibilities and pathways. It's important to understand that these are general guidelines and that each case is unique. But this flowchart and the information in this article can help you understand what happened and what you can do about it. If you are still unsure about what happened, please reach out on [Discord](https://discord.gg/3Kg6wQHwvc).
 
 ## Seed Phrase Compromise
 
@@ -126,7 +126,7 @@ Similar to marketplace signatures and token approvals, the best way to prevent t
 
 In this article we discussed the most common forms of scams individually, but it is also possible that scammers use a combination of these methods to steal your assets. For example, a scammer might trick you into signing a marketplace signature and then also trick you into signing a direct transfer. This can make it difficult to understand what happened and what you can do about it.
 
-If you are unsure about what happened after reading this article, we're always willing to take a look at your case on [Discord](https://discord.gg/revoke-cash) to help you understand what happened and what you can do about it.
+If you are unsure about what happened after reading this article, we're always willing to take a look at your case on [Discord](https://discord.gg/3Kg6wQHwvc) to help you understand what happened and what you can do about it.
 
 ## Final Word of Advice
 

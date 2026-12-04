@@ -2,10 +2,9 @@ export const CHROME_EXTENSION_URL =
   'https://chrome.google.com/webstore/detail/revokecash/nmniboccheadcclilkfkonokbcoceced';
 export const FIREFOX_EXTENSION_URL = 'https://addons.mozilla.org/en-US/firefox/addon/revoke-cash/';
 
-export const DISCORD_URL = 'https://discord.gg/revoke-cash';
+export const DISCORD_URL = 'https://discord.gg/3Kg6wQHwvc';
 export const GITHUB_URL = 'https://github.com/RevokeCash/revoke.cash';
 export const TWITTER_URL = 'https://twitter.com/RevokeCash';
-export const TELEGRAM_URL = 'https://t.me/RevokeHQ';
 
 export const BATCH_REVOKE_FEE_USD_CENTS = 150;
 export const PREMIUM_BATCH_REVOKE_SPONSOR = 'Revoke Premium';

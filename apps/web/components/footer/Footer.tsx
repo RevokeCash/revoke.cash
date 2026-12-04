@@ -3,7 +3,6 @@ import {
   DISCORD_URL,
   DONATION_ADDRESS,
   GITHUB_URL,
-  TELEGRAM_URL,
   TWITTER_URL,
 } from '@revoke.cash/core/constants';
 import { shortenAddress } from '@revoke.cash/core/utils/formatting';
@@ -70,9 +69,6 @@ const Footer = () => {
             </FooterLink>
             <FooterLink href={DISCORD_URL} external>
               Discord
-            </FooterLink>
-            <FooterLink href={TELEGRAM_URL} external>
-              Telegram
             </FooterLink>
             <FooterLink href={GITHUB_URL} external>
               GitHub
