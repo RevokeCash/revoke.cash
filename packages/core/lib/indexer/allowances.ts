@@ -234,7 +234,7 @@ const fetchRawEventsForToken = async (
     ...TOKEN_EMITTED_TOPICS.map((topic0) =>
       provider.getLogs({ address: tokenAddress, topics: [topic0, userTopic], fromBlock: 0, toBlock }),
     ),
-    // Permit2-emitted: emitter is any Permit2 deployment, user at topic1, token at topic2.
+    // Permit2-emitted: user at topic1, token at topic2. Emitters that are not a known Permit2 deployment are dropped in parseLog.
     ...PERMIT2_INDEXED_TOPICS.map((topic0) =>
       provider.getLogs({ topics: [topic0, userTopic, tokenTopic], fromBlock: 0, toBlock }),
     ),

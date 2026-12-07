@@ -1,21 +1,18 @@
 import { PencilIcon } from '@heroicons/react/24/outline';
 import {
-  AllowanceType,
   getAllowanceI18nValues,
   isErc20Allowance,
   type OnUpdate,
   type TokenAllowanceData,
 } from '@revoke.cash/core/allowances';
-import { DAY, SECOND, YEAR } from '@revoke.cash/core/utils/time';
 import ControlsSection from 'components/allowances/controls/ControlsSection';
 import ControlsWrapper from 'components/allowances/controls/ControlsWrapper';
 import Button from 'components/common/Button';
-import WithHoverTooltip from 'components/common/WithHoverTooltip';
 import { useRevoke } from 'lib/hooks/ethereum/useRevoke';
-import { timeago } from 'lib/i18n/timeago';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { twMerge } from 'tailwind-merge';
+import Permit2ExpirationTooltip from './Permit2ExpirationTooltip';
 
 interface Props {
   allowance: TokenAllowanceData;
@@ -40,19 +37,11 @@ const AllowanceCell = ({ allowance, onUpdate, timeMachineTimestamp }: Props) => 
     );
   }
 
-  const inTime = formatPermit2Expiration(allowance, locale, timeMachineTimestamp);
-
   return (
     <div className={classes}>
       <div className="flex flex-col justify-start items-start truncate">
         <div className="w-full truncate">{t(i18nKey, { amount, tokenId, symbol } as any)}</div>
-        {inTime ? (
-          <WithHoverTooltip tooltip={t('address.tooltips.permit2_expiration', { inTime })}>
-            <div className="flex items-center gap-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-              {t('address.permit2.expiration', { inTime })}
-            </div>
-          </WithHoverTooltip>
-        ) : null}
+        <Permit2ExpirationTooltip allowance={allowance} timeMachineTimestamp={timeMachineTimestamp} />
       </div>
       {isErc20Allowance(allowance.payload) && timeMachineTimestamp === undefined && (
         <ControlsWrapper address={allowance.owner}>
@@ -76,10 +65,3 @@ const AllowanceCell = ({ allowance, onUpdate, timeMachineTimestamp }: Props) => 
 };
 
 export default AllowanceCell;
-
-const formatPermit2Expiration = (allowance: TokenAllowanceData, locale: string, relativeTimestamp?: number) => {
-  if (allowance.payload.type !== AllowanceType.PERMIT2) return null;
-  const now = relativeTimestamp ? relativeTimestamp * SECOND : Date.now();
-  const expiration = Math.min(allowance.payload.expiration * SECOND, now + 1000 * YEAR + 1 * DAY);
-  return timeago.format(expiration, locale, { relativeDate: now });
-};

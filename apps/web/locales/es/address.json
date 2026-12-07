@@ -215,6 +215,7 @@
     "filter_by_spender": "Filtrar por este gastador",
     "filter_by_token": "Filtrar por este token",
     "permit2_expiration": "Esta es una autorización de Permit2 que caducará {inTime}",
+    "permit2_expiration_alternative": "Esta es una autorización de Permit2 que caducará {inTime}. Usa un contrato Permit2 distinto en <explorer-link>{permit2Address}</explorer-link>.",
     "risk_factors": "Esto es de {riskLevel} por estas razones:"
   },
   "viewing_on": "Viendo dirección en",

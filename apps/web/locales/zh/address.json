@@ -215,6 +215,7 @@
     "filter_by_spender": "按该被授权人筛选",
     "filter_by_token": "按此代币筛选",
     "permit2_expiration": "这是 Permit2 授权，将于 {inTime} 到期",
+    "permit2_expiration_alternative": "这是 Permit2 授权，将于 {inTime} 到期。它使用位于 <explorer-link>{permit2Address}</explorer-link> 的另一个 Permit2 合约。",
     "risk_factors": "此地址为{riskLevel}，原因如下："
   },
   "viewing_on": "在以下网络上查看地址",

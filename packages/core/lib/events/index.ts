@@ -1,5 +1,6 @@
 import { ERC20_ABI, ERC721_ABI, PERMIT2_ABI } from '@revoke.cash/core/abis';
 import { type AllowancePayload, AllowanceType } from '@revoke.cash/core/allowances';
+import { isKnownPermit2Address } from '@revoke.cash/core/allowances/permit2';
 import { ADDRESS_ZERO, DUMMY_ADDRESS } from '@revoke.cash/core/constants';
 import type { TokenMetadata } from '@revoke.cash/core/tokens';
 import type { Nullable } from '@revoke.cash/core/types';
@@ -170,6 +171,9 @@ export const parseLog = (log: Log, chainId: number, owner: Address): TokenEvent 
 };
 
 export const parsePermit2Log = (log: Log, chainId: number): Permit2Event | undefined => {
+  // Any contract can emit Permit2 events, so we ignore events from contracts that are not a known Permit2 deployment
+  if (!isKnownPermit2Address(chainId, log.address)) return undefined;
+
   try {
     const parsedEvent = decodeEventLog({ abi: PERMIT2_ABI, data: log.data, topics: log.topics, strict: false }) as any;
 

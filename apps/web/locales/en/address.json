@@ -215,6 +215,7 @@
     "filter_by_spender": "Filter by this spender",
     "filter_by_token": "Filter by this token",
     "permit2_expiration": "This is a Permit2 approval that will expire {inTime}",
+    "permit2_expiration_alternative": "This is a Permit2 approval that will expire {inTime}. It uses a separate Permit2 contract at <explorer-link>{permit2Address}</explorer-link>.",
     "risk_factors": "This is {riskLevel} for these reasons:"
   },
   "viewing_on": "Viewing address on",

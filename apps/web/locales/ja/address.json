@@ -215,6 +215,7 @@
     "filter_by_spender": "この支出者でフィルタリングする",
     "filter_by_token": "このトークンでフィルタリングする",
     "permit2_expiration": "これは{inTime}に期限が切れるPermit2の承認です",
+    "permit2_expiration_alternative": "これは{inTime}に期限が切れるPermit2の承認です。別のPermit2コントラクト（<explorer-link>{permit2Address}</explorer-link>）を使用しています。",
     "risk_factors": "これは下記の理由により{riskLevel}です："
   },
   "viewing_on": "アドレスを表示中のネットワーク",
