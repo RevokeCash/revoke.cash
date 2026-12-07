@@ -103,12 +103,15 @@
 /* position: sticky cannot follow the window here because the horizontal scroll container of a table
    is also the scrollport of its header. So the cells of the header rows (thead and the tfoot below it)
    move by the distance that the table has scrolled past the top of the window, or past a sticky card
-   header when --table-header-top is set. 100000px only has to be larger than any table. */
+   header when --table-header-top is set. 100000px only has to be larger than any table.
+   The end inset makes the visibility range a line at the header position, so the animation range does not
+   depend on the window height. Safari on iOS keeps the animation range of the moved cells when the toolbar
+   changes the window height after a scroll, which otherwise moves the header away from the top of the window. */
 @supports (animation-range: exit-crossing 0px) {
   @media screen {
     .table-position-timeline {
       view-timeline: --table-position block;
-      view-timeline-inset: var(--table-header-top, 0px) 0px;
+      view-timeline-inset: var(--table-header-top, 0px) calc(100% - var(--table-header-top, 0px));
     }
 
     .table-header-follows-window {
