@@ -17,7 +17,10 @@ interface Props {
 }
 
 // Sweeper bots delegate a compromised wallet (EIP7702) to a contract that forwards all incoming funds to the attacker.
-// Whois labels these contracts as "Scam Delegate" with a blocklist risk factor.
+// Whois labels these contracts as "Scam Delegate" with a blocklist risk factor, and the on-chain check detects the
+// CrimeEnjoyor bytecode. Blocklist flags from external feeds also hit wallet delegators (SafePal, Bitget Wallet).
+const SWEEPER_EVIDENCE_SOURCES = ['whois', 'onchain'];
+
 const CompromisedWalletNotice = ({ address, chainId }: Props) => {
   const t = useTranslations();
   const publicClient = usePublicClient({ chainId });
@@ -34,7 +37,9 @@ const CompromisedWalletNotice = ({ address, chainId }: Props) => {
     enabled: !isNullish(delegatedAddress),
   });
 
-  const isScamDelegate = delegateData?.riskFactors?.some((riskFactor) => riskFactor.type === 'blocklist');
+  const isScamDelegate = delegateData?.riskFactors?.some(
+    (riskFactor) => riskFactor.type === 'blocklist' && SWEEPER_EVIDENCE_SOURCES.includes(riskFactor.source),
+  );
   if (!isScamDelegate) return null;
 
   return (
