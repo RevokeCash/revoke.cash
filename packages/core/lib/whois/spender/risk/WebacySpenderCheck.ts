@@ -9,6 +9,44 @@ interface WebacyTag {
   key: string;
 }
 
+interface WebacyIssue {
+  tags?: WebacyTag[];
+  categories?: Record<string, unknown>;
+}
+
+export interface WebacyResponse {
+  issues?: WebacyIssue[];
+}
+
+const ALLOWLIST_TAGS = ['trust_list'];
+
+// We list the malicious-address tags by name, not by severity, because many tags with a high severity do not mean
+// that the spender steals funds:
+// - is_blacklisted: a token contract has a blacklist function, not that the address is on one
+// - sanctioned: also holds OpenSanctions, which still lists Tornado Cash and contracts with Tornado fund flows
+// - usdt_banned, busd_banned, etc.: stablecoin issuer freezes, e.g. Tether froze the MetaMask swap router
+// - wash_trading: market behaviour, e.g. on the LI.FI diamond
+// - stealing_attack: passed through from GoPlus, which flags legitimate routers, bridges and multisenders
+//   (e.g. Disperse, Relay, 0x Allowance Holder on Robinhood Chain, PancakeSwap Universal Router, PoolTogether)
+// - flagged: too broad for spenders (e.g. flags cross-chain swap routers like Bridgers and Tether-frozen addresses)
+const BLOCKLIST_TAGS = ['blacklist_doubt', 'phishing_activities', 'HACK', 'DPRK', 'ofac_sanctioned', 'drainer'];
+
+const UNSAFE_TAGS = [
+  'can_take_back_ownership',
+  'transfer_without_approval',
+  'restricted_approval',
+  'centralized_risk_high',
+  'centralized_risk_medium',
+  'centralized_risk_low',
+];
+
+// Only map specific high-signal categories and drop all others (including fraudulent_malicious, which holds token tags
+// like is_fake_token; contract_issues, poor_developer_practices and possible_drainer, which hold noisy static analysis
+// tags; and informational categories like financially_lopsided and vault_*).
+const BLOCKLIST_CATEGORIES = ['contract_reported'];
+
+const UNSAFE_CATEGORIES = ['contract_brickable', 'improper_signature_validation'];
+
 export class WebacySpenderCheck {
   private queue: RequestQueue;
 
@@ -38,78 +76,36 @@ export class WebacySpenderCheck {
           .get(`https://api.webacy.com/addresses/${address}?chain=${chainIdentifier}`, {
             headers: { 'x-api-key': this.apiKey },
           })
-          .json<any>(),
+          .json<WebacyResponse>(),
       );
 
-      const ALLOWLIST_TAGS = ['trust_list'];
-      // We list the malicious-address tags by name, not by severity, because many tags with a high severity do not mean
-      // that the spender steals funds:
-      // - is_blacklisted: a token contract has a blacklist function, not that the address is on one
-      // - sanctioned: also holds OpenSanctions, which still lists Tornado Cash and contracts with Tornado fund flows
-      // - usdt_banned, busd_banned, etc.: stablecoin issuer freezes, e.g. Tether froze the MetaMask swap router
-      // - wash_trading: market behaviour, e.g. on the LI.FI diamond
-      const BLOCKLIST_TAGS = [
-        'blacklist_doubt',
-        'stealing_attack',
-        'phishing_activities',
-        'HACK',
-        'DPRK',
-        'flagged',
-        'ofac_sanctioned',
-      ];
-      const UNSAFE_TAGS = [
-        'can_take_back_ownership',
-        'transfer_without_approval',
-        'restricted_approval',
-        'centralized_risk_high',
-        'centralized_risk_medium',
-        'centralized_risk_low',
-      ];
-
-      const BLOCKLIST_CATEGORIES = ['contract_reported'];
-      const UNSAFE_CATEGORIES = ['contract_brickable', 'improper_signature_validation'];
-
-      // Note: We're ignoring fraudulent_malicious since it is too broad (it also holds token tags such as is_fake_token).
-      // Instead we check for specific tags
-      // contract_issues, poor_developer_practices and possible_drainer hold low-severity static analysis tags (e.g.
-      // unchecked_lowlevel, divide_before_multiply). Since December 2026 they show up on 75% of known legit spenders
-      // and on only 35% of exploited spenders, so they do not tell us anything about the risk.
-      const IGNORE_CATEGORIES = [
-        'governance_issues',
-        'miner_manipulable',
-        'address_characteristics',
-        'fraudulent_malicious',
-        'contract_issues',
-        'poor_developer_practices',
-        'possible_drainer',
-      ];
-
-      const riskFactors: RiskFactor[] = (data?.issues ?? []).flatMap((issue: any) => {
-        const tags: WebacyTag[] = issue?.tags ?? [];
-        const categories = Object.keys(issue?.categories ?? {});
-
-        const tagFactors = tags.flatMap((tag) => {
-          if (tag.key === 'is_closed_source') return [{ type: 'closed_source', source: 'webacy' }];
-          if (tag.key === 'is_proxy') return [{ type: 'proxy', source: 'webacy' }];
-          if (UNSAFE_TAGS.includes(tag.key)) return [{ type: 'unsafe', source: 'webacy' }];
-          if (BLOCKLIST_TAGS.includes(tag.key)) return [{ type: 'blocklist', source: 'webacy' }];
-          if (ALLOWLIST_TAGS.includes(tag.key)) return [{ type: 'allowlist', source: 'webacy' }];
-          return [];
-        });
-
-        const categoryFactors = categories.flatMap((category: string) => {
-          if (IGNORE_CATEGORIES.includes(category)) return [];
-          if (UNSAFE_CATEGORIES.includes(category)) return [{ type: 'unsafe', source: 'webacy' }];
-          if (BLOCKLIST_CATEGORIES.includes(category)) return [{ type: 'blocklist', source: 'webacy' }];
-          return [{ type: category, source: 'webacy' }];
-        });
-
-        return [...tagFactors, ...categoryFactors];
-      });
-
-      return { riskFactors };
+      return { riskFactors: this.parseRiskFactors(data) };
     } catch {
       return null;
     }
+  }
+
+  parseRiskFactors(data?: WebacyResponse | null): RiskFactor[] {
+    return (data?.issues ?? []).flatMap((issue) => {
+      const tags = issue?.tags ?? [];
+      const categories = Object.keys(issue?.categories ?? {});
+
+      const tagFactors = tags.flatMap((tag) => {
+        if (tag.key === 'is_closed_source') return [{ type: 'closed_source', source: 'webacy' }];
+        if (tag.key === 'is_proxy') return [{ type: 'proxy', source: 'webacy' }];
+        if (UNSAFE_TAGS.includes(tag.key)) return [{ type: 'unsafe', source: 'webacy' }];
+        if (BLOCKLIST_TAGS.includes(tag.key)) return [{ type: 'blocklist', source: 'webacy' }];
+        if (ALLOWLIST_TAGS.includes(tag.key)) return [{ type: 'allowlist', source: 'webacy' }];
+        return [];
+      });
+
+      const categoryFactors = categories.flatMap((category) => {
+        if (UNSAFE_CATEGORIES.includes(category)) return [{ type: 'unsafe', source: 'webacy' }];
+        if (BLOCKLIST_CATEGORIES.includes(category)) return [{ type: 'blocklist', source: 'webacy' }];
+        return [];
+      });
+
+      return [...tagFactors, ...categoryFactors];
+    });
   }
 }
