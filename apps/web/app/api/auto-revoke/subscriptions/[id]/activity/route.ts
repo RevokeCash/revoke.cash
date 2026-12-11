@@ -1,4 +1,5 @@
-import { getSubscriptionActivity } from '@revoke.cash/core/auto-revoke/activity';
+import { getAddressesActivity } from '@revoke.cash/core/auto-revoke/activity';
+import { getOptedInMemberAddresses } from '@revoke.cash/core/auto-revoke/evaluation/rules';
 import { isActiveUltimateSubscriptionOwnedBy } from '@revoke.cash/core/premium/subscriptions';
 import { ApiError } from '@revoke.cash/core/utils/errors';
 import { authorizeRequest, RateLimiters } from 'lib/api/auth';
@@ -29,7 +30,8 @@ export async function GET(req: NextRequest, props: Props) {
       throw new ApiError(403, 'Not authorized for this subscription');
     }
 
-    const activity = await getSubscriptionActivity(subscriptionId);
+    const optedInAddresses = await getOptedInMemberAddresses(subscriptionId);
+    const activity = await getAddressesActivity(optedInAddresses);
     return NextResponse.json(activity);
   } catch (error) {
     return handleApiRouteError(error, { errorMessage: 'Failed to fetch activity' });

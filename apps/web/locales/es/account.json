@@ -75,6 +75,8 @@
       "granted_from_other_account": "MetaMask ha concedido este permiso desde {grantedAddress}, pero la cuenta conectada es {connectedAddress}. Concede el permiso desde la cuenta conectada.",
       "networks_enabled": "{enabled}/{total} redes habilitadas",
       "no_active_permission_returned": "MetaMask no ha devuelto un permiso de revocación automática válido. Inténtalo de nuevo y actualiza MetaMask si el problema persiste.",
+      "own_rules": "Reglas propias",
+      "own_rules_description": "Esta cartera usa sus propias reglas. Su configuración y actividad aparecerán aquí cuando elija las reglas de tu suscripción como su Fuente de las Reglas.",
       "revoke_failed": "No se ha podido revocar el permiso de revocación automática.",
       "revoke_transaction_reverted": "La transacción para desactivar el permiso se ha revertido en la cadena de bloques. Sincroniza desde la cartera y vuelve a intentarlo.",
       "sync": "Sincronizar desde la cartera",
@@ -84,7 +86,7 @@
     },
     "rules": {
       "days": "días",
-      "defaults_description": "Estas reglas se aplican por defecto a todas las carteras de esta suscripción, pero cada cartera puede anularlas.",
+      "defaults_description": "Las carteras de esta suscripción usan estas reglas cuando las eligen como su Fuente de las Reglas. Hasta entonces, cada cartera usa sus propias reglas.",
       "managed_by": "Gestionado por {owner}",
       "risk_detection": "Detección de Aprobaciones de Riesgo",
       "risk_detection_description": "Revoca automáticamente las aprobaciones concedidas a gastadores de riesgo o afectados por exploits.",
@@ -95,7 +97,7 @@
       "stale_approval": "Limpieza de Aprobaciones Obsoletas",
       "stale_approval_description": "Revoca las aprobaciones anteriores al número de días especificado.",
       "title": "Reglas",
-      "title_defaults": "Reglas Predeterminadas"
+      "title_defaults": "Reglas de la Suscripción"
     },
     "rules_source": {
       "custom": "Reglas personalizadas",

@@ -75,6 +75,8 @@
       "granted_from_other_account": "MetaMask は {grantedAddress} からこの権限を付与しましたが、接続中のアカウントは {connectedAddress} です。接続中のアカウントから権限を付与してください。",
       "networks_enabled": "{enabled}/{total} ネットワーク有効",
       "no_active_permission_returned": "MetaMask から有効な自動取り消し権限が返されませんでした。もう一度お試しください。問題が続く場合は MetaMask を更新してください。",
+      "own_rules": "独自のルール",
+      "own_rules_description": "このウォレットは独自のルールを使用しています。ルールソースとしてあなたのサブスクリプションのルールを選択すると、その設定とアクティビティがここに表示されます。",
       "revoke_failed": "自動取り消し権限の取り消しに失敗しました。",
       "revoke_transaction_reverted": "権限を無効化するトランザクションがオンチェーンで失敗しました。ウォレットから同期して、もう一度お試しください。",
       "sync": "ウォレットから同期",
@@ -84,7 +86,7 @@
     },
     "rules": {
       "days": "日",
-      "defaults_description": "これらのルールは、デフォルトでこのサブスクリプション内のすべてのウォレットに適用されますが、ウォレットごとに上書きできます。",
+      "defaults_description": "このサブスクリプション内のウォレットは、ルールソースとしてこれらのルールを選択した後にこれらのルールを使用します。それまでは、各ウォレットは独自のルールを使用します。",
       "managed_by": "{owner} が管理",
       "risk_detection": "リスクのある承認の検出",
       "risk_detection_description": "リスクのある、またはエクスプロイトされた支出者への承認を自動的に取り消します。",
@@ -95,7 +97,7 @@
       "stale_approval": "古い承認のクリーンアップ",
       "stale_approval_description": "指定した日数より古い承認を取り消します。",
       "title": "ルール",
-      "title_defaults": "デフォルトルール"
+      "title_defaults": "サブスクリプションルール"
     },
     "rules_source": {
       "custom": "カスタムルール",

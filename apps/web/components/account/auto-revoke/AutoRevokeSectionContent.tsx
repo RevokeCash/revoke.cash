@@ -18,6 +18,7 @@ interface Props {
   account: Address;
   addresses: Address[];
   permissions: AutoRevokePermission[];
+  optedInAddresses: Address[];
   isAdmin: boolean;
   addressRules: ReturnType<typeof useAddressAutoRevokeRules>;
   effectiveRules: AutoRevokeRules | null;
@@ -29,6 +30,7 @@ const AutoRevokeSectionContent = ({
   account,
   addresses,
   permissions,
+  optedInAddresses,
   isAdmin,
   addressRules,
   effectiveRules,
@@ -42,7 +44,7 @@ const AutoRevokeSectionContent = ({
 
   const managedByLabel =
     isUsingSubscriptionDefaults && addressRules.rulesSource?.type === 'subscription'
-      ? t('account.auto_revoke.rules.managed_by', { owner: shortenAddress(addressRules.rulesSource.ownerAddress, 4) })
+      ? t('account.auto_revoke.rules.managed_by', { owner: shortenAddress(addressRules.rulesSource.ownerAddress, 6) })
       : undefined;
 
   const connectedWalletPermissions = permissions.filter(
@@ -89,6 +91,7 @@ const AutoRevokeSectionContent = ({
           addresses={addresses}
           connectedAddress={account}
           permissions={permissions}
+          optedInAddresses={optedInAddresses}
           isAdmin={isAdmin}
         />
 

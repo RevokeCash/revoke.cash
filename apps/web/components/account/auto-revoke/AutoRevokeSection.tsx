@@ -49,6 +49,7 @@ const AutoRevokeSection = ({ activeSubscription, account, isPreview = false }: P
           account={account}
           addresses={activeSubscription?.addresses ?? [account]}
           permissions={permissions}
+          optedInAddresses={subscriptionPermissions.optedInAddresses}
           isAdmin={isAdmin}
           addressRules={addressRules}
           effectiveRules={effectiveRules}

@@ -37,7 +37,7 @@ const AutoRevokeRulesSourceSelect = ({
     const subscriptionOptions = availableSubscriptions.map((subscription) => ({
       value: subscription.subscriptionId,
       label: t('account.auto_revoke.rules_source.subscription_defaults', {
-        owner: shortenAddress(subscription.ownerAddress, 4),
+        owner: shortenAddress(subscription.ownerAddress, 6),
       }),
     }));
 

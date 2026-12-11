@@ -183,6 +183,13 @@
       "when": 1795934348158,
       "tag": "0025_indexer_drop_spender_metadata_and_icon_url",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796400724523,
+      "tag": "0026_rules_opt_in_and_permit2_cleanup",
+      "breakpoints": true
     }
   ]
 }

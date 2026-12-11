@@ -1,4 +1,4 @@
-import type { AutoRevokePermission } from '@revoke.cash/core/auto-revoke/permissions';
+import type { AutoRevokePermission, SubscriptionPermissions } from '@revoke.cash/core/auto-revoke/permissions';
 import { isNullish } from '@revoke.cash/core/utils';
 import { useQuery } from '@tanstack/react-query';
 import ky from 'lib/ky';
@@ -30,12 +30,13 @@ export const useSubscriptionAutoRevokePermissions = (subscriptionId: string | un
   const { data, isLoading, isError } = useQuery({
     queryKey: getSubscriptionPermissionsQueryKey(subscriptionId),
     queryFn: async () =>
-      ky.get(`/api/auto-revoke/subscriptions/${subscriptionId}/permissions`).json<AutoRevokePermission[]>(),
+      ky.get(`/api/auto-revoke/subscriptions/${subscriptionId}/permissions`).json<SubscriptionPermissions>(),
     enabled: enabled && !isNullish(subscriptionId),
   });
 
   return {
-    permissions: data ?? [],
+    permissions: data?.permissions ?? [],
+    optedInAddresses: data?.optedInAddresses ?? [],
     isLoading,
     isError,
   };

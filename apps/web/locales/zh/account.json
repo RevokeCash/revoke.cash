@@ -75,6 +75,8 @@
       "granted_from_other_account": "MetaMask 从 {grantedAddress} 授予了此权限，但当前连接的账户是 {connectedAddress}。请从当前连接的账户授予权限。",
       "networks_enabled": "已启用 {enabled}/{total} 个网络",
       "no_active_permission_returned": "MetaMask 未返回有效的自动撤销权限。请重试，如果问题仍然存在，请更新 MetaMask。",
+      "own_rules": "自有规则",
+      "own_rules_description": "此钱包使用自己的规则。在其将你的订阅规则选为规则来源后，其设置和活动将显示在此处。",
       "revoke_failed": "撤销自动撤销权限失败。",
       "revoke_transaction_reverted": "停用该权限的交易在链上执行失败。请从钱包同步后重试。",
       "sync": "从钱包同步",
@@ -84,7 +86,7 @@
     },
     "rules": {
       "days": "天",
-      "defaults_description": "这些规则默认适用于此订阅中的所有钱包，但每个钱包都可以单独覆盖这些规则。",
+      "defaults_description": "此订阅中的钱包在将这些规则选为规则来源后才会使用这些规则。在此之前，每个钱包都使用自己的规则。",
       "managed_by": "由 {owner} 管理",
       "risk_detection": "风险授权检测",
       "risk_detection_description": "自动撤销给有风险或已遭漏洞攻击的被授权人的授权。",
@@ -95,7 +97,7 @@
       "stale_approval": "陈旧授权清理",
       "stale_approval_description": "撤销超过指定天数的授权。",
       "title": "规则",
-      "title_defaults": "默认规则"
+      "title_defaults": "订阅规则"
     },
     "rules_source": {
       "custom": "自定义规则",

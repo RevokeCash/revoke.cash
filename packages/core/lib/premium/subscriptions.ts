@@ -1,5 +1,6 @@
 import { wakeSubscriptionInactiveActions } from '@revoke.cash/core/auto-revoke/actions';
 import { type DatabaseTransaction, type DatabaseWriter, getDb, getTransactionalDb } from '@revoke.cash/core/db/client';
+import { autoRevokeRules } from '@revoke.cash/core/db/schema/auto-revoke';
 import {
   premiumPayments,
   premiumPlans,
@@ -295,6 +296,21 @@ export const removeSubscriptionAddress = async ({
         ),
       )
       .returning({ id: premiumSubscriptionAddresses.id });
+
+    // Clear any opt-in pointer to this subscription's rules so re-adding the address later requires fresh consent
+    if (deletedRows.length > 0) {
+      const subscriptionRules = await trx.query.autoRevokeRules.findFirst({
+        where: eq(autoRevokeRules.subscriptionId, subscription.id),
+        columns: { id: true },
+      });
+
+      if (subscriptionRules) {
+        await trx
+          .update(autoRevokeRules)
+          .set({ activeRulesId: null })
+          .where(and(eq(autoRevokeRules.address, address), eq(autoRevokeRules.activeRulesId, subscriptionRules.id)));
+      }
+    }
 
     return { success: true, removed: deletedRows.length > 0 };
   });

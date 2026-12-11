@@ -3,20 +3,26 @@
 import type { AutoRevokePermission } from '@revoke.cash/core/auto-revoke/permissions';
 import { useTranslations } from 'next-intl';
 import { type Address, isAddressEqual } from 'viem';
+import AutoRevokeOwnRulesRow from './AutoRevokeOwnRulesRow';
 import AutoRevokePermissionRow from './AutoRevokePermissionRow';
 
 interface Props {
   addresses: Address[];
   connectedAddress: Address;
   permissions: AutoRevokePermission[];
+  optedInAddresses: Address[];
   isAdmin: boolean;
 }
 
-const AutoRevokePermissions = ({ addresses, connectedAddress, permissions, isAdmin }: Props) => {
+const AutoRevokePermissions = ({ addresses, connectedAddress, permissions, optedInAddresses, isAdmin }: Props) => {
   const t = useTranslations();
 
   const otherAddresses = addresses.filter((address) => !isAddressEqual(address, connectedAddress));
   const displayAddresses = isAdmin ? [connectedAddress, ...otherAddresses] : [connectedAddress];
+
+  const isOptedIn = (address: Address) =>
+    isAddressEqual(address, connectedAddress) ||
+    optedInAddresses.some((optedInAddress) => isAddressEqual(optedInAddress, address));
 
   return (
     <div className="min-w-0">
@@ -27,14 +33,18 @@ const AutoRevokePermissions = ({ addresses, connectedAddress, permissions, isAdm
         {t('account.auto_revoke.permissions.grant_description')}
       </p>
       <div className="divide-y divide-zinc-200 dark:divide-zinc-700">
-        {displayAddresses.map((address) => (
-          <AutoRevokePermissionRow
-            key={address}
-            address={address}
-            connectedAddress={connectedAddress}
-            permissions={permissions.filter((permission) => isAddressEqual(permission.address, address))}
-          />
-        ))}
+        {displayAddresses.map((address) =>
+          isOptedIn(address) ? (
+            <AutoRevokePermissionRow
+              key={address}
+              address={address}
+              connectedAddress={connectedAddress}
+              permissions={permissions.filter((permission) => isAddressEqual(permission.address, address))}
+            />
+          ) : (
+            <AutoRevokeOwnRulesRow key={address} address={address} />
+          ),
+        )}
       </div>
     </div>
   );

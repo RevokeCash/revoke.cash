@@ -75,6 +75,8 @@
       "granted_from_other_account": "MetaMask granted this permission from {grantedAddress}, but {connectedAddress} is connected. Grant the permission from the connected account.",
       "networks_enabled": "{enabled}/{total} networks enabled",
       "no_active_permission_returned": "MetaMask did not return a valid auto-revoke permission. Try again, and update MetaMask if the problem persists.",
+      "own_rules": "Own rules",
+      "own_rules_description": "This wallet uses its own rules. Its settings and activity show here after it chooses your subscription's rules as its Rules Source.",
       "revoke_failed": "Failed to revoke auto-revoke permission.",
       "revoke_transaction_reverted": "The transaction to disable the permission failed onchain. Sync from wallet and try again.",
       "sync": "Sync from wallet",
@@ -84,7 +86,7 @@
     },
     "rules": {
       "days": "days",
-      "defaults_description": "These rules apply to all wallets in this subscription by default, but each wallet can override them.",
+      "defaults_description": "Wallets in this subscription use these rules after they choose them as their Rules Source. Until then, each wallet uses its own rules.",
       "managed_by": "Managed by {owner}",
       "risk_detection": "Risky Approval Detection",
       "risk_detection_description": "Auto-revoke approvals to risky or exploited spenders.",
@@ -95,7 +97,7 @@
       "stale_approval": "Stale Approval Cleanup",
       "stale_approval_description": "Revoke approvals older than the specified number of days.",
       "title": "Rules",
-      "title_defaults": "Default Rules"
+      "title_defaults": "Subscription Rules"
     },
     "rules_source": {
       "custom": "Custom rules",

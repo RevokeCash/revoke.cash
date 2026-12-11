@@ -43,6 +43,12 @@ export interface AutoRevokePermission {
   isActive: boolean;
 }
 
+// The permissions that the owner of a subscription can see, see getOptedInMemberAddresses
+export interface SubscriptionPermissions {
+  permissions: AutoRevokePermission[];
+  optedInAddresses: Address[];
+}
+
 export type PermissionRecord = typeof autoRevokePermissions.$inferSelect;
 
 type WalletPermissionResult = RequestExecutionPermissionsReturnType[number];
@@ -50,10 +56,16 @@ type WalletPermissionResult = RequestExecutionPermissionsReturnType[number];
 const AUTO_REVOKE_PERMISSION_TYPE = 'token-approval-revocation';
 
 export const getPermissionsByAddress = async (address: Address): Promise<AutoRevokePermission[]> => {
+  return getPermissionsByAddresses([address]);
+};
+
+export const getPermissionsByAddresses = async (addresses: Address[]): Promise<AutoRevokePermission[]> => {
+  if (addresses.length === 0) return [];
+
   const db = getDb();
 
   const rows = await db.query.autoRevokePermissions.findMany({
-    where: and(eq(autoRevokePermissions.address, address), isNull(autoRevokePermissions.revokedAt)),
+    where: and(inArray(autoRevokePermissions.address, addresses), isNull(autoRevokePermissions.revokedAt)),
   });
 
   return rows.map(mapPermission);

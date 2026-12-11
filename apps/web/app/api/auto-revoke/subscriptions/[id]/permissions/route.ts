@@ -1,4 +1,5 @@
-import { getPermissionsBySubscription } from '@revoke.cash/core/auto-revoke/permissions';
+import { getOptedInMemberAddresses } from '@revoke.cash/core/auto-revoke/evaluation/rules';
+import { getPermissionsByAddresses } from '@revoke.cash/core/auto-revoke/permissions';
 import { isActiveUltimateSubscriptionOwnedBy } from '@revoke.cash/core/premium/subscriptions';
 import { ApiError } from '@revoke.cash/core/utils/errors';
 import { authorizeRequest, RateLimiters } from 'lib/api/auth';
@@ -29,8 +30,10 @@ export async function GET(req: NextRequest, props: Props) {
       throw new ApiError(403, 'Not authorized for this subscription');
     }
 
-    const permissions = await getPermissionsBySubscription(subscriptionId);
-    return NextResponse.json(permissions);
+    const optedInAddresses = await getOptedInMemberAddresses(subscriptionId);
+    const permissions = await getPermissionsByAddresses(optedInAddresses);
+
+    return NextResponse.json({ permissions, optedInAddresses });
   } catch (error) {
     return handleApiRouteError(error, { errorMessage: 'Failed to fetch permissions' });
   }

@@ -6,7 +6,8 @@ import { scheduleEventsReindex } from '@revoke.cash/core/indexer/register';
 import { isUltimatePlan } from '@revoke.cash/core/premium/plans';
 import { activeSubscriptionsQuery, isSubscriptionActive } from '@revoke.cash/core/premium/subscriptions';
 import type { SpenderData } from '@revoke.cash/core/whois';
-import { and, asc, eq, gt, lte } from 'drizzle-orm';
+import { and, asc, eq, gt, lte, notExists, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { Address } from 'viem';
 import { deduplicateRiskFactors, getAllowanceRiskFactors, getRiskLevel, type RiskFactor } from '../../risk';
 import { ApiError } from '../../utils/errors';
@@ -124,7 +125,7 @@ export const getAddressRulesConfig = async (address: Address): Promise<AddressRu
 };
 
 export const getEffectiveRules = async (address: Address): Promise<RuleContext> => {
-  const ownedSubscriptionRules = await getActiveSubscriptionRules(address, { ownerOnly: true });
+  const ownedSubscriptionRules = await getOwnedSubscriptionRules(address);
   if (ownedSubscriptionRules) return ownedSubscriptionRules;
 
   const addressRules = await getAddressRules(address);
@@ -134,12 +135,9 @@ export const getEffectiveRules = async (address: Address): Promise<RuleContext> 
     rulesSource: { type: 'custom' as const },
   };
 
-  if (!addressRules) {
-    const defaultSubscriptionRules = await getActiveSubscriptionRules(address);
-    return defaultSubscriptionRules ?? fallbackCustomRules;
-  }
-
-  if (!addressRules.activeRulesId) return fallbackCustomRules;
+  // Members of a subscription only use its rules after they opt in, because the owner can add any address
+  // to their subscription without its consent.
+  if (!addressRules?.activeRulesId) return fallbackCustomRules;
 
   // Follow the pointer to the subscription rules, eager-loading the subscription + plan + membership.
   const db = getDb();
@@ -178,10 +176,7 @@ export const getEffectiveRules = async (address: Address): Promise<RuleContext> 
   };
 };
 
-const getActiveSubscriptionRules = async (
-  address: Address,
-  options?: { ownerOnly?: boolean },
-): Promise<RuleContext | null> => {
+const getOwnedSubscriptionRules = async (address: Address): Promise<RuleContext | null> => {
   const db = getDb();
   const now = new Date();
 
@@ -200,7 +195,7 @@ const getActiveSubscriptionRules = async (
     .where(
       and(
         eq(premiumSubscriptionAddresses.address, address),
-        options?.ownerOnly ? eq(premiumSubscriptions.ownerAddress, address) : undefined,
+        eq(premiumSubscriptions.ownerAddress, address),
         eq(premiumPlans.tier, 'ultimate'),
         lte(premiumSubscriptions.startsAt, now),
         gt(premiumSubscriptions.endsAt, now),
@@ -251,12 +246,57 @@ const scheduleReindexForAddresses = async (addresses: Address[]): Promise<void> 
 };
 
 const scheduleReindexForSubscription = async (subscriptionId: string): Promise<void> => {
-  const members = await getDb()
+  const optedInAddresses = await getOptedInMemberAddresses(subscriptionId);
+  await scheduleReindexForAddresses(optedInAddresses);
+};
+
+// The owner can add any address to their subscription without its consent, so the owner only sees the permissions
+// and activity of members that opted in to the subscription's rules. The owner always sees their own address.
+// Members who own an active Ultimate subscription use their own subscription's rules (see getEffectiveRules),
+// so they are excluded even if an old activeRulesId still points to this subscription.
+export const getOptedInMemberAddresses = async (subscriptionId: string): Promise<Address[]> => {
+  const db = getDb();
+  const memberRules = alias(autoRevokeRules, 'member_rules');
+  const activeRules = alias(autoRevokeRules, 'active_rules');
+  const ownedMember = alias(premiumSubscriptionAddresses, 'owned_member');
+  const ownedSubscription = alias(premiumSubscriptions, 'owned_subscription');
+  const ownedPlan = alias(premiumPlans, 'owned_plan');
+
+  const ownsActiveUltimateSubscription = db
+    .select({ id: ownedSubscription.id })
+    .from(ownedMember)
+    .innerJoin(ownedSubscription, eq(ownedSubscription.id, ownedMember.subscriptionId))
+    .innerJoin(
+      ownedPlan,
+      and(eq(ownedPlan.id, ownedSubscription.planId), eq(ownedPlan.version, ownedSubscription.planVersion)),
+    )
+    .where(
+      and(
+        eq(ownedMember.address, premiumSubscriptionAddresses.address),
+        eq(ownedSubscription.ownerAddress, premiumSubscriptionAddresses.address),
+        eq(ownedPlan.tier, 'ultimate'),
+        lte(ownedSubscription.startsAt, sql`now()`),
+        gt(ownedSubscription.endsAt, sql`now()`),
+      ),
+    );
+
+  const members = await db
     .select({ address: premiumSubscriptionAddresses.address })
     .from(premiumSubscriptionAddresses)
-    .where(eq(premiumSubscriptionAddresses.subscriptionId, subscriptionId));
+    .innerJoin(premiumSubscriptions, eq(premiumSubscriptions.id, premiumSubscriptionAddresses.subscriptionId))
+    .leftJoin(memberRules, eq(memberRules.address, premiumSubscriptionAddresses.address))
+    .leftJoin(activeRules, eq(activeRules.id, memberRules.activeRulesId))
+    .where(
+      and(
+        eq(premiumSubscriptionAddresses.subscriptionId, subscriptionId),
+        or(
+          eq(premiumSubscriptionAddresses.address, premiumSubscriptions.ownerAddress),
+          and(eq(activeRules.subscriptionId, subscriptionId), notExists(ownsActiveUltimateSubscription)),
+        ),
+      ),
+    );
 
-  await scheduleReindexForAddresses(members.map((member) => member.address));
+  return members.map((member) => member.address);
 };
 
 const getAvailableSubscriptions = async (address: Address): Promise<AddressRulesConfig['availableSubscriptions']> => {

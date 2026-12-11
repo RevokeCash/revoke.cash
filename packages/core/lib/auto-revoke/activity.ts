@@ -1,7 +1,6 @@
 import type { AllowanceType } from '@revoke.cash/core/allowances';
 import { getDb } from '@revoke.cash/core/db/client';
 import { autoRevokeActions, autoRevokeObservations } from '@revoke.cash/core/db/schema/auto-revoke';
-import { premiumSubscriptionAddresses } from '@revoke.cash/core/db/schema/premium';
 import {
   getCompleteSpenderMetadata,
   type SpenderMetadataByAddress,
@@ -40,8 +39,9 @@ export const getAddressActivity = (address: Address): Promise<AutoRevokeActivity
   return queryActivity(eq(autoRevokeObservations.address, address));
 };
 
-export const getSubscriptionActivity = (subscriptionId: string): Promise<AutoRevokeActivityItem[]> => {
-  return queryActivity(eq(premiumSubscriptionAddresses.subscriptionId, subscriptionId), true);
+export const getAddressesActivity = async (addresses: Address[]): Promise<AutoRevokeActivityItem[]> => {
+  if (addresses.length === 0) return [];
+  return queryActivity(inArray(autoRevokeObservations.address, addresses));
 };
 
 // We don't display activity that is not real or relevant, such as blocked_permission, blocked_rules and skipped.
@@ -51,23 +51,14 @@ const DISPLAYED_STATUSES: ActionStatus[] = ['queued', 'blocked_budget', 'submitt
 // SQL equivalent of the `date` resolution in mapActivityItem, so ordering follows the displayed date.
 export const activityDateSql = sql`coalesce((${autoRevokeActions.transaction} ->> 'minedAt')::timestamptz, ${autoRevokeActions.completedAt}, ${autoRevokeActions.submittedAt}, ${autoRevokeActions.createdAt})`;
 
-const queryActivity = async (scopeFilter: SQL, joinMembership = false): Promise<AutoRevokeActivityItem[]> => {
-  const baseQuery = getDb()
+const queryActivity = async (scopeFilter: SQL): Promise<AutoRevokeActivityItem[]> => {
+  const rows = await getDb()
     .select({
       ...getTableColumns(autoRevokeActions),
       observation: getTableColumns(autoRevokeObservations),
     })
     .from(autoRevokeActions)
-    .innerJoin(autoRevokeObservations, eq(autoRevokeObservations.id, autoRevokeActions.observationId));
-
-  const scopedQuery = joinMembership
-    ? baseQuery.innerJoin(
-        premiumSubscriptionAddresses,
-        eq(premiumSubscriptionAddresses.address, autoRevokeObservations.address),
-      )
-    : baseQuery;
-
-  const rows = await scopedQuery
+    .innerJoin(autoRevokeObservations, eq(autoRevokeObservations.id, autoRevokeActions.observationId))
     .where(and(scopeFilter, inArray(autoRevokeActions.status, DISPLAYED_STATUSES)))
     .orderBy(desc(activityDateSql), desc(autoRevokeActions.id));
 
