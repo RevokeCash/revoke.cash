@@ -11,7 +11,6 @@ import {
   getAllowanceRiskFactors,
   getAllowanceRiskLevel,
   getRiskLevel,
-  hasTrustRiskFactor,
 } from '@revoke.cash/core/risk';
 import { isErc721 } from '@revoke.cash/core/tokens';
 import { isNullish } from '@revoke.cash/core/utils';
@@ -104,7 +103,7 @@ export const accessors = {
     if (allowance.payload.spenderData === undefined && riskFactors.length === 0) return undefined;
 
     const riskLevel = getRiskLevel(riskFactors);
-    if (riskLevel === 'low' && hasTrustRiskFactor(riskFactors)) return -1;
+    if (riskLevel === 'low') return -1;
 
     return calculateRiskScore(riskFactors);
   },

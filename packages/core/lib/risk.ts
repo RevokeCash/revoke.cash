@@ -64,9 +64,12 @@ export const getRiskLevel = (riskFactors: RiskFactor[]): RiskLevel => {
   const riskScore = calculateRiskScore(knownRiskFactors);
 
   if (riskScore >= 75) return 'high';
-  if (riskScore <= 25) return 'low';
+  if (riskScore > 25) return 'medium';
 
-  return 'medium';
+  // Users read "low risk" as "safe", so it needs a trust factor. Mild factors alone (e.g. a proxy) are not enough
+  if (hasTrustRiskFactor(knownRiskFactors)) return 'low';
+
+  return 'unknown';
 };
 
 export const hasTrustRiskFactor = (riskFactors: RiskFactor[]): boolean => {
