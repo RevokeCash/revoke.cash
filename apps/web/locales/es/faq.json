@@ -37,7 +37,7 @@
       "question": "¿Necesito revocar las autorizaciones en las redes de prueba?"
     },
     "wallet_mentions_approve": {
-      "answer": "En los contratos inteligentes de los tokens, las funciones para autorizar y revocar autorizaciones son la misma función. La diferencia es que estableces la autorización en 0 (para tokens ERC20) o \"false\" (para NFTs) cuando revocas la autorización. Puedes verificar que Revoke.cash está realmente revocando la autorización haciendo clic en \"Editar permiso\" (para tokens ERC20), o en la pestaña de \"datos\" (para NFTs) en MetaMask.",
+      "answer": "En los contratos inteligentes de los tokens, las funciones para autorizar y revocar autorizaciones son la misma función. La diferencia es que estableces la autorización en 0 (para tokens ERC20) o \"false\" (para NFT) cuando revocas la autorización. Puedes verificar que Revoke.cash está realmente revocando la autorización haciendo clic en \"Editar permiso\" (para tokens ERC20), o en la pestaña de \"datos\" (para NFT) en MetaMask.",
       "question": "¿Por qué la ventana emergente de mi cartera menciona \"dar permiso\", \"autorizar\" o \"establecer autorización para todos\" al revocar?"
     },
     "which_allowances": {

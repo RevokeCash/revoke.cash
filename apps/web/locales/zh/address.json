@@ -99,7 +99,7 @@
     "status_loaded": "已加载",
     "status_loading": "加载中",
     "title": "授权历史",
-    "transfer_support_tooltip": "部分网络(包括 zkSync Era 和 Scroll)不支持检测授权转账。",
+    "transfer_support_tooltip": "部分网络（包括 zkSync Era 和 Scroll）不支持检测授权转账。",
     "upsell": {
       "cta": "了解 Premium",
       "description": "Premium 会显示通过您的代币授权执行的转账，并标明实际转移代币的被授权人。",
