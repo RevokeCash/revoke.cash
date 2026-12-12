@@ -1,7 +1,33 @@
 {
   "add_network": {
     "description": "Learn how you can easily add {chainName} and other networks to cryptocurrency wallets like MetaMask.",
+    "faq": {
+      "chain_id": {
+        "answer": "The Chain ID for {chainName} is {chainId}. You need this Chain ID when adding {chainName} manually to MetaMask or another EVM-compatible wallet.",
+        "question": "What is the {chainName} Chain ID?"
+      },
+      "check_approvals": {
+        "answer": "Once you use {chainName}, you can inspect and revoke your active token and NFT approvals anytime using the Revoke.cash {chainName} Token Approval Checker.",
+        "question": "How do I check my token approvals on {chainName}?"
+      },
+      "native_token": {
+        "answer": "The native currency on {chainName} is {nativeToken}, which is used to pay transaction gas fees on the network.",
+        "question": "What is the native gas token on {chainName}?"
+      },
+      "rpc_url": {
+        "answer": "You can connect your wallet to {chainName} using the public RPC URL {rpcUrl}.",
+        "question": "What is the {chainName} RPC URL?"
+      },
+      "title": "{chainName} Network Details FAQ"
+    },
+    "hub_description": "Add {networkCount}+ EVM networks to MetaMask, Rabby, Coinbase Wallet, and other crypto wallets in one click or using verified RPC details and Chain IDs.",
     "intro_paragraph": "The process of adding {chainName} to your wallet may be slightly different depending on the wallet you are using. The steps below are for MetaMask. If you are using a different wallet, there is most likely a similar process that you can follow.",
+    "other_wallets": {
+      "coinbase": "In Coinbase Wallet, open Settings > Networks > Add Custom Network and enter the {chainName} Network Name, RPC URL, Chain ID ({chainId}), and Currency Symbol ({nativeToken}) listed above.",
+      "rabby": "Rabby Wallet automatically supports {chainName} and most EVM chains out of the box. You can also manage custom RPC endpoints under Settings > Custom Network.",
+      "title": "Adding {chainName} to Other Wallets",
+      "trust": "In Trust Wallet, go to Settings > Networks > Add Custom Network and paste the {chainName} RPC URL, Chain ID ({chainId}), and Currency Symbol ({nativeToken}) from above."
+    },
     "select_network": "Select the network that you want to add:",
     "sidebar_title": "Add a Network to Your Wallet",
     "step_1": {

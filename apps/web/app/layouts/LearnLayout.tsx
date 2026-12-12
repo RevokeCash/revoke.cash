@@ -14,20 +14,22 @@ interface Props {
   sidebarEntries: ISidebarEntry[];
   slug: string[];
   meta: ContentMeta;
+  breadcrumbs?: BreadcrumbEntry[];
 }
 
 // TODO: Make this into a nested layout
-const LearnLayout = ({ children, searchBar, sidebarEntries, slug, meta }: Props) => {
+const LearnLayout = ({ children, searchBar, sidebarEntries, slug, meta, breadcrumbs: customBreadcrumbs }: Props) => {
   const messages = useMessages();
   const t = useTranslations();
 
-  const breadcrumbs: BreadcrumbEntry[] = [{ name: t('common.nav.learn'), href: '/learn' }];
-
-  slug.slice(0, slug.length - 1).forEach((slugPart, i) => {
-    breadcrumbs.push({ name: t(`learn.sidebar.${slugPart}`), href: `/learn/${slug.slice(0, i + 1).join('/')}` });
-  });
-
-  if (meta.sidebarTitle) breadcrumbs.push({ name: meta.sidebarTitle });
+  const breadcrumbs: BreadcrumbEntry[] = customBreadcrumbs ?? [
+    { name: t('common.nav.learn'), href: '/learn' },
+    ...slug.slice(0, slug.length - 1).map((slugPart, index) => ({
+      name: t(`learn.sidebar.${slugPart}`),
+      href: `/learn/${slug.slice(0, index + 1).join('/')}`,
+    })),
+    ...(meta.sidebarTitle ? [{ name: meta.sidebarTitle }] : []),
+  ];
 
   return (
     <SharedLayout searchBar={searchBar} padding>

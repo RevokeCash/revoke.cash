@@ -1,7 +1,33 @@
 {
   "add_network": {
     "description": "MetaMaskのような暗号資産ウォレットに{chainName}やその他のネットワークを簡単に追加する方法を学びましょう。",
+    "faq": {
+      "chain_id": {
+        "answer": "{chainName}のチェーンIDは{chainId}です。MetaMaskなどのEVM対応ウォレットに手動で追加する際に必要になります。",
+        "question": "{chainName}のチェーンIDは何ですか？"
+      },
+      "check_approvals": {
+        "answer": "{chainName}を利用している場合、Revoke.cashの{chainName}トークン承認チェッカーからいつでもトークンやNFTの承認を確認・取り消しできます。",
+        "question": "{chainName}のトークン承認を確認するにはどうすればよいですか？"
+      },
+      "native_token": {
+        "answer": "{chainName}のネイティブ通貨は{nativeToken}で、ネットワーク上のトランザクションのガス代支払いに使用されます。",
+        "question": "{chainName}のネイティブガストークンは何ですか？"
+      },
+      "rpc_url": {
+        "answer": "パブリックRPC URLの {rpcUrl} を使ってウォレットを{chainName}に接続できます。",
+        "question": "{chainName}のRPC URLは何ですか？"
+      },
+      "title": "{chainName}のネットワーク情報に関するFAQ"
+    },
+    "hub_description": "MetaMask、Rabby、Coinbase Walletなどの暗号資産ウォレットに、{networkCount}以上のEVMネットワークをワンクリックまたは検証済みRPC・チェーンIDで追加できます。",
     "intro_paragraph": "{chainName}をウォレットに追加するプロセスは、使用しているウォレットによって若干異なる場合があります。以下の手順はMetaMask用です。別のウォレットを使用している場合でも、おそらく同様の手順となります。",
+    "other_wallets": {
+      "coinbase": "Coinbase Walletでは、設定 > ネットワーク > カスタムネットワークを追加を開き、上記の{chainName}のネットワーク名、RPC URL、チェーンID（{chainId}）、通貨記号（{nativeToken}）を入力します。",
+      "rabby": "Rabby Walletは{chainName}を含む主要なEVMチェーンに標準対応しています。設定 > カスタムネットワークからRPC URLを変更することもできます。",
+      "title": "他のウォレットに{chainName}を追加する方法",
+      "trust": "Trust Walletでは、設定 > ネットワーク > カスタムネットワークを追加に進み、上記の{chainName}のRPC URL、チェーンID（{chainId}）、通貨記号（{nativeToken}）を貼り付けます。"
+    },
     "select_network": "追加したいネットワークを選択してください：",
     "sidebar_title": "ウォレットにネットワークを追加する",
     "step_1": {

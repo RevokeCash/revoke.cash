@@ -3,6 +3,8 @@ import LearnLayout from 'app/layouts/LearnLayout';
 import ChainDescription from 'components/common/ChainDescription';
 import Divider from 'components/common/Divider';
 import Prose from 'components/common/Prose';
+import AddNetworkFaqSection from 'components/learn/AddNetworkFaqSection';
+import AddNetworkWalletsSection from 'components/learn/AddNetworkWalletsSection';
 import { locales } from 'lib/i18n/routing';
 import { getSidebar } from 'lib/utils/markdown-content';
 import { getSeoMetadata } from 'lib/utils/metadata';
@@ -56,7 +58,12 @@ const AddNewChainPage: NextPage<Props> = async ({ params }) => {
   const t = await getTranslations({ locale });
 
   const chainName = getChainName(chainId);
-  const breadcrumbs = ['wallets', 'add-network'];
+  const breadcrumbs = [
+    { name: t('common.nav.learn'), href: '/learn' },
+    { name: t('learn.sidebar.wallets'), href: '/learn/wallets' },
+    { name: t('learn.add_network.sidebar_title'), href: '/learn/wallets/add-network' },
+    { name: chainName },
+  ];
 
   const meta = {
     title: t('learn.add_network.title', { chainName }),
@@ -67,7 +74,7 @@ const AddNewChainPage: NextPage<Props> = async ({ params }) => {
   };
 
   return (
-    <LearnLayout sidebarEntries={sidebar} slug={breadcrumbs} meta={meta}>
+    <LearnLayout sidebarEntries={sidebar} slug={['wallets', 'add-network']} breadcrumbs={breadcrumbs} meta={meta}>
       <Prose>
         <h1>{meta.title}</h1>
         <Divider className="my-4" />
@@ -106,6 +113,8 @@ const AddNewChainPage: NextPage<Props> = async ({ params }) => {
           </div>
         </div>
         <AddNetworkForm chainId={chainId} />
+        <AddNetworkWalletsSection chainId={chainId} />
+        <AddNetworkFaqSection chainId={chainId} />
       </Prose>
     </LearnLayout>
   );

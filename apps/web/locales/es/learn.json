@@ -1,7 +1,33 @@
 {
   "add_network": {
     "description": "Descubre cómo puedes añadir fácilmente {chainName} y otras redes a carteras de criptomonedas como MetaMask.",
+    "faq": {
+      "chain_id": {
+        "answer": "El ID de cadena de {chainName} es {chainId}. Necesitas este identificador al añadir {chainName} manualmente en MetaMask u otra cartera EVM.",
+        "question": "¿Cuál es el ID de cadena (Chain ID) de {chainName}?"
+      },
+      "check_approvals": {
+        "answer": "Cuando uses {chainName}, puedes revisar y revocar tus autorizaciones activas de tokens y NFTs en cualquier momento con el Comprobador de Autorizaciones de Tokens de {chainName} en Revoke.cash.",
+        "question": "¿Cómo puedo comprobar mis autorizaciones de tokens en {chainName}?"
+      },
+      "native_token": {
+        "answer": "La moneda nativa de {chainName} es {nativeToken} y se utiliza para pagar las comisiones de gas en la red.",
+        "question": "¿Cuál es el token nativo de gas en {chainName}?"
+      },
+      "rpc_url": {
+        "answer": "Puedes conectar tu cartera a {chainName} usando la URL de RPC pública {rpcUrl}.",
+        "question": "¿Cuál es la URL de RPC de {chainName}?"
+      },
+      "title": "Preguntas frecuentes sobre la red {chainName}"
+    },
+    "hub_description": "Añade más de {networkCount} redes EVM a MetaMask, Rabby, Coinbase Wallet y otras carteras cripto con un clic o usando RPC y Chain ID verificados.",
     "intro_paragraph": "El proceso de añadir {chainName} a tu cartera puede variar ligeramente según la cartera que uses. Los siguientes pasos son para MetaMask. Si utilizas una cartera diferente, lo más probable es que puedas seguir un proceso similar.",
+    "other_wallets": {
+      "coinbase": "En Coinbase Wallet, abre Configuración > Redes > Añadir red personalizada e introduce el nombre de {chainName}, la URL de RPC, el ID de cadena ({chainId}) y el símbolo ({nativeToken}) indicados arriba.",
+      "rabby": "Rabby Wallet admite {chainName} y la mayoría de redes EVM de forma nativa. También puedes configurar un RPC personalizado en Configuración > Red personalizada.",
+      "title": "Añadir {chainName} a otras carteras",
+      "trust": "En Trust Wallet, ve a Configuración > Redes > Añadir red personalizada y pega la URL de RPC de {chainName}, el ID de cadena ({chainId}) y el símbolo ({nativeToken}) indicados arriba."
+    },
     "select_network": "Selecciona la red que quieres añadir:",
     "sidebar_title": "Añadir una Red a tu Cartera",
     "step_1": {

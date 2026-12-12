@@ -61,16 +61,6 @@ const nextConfig = {
         destination: '/learn/faq',
         permanent: true,
       },
-      {
-        source: '/:locale(en|es|ja|ru|zh)/learn/wallets/add-network',
-        destination: '/:locale/learn/wallets/add-network/ethereum',
-        permanent: true,
-      },
-      {
-        source: '/learn/wallets/add-network',
-        destination: '/learn/wallets/add-network/ethereum',
-        permanent: true,
-      },
       // The embedded versions (Safe, Ledger, World App, Farcaster) were removed, old links go to the homepage
       {
         source: '/embed/:path*',

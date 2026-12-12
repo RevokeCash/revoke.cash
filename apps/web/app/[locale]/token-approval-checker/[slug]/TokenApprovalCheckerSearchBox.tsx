@@ -67,7 +67,7 @@ const TokenApprovalCheckerSearchBox: NextPage<Props> = ({ chainId, placeholder }
           </>
         )}
       </div>
-      <div className={twMerge('absolute mt-2', (!isFocused || !address) && 'hidden')}>
+      <div className={twMerge('absolute z-10 mt-2', (!isFocused || !address) && 'hidden')}>
         <Button style="secondary" size="md" onClick={onClick}>
           {t('common.buttons.check_connected_address')}
         </Button>

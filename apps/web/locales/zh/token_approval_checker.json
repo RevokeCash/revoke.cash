@@ -1,16 +1,64 @@
 {
-  "different_chain": "或在其他网络上检查您的代币授权情况",
+  "exploits": {
+    "description": "影响 {chainName} 智能合约的已知授权漏洞。请立即检查钱包并撤销受影响的授权。",
+    "title": "{chainName} 上已知的授权漏洞",
+    "view_all": "查看全部漏洞"
+  },
+  "facts": {
+    "auto_revoke": "自动撤销",
+    "auto_revoke_manual": "手动与批量撤销",
+    "auto_revoke_supported": "支持 (Ultimate)",
+    "avg_revoke_cost": "平均撤销费用",
+    "block_explorer": "区块浏览器",
+    "chain_id": "链 ID",
+    "native_token": "原生 Gas 代币",
+    "testnet_free": "免费（测试网）"
+  },
+  "faq": {
+    "auto_revoke_supported": {
+      "answer": "支持。{chainName} 已支持 Revoke Ultimate 自动撤销功能，可全天候监控您的钱包，并通过受限的 ERC-7715 权限自动代您撤销高风险或过期授权。",
+      "question": "Revoke.cash 是否支持在 {chainName} 上自动撤销授权？"
+    },
+    "auto_revoke_unsupported": {
+      "answer": "{chainName} 暂不支持自动撤销，但您随时可以手动或批量撤销 {chainName} 上的授权。订阅 Revoke Premium 后，{chainName} 也会纳入多链仪表板和漏洞检查器。",
+      "question": "Revoke.cash 是否支持在 {chainName} 上自动撤销授权？"
+    },
+    "cost": {
+      "answer": "在 Revoke.cash 上查看 {chainName} 授权并逐个撤销是免费的，您只需支付 {chainName} 网络的标准 {nativeToken} Gas 费。免费用户批量撤销需支付 ${batchFee} 费用，订阅 Revoke Premium 可免费无限次批量撤销。",
+      "answer_testnet": "在 {chainName} 上查看和撤销授权都是免费的，并且由于 {chainName} 是测试网，Gas 费使用无实际价值的测试网 {nativeToken} 支付。",
+      "answer_with_estimate": "在 Revoke.cash 上查看 {chainName} 授权并逐个撤销是免费的，您只需支付 {chainName} 网络的 {nativeToken} Gas 费，当前每次撤销平均约 {costUsd}（{costNative} {nativeToken}）。免费用户批量撤销需支付 ${batchFee} 费用，订阅 Revoke Premium 可免费无限次批量撤销。",
+      "question": "在 {chainName} 上撤销代币授权需要多少费用？"
+    },
+    "disconnect": {
+      "answer": "不会。断开钱包连接只会让网站无法查看您的地址。您授予的代币和 NFT 授权在您明确撤销之前，仍会在 {chainName} 链上保持有效。",
+      "question": "将钱包从 {chainName} 应用断开连接会撤销授权吗？"
+    },
+    "title": "{chainName} 代币授权常见问题"
+  },
   "how_to_revoke": {
-    "content": "当您在上面输入您的地址后，您将看到您在 {chainName} 上的代币授权列表。列表将包含所有代币授权的详细信息，如日期、金额和被授权人（Spender）。您可以对列表进行排序并按任意属性进行筛选。然后，您可以单击“撤销”按钮来撤销代币授权，这将提示您进入钱包确认“撤销”交易，并需要支付少量的汽油费。除了 {chainName}，您还可以使用下拉菜单检查您在其他 {networkCount}+ 个网络上的授权情况。了解撤销代币授权的更多信息，请参阅我们的<revoking-approvals>学习文章</revoking-approvals>。",
+    "content": "在上方输入地址或连接钱包，即可按被授权合约、额度和日期查看您在 {chainName} 上的活跃授权。点击不再需要的权限旁的“撤销”，并在钱包中确认交易。<revoking-approvals>阅读完整撤销指南</revoking-approvals>。",
     "title": "如何撤销{chainName}代币授权"
+  },
+  "hub": {
+    "description": "在包括 Ethereum、Base、Arbitrum、Optimism、Polygon 和 BNB Chain 在内的 {networkCount}+ 个 EVM 网络上查看并撤销代币和 NFT 授权。",
+    "subtitle": "选择下方网络或搜索您的地址，即可在 {networkCount}+ 个受支持的网络上查看并撤销代币授权。",
+    "title": "代币授权检查器"
   },
   "meta": {
     "description": "使用 Revoke.cash 的{chainName}代币授权检查器查看并撤销您在{chainName}上的代币和 NFT 授权，保护您的钱包免受漏洞利用和诈骗侵害。",
     "title": "{chainName}代币授权检查器"
   },
+  "popular_networks": {
+    "title": "热门网络",
+    "view_all": "查看全部 {networkCount}+ 个网络"
+  },
   "title": "{chainName}代币授权检查器",
+  "top_spenders": {
+    "description": "{chainName} 上最常获得授权的智能合约。撤销不再使用协议的授权，以降低潜在风险。",
+    "title": "{chainName} 上最常被授权的合约"
+  },
   "what_are_token_approvals": {
-    "content": "代币授权用于授权智能合约代表您动用您的代币。这是去中心化交易所和其他去中心化应用程序常用的模式。这是{chainName}和其他区块链网络上去中心化应用程序运行的重要功能，但如果不受控制，也可能带来风险。了解更多有关代币授权的信息，请参阅我们的<what-are-token-approvals>学习文章</what-are-token-approvals>。",
+    "content": "代币授权允许 {chainName} 上的智能合约代您使用代币或 NFT。DEX 和 dapp 需要这些权限，但如果合约遭攻击，未使用的授权会让您的钱包面临风险。<what-are-token-approvals>了解更多关于代币授权</what-are-token-approvals>。",
     "title": "什么是{chainName}代币授权？"
   }
 }

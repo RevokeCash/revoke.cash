@@ -1,16 +1,64 @@
 {
-  "different_chain": "O comprueba las autorizaciones de tus tokens en una red diferente",
+  "exploits": {
+    "description": "Exploits de autorizaciones conocidos que afectaron contratos en {chainName}. Revisa tu cartera y revoca las autorizaciones afectadas de inmediato.",
+    "title": "Exploits de autorizaciones conocidos en {chainName}",
+    "view_all": "Ver todos los exploits"
+  },
+  "facts": {
+    "auto_revoke": "Revocación automática",
+    "auto_revoke_manual": "Manual y por lotes",
+    "auto_revoke_supported": "Compatible (Ultimate)",
+    "avg_revoke_cost": "Costo prom. de revocación",
+    "block_explorer": "Explorador de bloques",
+    "chain_id": "ID de cadena",
+    "native_token": "Token nativo de gas",
+    "testnet_free": "Gratis (Testnet)"
+  },
+  "faq": {
+    "auto_revoke_supported": {
+      "answer": "Sí. {chainName} es compatible con la revocación automática de Revoke Ultimate, que supervisa tu cartera las 24 horas y revoca automáticamente autorizaciones riesgosas o antiguas mediante permisos ERC-7715.",
+      "question": "¿Revoke.cash admite la revocación automática en {chainName}?"
+    },
+    "auto_revoke_unsupported": {
+      "answer": "La revocación automática aún no está disponible en {chainName}, pero puedes revisar y revocar tus autorizaciones de {chainName} en cualquier momento. Con Revoke Premium, {chainName} también está incluida en el panel multicadena y el comprobador de exploits.",
+      "question": "¿Revoke.cash admite la revocación automática en {chainName}?"
+    },
+    "cost": {
+      "answer": "Revisar tus autorizaciones en {chainName} y revocarlas una por una es gratis en Revoke.cash. Solo pagas la tarifa estándar de gas de la red {chainName} en {nativeToken}. Revocar varias autorizaciones en lote tiene una tarifa de ${batchFee} para usuarios gratuitos o es gratis con Revoke Premium.",
+      "answer_testnet": "Revisar y revocar autorizaciones en {chainName} es gratis y, como {chainName} es una red de pruebas, las comisiones de gas se pagan con {nativeToken} de prueba sin valor real.",
+      "answer_with_estimate": "Revisar tus autorizaciones en {chainName} y revocarlas una por una es gratis en Revoke.cash. Solo pagas el gas de la red {chainName} en {nativeToken}, que actualmente promedia aproximadamente {costUsd} ({costNative} {nativeToken}) por revocación. Revocar varias autorizaciones en lote tiene una tarifa de ${batchFee} para usuarios gratuitos o es gratis con Revoke Premium.",
+      "question": "¿Cuánto cuesta revocar una autorización de token en {chainName}?"
+    },
+    "disconnect": {
+      "answer": "No. Desconectar tu cartera solo impide que un sitio web vea tu dirección. Las autorizaciones de tokens o NFTs otorgadas siguen activas en {chainName} hasta que las revoques explícitamente.",
+      "question": "¿Desconectar mi cartera de una dapp en {chainName} revoca mis autorizaciones?"
+    },
+    "title": "Preguntas frecuentes sobre autorizaciones en {chainName}"
+  },
   "how_to_revoke": {
-    "content": "Cuando ingreses tu dirección arriba, verás una lista de todas tus autorizaciones de tokens de {chainName}. La lista contendrá todos los detalles de cada autorización, como la fecha, el monto y el gastador. Puedes ordenar la lista y filtrarla por cualquiera de estas propiedades. Luego puedes revocar cualquier autorización de tokens haciendo clic en el botón revocar, lo que hará que tu cartera te pida confirmar la transacción de revocación, que cuesta una pequeña tarifa de gas. Además de {chainName}, también puedes comprobar tus autorizaciones en más de {networkCount} redes usando el menú desplegable. Obtén más información sobre cómo revocar autorizaciones de tokens en nuestro <revoking-approvals>artículo de la sección Aprender</revoking-approvals>.",
+    "content": "Ingresa tu dirección o conecta tu cartera arriba para revisar tus autorizaciones activas en {chainName} por gastador, monto y fecha. Haz clic en Revocar en cualquier permiso que ya no necesites y confirma la transacción en tu cartera. <revoking-approvals>Lee la guía completa de revocación</revoking-approvals>.",
     "title": "Cómo Revocar Autorizaciones de Tokens de {chainName}"
+  },
+  "hub": {
+    "description": "Comprueba y revoca autorizaciones de tokens y NFTs en más de {networkCount} redes EVM, incluidas Ethereum, Base, Arbitrum, Optimism, Polygon y BNB Chain.",
+    "subtitle": "Selecciona una red a continuación o busca tu dirección para revisar y revocar autorizaciones de tokens en más de {networkCount} redes compatibles.",
+    "title": "Comprobador de Autorizaciones de Tokens"
   },
   "meta": {
     "description": "Comprueba y revoca tus autorizaciones de tokens y NFTs en {chainName} con el comprobador de autorizaciones de Revoke.cash. Protege tu cartera contra exploits y estafas.",
     "title": "Comprobador de Autorización de Tokens de {chainName}"
   },
+  "popular_networks": {
+    "title": "Redes populares",
+    "view_all": "Ver las más de {networkCount} redes"
+  },
   "title": "Comprobador de Autorización de Tokens de {chainName}",
+  "top_spenders": {
+    "description": "Los contratos inteligentes más aprobados en {chainName}. Revoca las autorizaciones de protocolos que ya no uses para reducir tu exposición.",
+    "title": "Contratos más aprobados en {chainName}"
+  },
   "what_are_token_approvals": {
-    "content": "Las autorizaciones de tokens se utilizan para dar permiso a un contrato inteligente para que gaste tus tokens en tu nombre. Se trata de un patrón común utilizado por los exchanges descentralizados y otras aplicaciones descentralizadas. Es una característica importante para el funcionamiento de las aplicaciones descentralizadas en {chainName} y otras redes blockchain, pero también puede ser peligrosa si no se controla. Aprende más sobre las autorizaciones de tokens en nuestro <what-are-token-approvals>artículo de la sección Aprender</what-are-token-approvals>.",
+    "content": "Las autorizaciones de tokens permiten que contratos inteligentes en {chainName} gasten tus tokens o NFTs en tu nombre. Son necesarias en DEXs y dapps, pero dejar autorizaciones sin usar expone tu cartera si un contrato sufre un exploit. <what-are-token-approvals>Más información sobre autorizaciones de tokens</what-are-token-approvals>.",
     "title": "¿Qué son las Autorizaciones de Tokens de {chainName}?"
   }
 }

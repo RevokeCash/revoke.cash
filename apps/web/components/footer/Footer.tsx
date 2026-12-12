@@ -22,7 +22,7 @@ const Footer = () => {
       <div className="mx-auto max-w-7xl px-8 py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <FooterSection heading={t('common.footer.product')}>
-            <FooterLink href="/token-approval-checker/ethereum" router>
+            <FooterLink href="/token-approval-checker" router>
               {t('common.footer.token_approval_checker')}
             </FooterLink>
             <FooterLink href={CHROME_EXTENSION_URL} external>

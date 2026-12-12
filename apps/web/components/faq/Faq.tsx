@@ -5,7 +5,7 @@ interface Props {
 }
 
 const Faq = ({ children }: Props) => {
-  return <dl className="w-full divide-y divide-zinc-200 dark:divide-zinc-800 pr-6 lg:pr-4">{children}</dl>;
+  return <dl className="w-full divide-y divide-zinc-200 dark:divide-zinc-800 pr-8">{children}</dl>;
 };
 
 export default Faq;

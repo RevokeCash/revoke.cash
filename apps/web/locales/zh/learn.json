@@ -1,7 +1,33 @@
 {
   "add_network": {
     "description": "了解如何在 MetaMask 等加密货币钱包中轻松添加 {chainName} 和其他网络。",
+    "faq": {
+      "chain_id": {
+        "answer": "{chainName} 的链 ID 是 {chainId}。在 MetaMask 或其他 EVM 钱包中手动添加 {chainName} 时需要填写该链 ID。",
+        "question": "{chainName} 的链 ID（Chain ID）是多少？"
+      },
+      "check_approvals": {
+        "answer": "使用 {chainName} 后，您随时可以通过 Revoke.cash 的 {chainName} 代币授权检查器查看并撤销活跃的代币与 NFT 授权。",
+        "question": "如何查看我在 {chainName} 上的代币授权？"
+      },
+      "native_token": {
+        "answer": "{chainName} 的原生代币是 {nativeToken}，用于支付网络上的交易 Gas 费用。",
+        "question": "{chainName} 的原生 Gas 代币是什么？"
+      },
+      "rpc_url": {
+        "answer": "您可以使用公共 RPC URL {rpcUrl} 将钱包连接到 {chainName}。",
+        "question": "{chainName} 的 RPC URL 是什么？"
+      },
+      "title": "{chainName} 网络配置常见问题"
+    },
+    "hub_description": "一键将 {networkCount}+ 个 EVM 网络添加到 MetaMask、Rabby、Coinbase Wallet 等加密钱包，或使用经验证的 RPC URL 与链 ID 手动配置。",
     "intro_paragraph": "向钱包添加 {chainName} 的过程可能略有不同，这取决于您使用的钱包。下面的步骤是针对 MetaMask 的。如果您使用的是其他钱包，很可能也有类似的流程可以参考。",
+    "other_wallets": {
+      "coinbase": "在 Coinbase Wallet 中，打开“设置 > 网络 > 添加自定义网络”，然后输入上方列出的 {chainName} 网络名称、RPC URL、链 ID（{chainId}）和货币符号（{nativeToken}）。",
+      "rabby": "Rabby Wallet 默认内置支持 {chainName} 及大多数主流 EVM 网络，您也可以在“设置 > 自定义网络”中配置自定义 RPC。",
+      "title": "将 {chainName} 添加到其他钱包",
+      "trust": "在 Trust Wallet 中，前往“设置 > 网络 > 添加自定义网络”，粘贴上方的 {chainName} RPC URL、链 ID（{chainId}）和货币符号（{nativeToken}）。"
+    },
     "select_network": "选择您想添加的网络：",
     "sidebar_title": "向钱包添加网络",
     "step_1": {

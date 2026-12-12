@@ -1,7 +1,33 @@
 {
   "add_network": {
     "description": "Узнайте, как легко добавить {chainName} и другие сети в криптокошельки, такие как MetaMask.",
+    "faq": {
+      "chain_id": {
+        "answer": "ID сети {chainName} равен {chainId}. Этот параметр нужен при ручном добавлении {chainName} в MetaMask или другой EVM-кошелек.",
+        "question": "Какой ID сети (Chain ID) у {chainName}?"
+      },
+      "check_approvals": {
+        "answer": "Вы можете в любой момент проверить и отозвать активные одобрения токенов и NFT в сети {chainName} с помощью инструмента проверки одобрений Revoke.cash.",
+        "question": "Как проверить одобрения токенов в сети {chainName}?"
+      },
+      "native_token": {
+        "answer": "Нативная валюта сети {chainName}: {nativeToken}; она используется для оплаты комиссий за транзакции.",
+        "question": "Какой нативный токен используется для газа в сети {chainName}?"
+      },
+      "rpc_url": {
+        "answer": "Вы можете подключить кошелек к сети {chainName} через публичный RPC URL {rpcUrl}.",
+        "question": "Какой RPC URL используется для {chainName}?"
+      },
+      "title": "Частые вопросы о параметрах сети {chainName}"
+    },
+    "hub_description": "Добавляйте более {networkCount} EVM-сетей в MetaMask, Rabby, Coinbase Wallet и другие криптокошельки в один клик или по проверенным RPC и Chain ID.",
     "intro_paragraph": "Процесс добавления {chainName} в ваш кошелек может немного отличаться в зависимости от используемого кошелька. Следующие шаги относятся к MetaMask. Если вы используете другой кошелек, скорее всего, в нем есть похожий процесс, которому вы можете следовать.",
+    "other_wallets": {
+      "coinbase": "В Coinbase Wallet откройте Настройки > Сети > Добавить сеть и введите название сети {chainName}, RPC URL, ID сети ({chainId}) и символ валюты ({nativeToken}), указанные выше.",
+      "rabby": "Rabby Wallet поддерживает {chainName} и большинство EVM-сетей по умолчанию. При желании вы можете задать свой RPC в разделе Настройки > Пользовательская сеть.",
+      "title": "Как добавить {chainName} в другие кошельки",
+      "trust": "В Trust Wallet перейдите в Настройки > Сети > Добавить сеть и вставьте RPC URL сети {chainName}, ID сети ({chainId}) и символ валюты ({nativeToken}), указанные выше."
+    },
     "select_network": "Выберите сеть, которую хотите добавить:",
     "sidebar_title": "Добавьте сеть в свой кошелек",
     "step_1": {

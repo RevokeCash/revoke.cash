@@ -1,16 +1,64 @@
 {
-  "different_chain": "Or check your token approvals on a different network",
+  "exploits": {
+    "description": "Known approval exploits affecting smart contracts on {chainName}. Check your wallet and revoke affected approvals immediately.",
+    "title": "Known {chainName} Approval Exploits",
+    "view_all": "View all exploits"
+  },
+  "facts": {
+    "auto_revoke": "Auto-Revoking",
+    "auto_revoke_manual": "Manual & Batch",
+    "auto_revoke_supported": "Supported (Ultimate)",
+    "avg_revoke_cost": "Avg. Revoke Cost",
+    "block_explorer": "Block Explorer",
+    "chain_id": "Chain ID",
+    "native_token": "Native Gas Token",
+    "testnet_free": "Free (Testnet)"
+  },
+  "faq": {
+    "auto_revoke_supported": {
+      "answer": "Yes. {chainName} is supported by Revoke Ultimate Auto-Revoking, which monitors your wallet around the clock and automatically revokes risky or stale approvals on your behalf using scoped ERC-7715 permissions.",
+      "question": "Does Revoke.cash support automated revoking on {chainName}?"
+    },
+    "auto_revoke_unsupported": {
+      "answer": "Automated revoking is not yet available on {chainName}, though you can inspect, manually revoke, and batch revoke your {chainName} approvals anytime. With Revoke Premium, {chainName} is also included in your unified multichain dashboard and exploit checker.",
+      "question": "Does Revoke.cash support automated revoking on {chainName}?"
+    },
+    "cost": {
+      "answer": "Inspecting your {chainName} approvals and revoking them one by one is free on Revoke.cash. You only pay the standard {chainName} network gas fee in {nativeToken}. Batch revoking multiple approvals at once carries a ${batchFee} fee for free users, or is included with no fee on Revoke Premium.",
+      "answer_testnet": "Inspecting and revoking approvals on {chainName} is free, and because {chainName} is a testnet, gas fees are paid in valueless testnet {nativeToken}.",
+      "answer_with_estimate": "Inspecting your {chainName} approvals and revoking them one by one is free on Revoke.cash. You only pay the {chainName} network gas fee in {nativeToken}, which currently averages about {costUsd} ({costNative} {nativeToken}) per revoke. Batch revoking multiple approvals at once carries a ${batchFee} fee for free users, or is included with no fee on Revoke Premium.",
+      "question": "How much does it cost to revoke a token approval on {chainName}?"
+    },
+    "disconnect": {
+      "answer": "No. Disconnecting your wallet only stops a website from viewing your address. Any token or NFT approvals you granted remain active onchain on {chainName} until you explicitly revoke them.",
+      "question": "Does disconnecting my wallet from a dapp on {chainName} revoke my approvals?"
+    },
+    "title": "{chainName} Token Approval FAQ"
+  },
   "how_to_revoke": {
-    "content": "When you enter your address above, you will see a list of all your {chainName} token approvals. The list will contain all the token approval details, such as the date, amount and spender. You can sort the list and filter it by any of these properties. You can then revoke any token approval by clicking the revoke button, which will prompt your wallet to confirm the revoke transaction, costing a small gas fee. Besides {chainName} you can also check your approvals on {networkCount}+ other networks by using the dropdown menu. Learn more about revoking token approvals in our <revoking-approvals>Learn article</revoking-approvals>.",
+    "content": "Enter your address or connect your wallet above to inspect your active {chainName} approvals by spender, amount, and date. Click Revoke on any permission you no longer need and confirm the transaction in your wallet. <revoking-approvals>Read the full revoking guide</revoking-approvals>.",
     "title": "How to Revoke {chainName} Token Approvals"
+  },
+  "hub": {
+    "description": "Check and revoke token and NFT approvals across {networkCount}+ EVM networks including Ethereum, Base, Arbitrum, Optimism, Polygon, and BNB Chain.",
+    "subtitle": "Select a network below or search your address to inspect and revoke token approvals across {networkCount}+ supported networks.",
+    "title": "Token Approval Checker"
   },
   "meta": {
     "description": "Check and revoke your {chainName} token and NFT approvals with the Revoke.cash {chainName} Token Approval Checker. Protect your wallet from exploits and scams.",
     "title": "{chainName} Token Approval Checker"
   },
+  "popular_networks": {
+    "title": "Popular Networks",
+    "view_all": "View all {networkCount}+ networks"
+  },
   "title": "{chainName} Token Approval Checker",
+  "top_spenders": {
+    "description": "The most commonly approved smart contracts on {chainName}. Revoke approvals for protocols you no longer use to limit your exposure.",
+    "title": "Most Approved Contracts on {chainName}"
+  },
   "what_are_token_approvals": {
-    "content": "Token approvals are used to give permission to a smart contract to spend your tokens on your behalf. This is a common pattern used by decentralized exchanges and other decentralized applications. This is an important feature for the functioning of decentralized applications on {chainName} and other blockchain networks, but it can also be dangerous if left unchecked. Learn more about token approvals in our <what-are-token-approvals>Learn article</what-are-token-approvals>.",
+    "content": "Token approvals let smart contracts on {chainName} spend your tokens or NFTs on your behalf. They are required by DEXs and dapps, but unused approvals expose your wallet if a contract is ever compromised. <what-are-token-approvals>Learn more about token approvals</what-are-token-approvals>.",
     "title": "What Are {chainName} Token Approvals?"
   }
 }

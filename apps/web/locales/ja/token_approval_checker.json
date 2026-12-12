@@ -1,16 +1,64 @@
 {
-  "different_chain": "または、別のネットワークでトークンの承認を確認してください",
+  "exploits": {
+    "description": "{chainName}上のスマートコントラクトに影響した既知の承認エクスプロイトです。ウォレットを確認し、該当する承認をすぐに取り消してください。",
+    "title": "{chainName}の既知の承認エクスプロイト",
+    "view_all": "すべてのエクスプロイトを見る"
+  },
+  "facts": {
+    "auto_revoke": "自動取り消し",
+    "auto_revoke_manual": "手動・一括取り消し",
+    "auto_revoke_supported": "対応 (Ultimate)",
+    "avg_revoke_cost": "平均取り消しコスト",
+    "block_explorer": "ブロックエクスプローラー",
+    "chain_id": "チェーンID",
+    "native_token": "ネイティブガストークン",
+    "testnet_free": "無料（テストネット）"
+  },
+  "faq": {
+    "auto_revoke_supported": {
+      "answer": "はい。{chainName}はRevoke Ultimateの自動取り消しに対応しています。24時間体制でウォレットを監視し、ERC-7715の限定権限を使って危険または古い承認を自動で取り消します。",
+      "question": "Revoke.cashは{chainName}での自動取り消しに対応していますか？"
+    },
+    "auto_revoke_unsupported": {
+      "answer": "{chainName}ではまだ自動取り消しに対応していませんが、手動または一括での確認・取り消しはいつでも可能です。Revoke Premiumでは、{chainName}もマルチチェーンダッシュボードとエクスプロイトチェッカーに含まれます。",
+      "question": "Revoke.cashは{chainName}での自動取り消しに対応していますか？"
+    },
+    "cost": {
+      "answer": "Revoke.cashで{chainName}の承認を確認し、1件ずつ取り消すのは無料です。{chainName}ネットワークの標準ガス代（{nativeToken}）のみがかかります。一括取り消しは無料プランでは${batchFee}ですが、Revoke Premiumでは追加料金なしで利用できます。",
+      "answer_testnet": "{chainName}での承認の確認と取り消しは無料です。{chainName}はテストネットのため、ガス代も価値のないテストネット用{nativeToken}で支払われます。",
+      "answer_with_estimate": "Revoke.cashで{chainName}の承認を確認し、1件ずつ取り消すのは無料です。かかるのは{chainName}ネットワークのガス代（{nativeToken}）のみで、現在の平均は1件あたり約{costUsd}（{costNative} {nativeToken}）です。一括取り消しは無料プランでは${batchFee}ですが、Revoke Premiumでは追加料金なしで利用できます。",
+      "question": "{chainName}でトークン承認を取り消すのにいくらかかりますか？"
+    },
+    "disconnect": {
+      "answer": "いいえ。ウォレットの切断はサイトからアドレスを見えなくするだけです。付与済みのトークンやNFTの承認は、明示的に取り消すまで{chainName}のオンチェーン上に残ります。",
+      "question": "{chainName}のdappからウォレットを切断すれば承認も取り消されますか？"
+    },
+    "title": "{chainName}のトークン承認に関するFAQ"
+  },
   "how_to_revoke": {
-    "content": "上記にアドレスを入力すると、すべての{chainName}トークン承認のリストが表示されます。リストには、日付、金額、支出者など、トークンの承認情報がすべて含まれます。リストをソートしたり、これらの項目でフィルタリングしたりできます。その後、「取り消す」ボタンをクリックしてトークンの承認を取り消すことができます。これにより、ウォレットに取り消しトランザクションの確認が求められ、少額のガス料金が発生します。{chainName}以外にも、ドロップダウンメニューを使用して、他の{networkCount}以上のネットワークでの承認状況を確認することもできます。トークン承認の取り消しについて詳しくは、<revoking-approvals>学習記事</revoking-approvals>をご覧ください。",
+    "content": "上でアドレスを入力するかウォレットを接続すると、{chainName}上の有効な承認を支出者・金額・日付で確認できます。不要な権限の「取り消す」をクリックし、ウォレットでトランザクションを承認してください。<revoking-approvals>取り消しガイドを読む</revoking-approvals>。",
     "title": "{chainName}トークンの承認を取り消す方法"
+  },
+  "hub": {
+    "description": "Ethereum、Base、Arbitrum、Optimism、Polygon、BNB Chainを含む{networkCount}以上のEVMネットワークで、トークンやNFTの承認を確認・取り消しできます。",
+    "subtitle": "以下からネットワークを選択するか、アドレスを検索して{networkCount}以上の対応ネットワーク上のトークン承認を確認・取り消しできます。",
+    "title": "トークン承認チェッカー"
   },
   "meta": {
     "description": "Revoke.cashの{chainName}トークン承認チェッカーで、{chainName}上のトークンやNFTの承認を確認・取り消しできます。エクスプロイトや詐欺からウォレットを保護しましょう。",
     "title": "{chainName}トークン承認チェッカー"
   },
+  "popular_networks": {
+    "title": "人気のネットワーク",
+    "view_all": "{networkCount}以上のネットワークをすべて見る"
+  },
   "title": "{chainName}トークン承認チェッカー",
+  "top_spenders": {
+    "description": "{chainName}で最も頻繁に承認されているスマートコントラクトです。利用していないプロトコルの承認を取り消してリスクを抑えましょう。",
+    "title": "{chainName}で最も承認されているコントラクト"
+  },
   "what_are_token_approvals": {
-    "content": "トークン承認は、スマートコントラクトがユーザーに代わってトークンを使用する許可を与えるために使用されます。これは分散型取引所やその他の分散型アプリケーションでよく使われるパターンです。これは、{chainName}と他のブロックチェーンネットワーク上の分散型アプリケーションが機能するためには重要な機能ですが、チェックしないままにしておくと危険な場合もあります。トークンの承認について詳しくは、<what-are-token-approvals>学習記事</what-are-token-approvals>をご覧ください。",
+    "content": "トークン承認は、{chainName}上のスマートコントラクトがあなたの代わりにトークンやNFTを使用できるようにする仕組みです。DEXやdappに不可欠ですが、使わない承認を残すとコントラクトが侵害された際に資産が危険にさらされます。<what-are-token-approvals>トークン承認について詳しく見る</what-are-token-approvals>。",
     "title": "{chainName}トークン承認とは？"
   }
 }
