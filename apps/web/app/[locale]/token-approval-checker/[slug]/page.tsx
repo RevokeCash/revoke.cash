@@ -9,11 +9,13 @@ import SharedLayout from 'app/layouts/SharedLayout';
 import ChainDescription from 'components/common/ChainDescription';
 import ChainLogo from 'components/common/ChainLogo';
 import Href from 'components/common/Href';
+import JsonLd from 'components/common/JsonLd';
 import Prose from 'components/common/Prose';
 import RichText from 'components/common/RichText';
 import { locales } from 'lib/i18n/routing';
 import { getSeoMetadata } from 'lib/utils/metadata';
 import { getOpenGraphImageUrl } from 'lib/utils/og';
+import { buildBreadcrumbListJsonLd, buildWebApplicationJsonLd } from 'lib/utils/structured-data';
 import type { Metadata, NextPage } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import TokenApprovalCheckerChainSelect from './TokenApprovalCheckerChainSelect';
@@ -45,7 +47,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
 
   return {
     title: t('token_approval_checker.meta.title', { chainName }),
-    description: t('common.meta.description', { chainName, networkCount: ROUNDED_DOWN_NETWORK_COUNT }),
+    description: t('token_approval_checker.meta.description', { chainName }),
     ...getSeoMetadata(`/token-approval-checker/${slug}`, locale),
     openGraph: {
       images: getOpenGraphImageUrl(`/token-approval-checker/${slug}`, locale),
@@ -62,8 +64,24 @@ const TokenApprovalCheckerPage: NextPage<Props> = async ({ params }) => {
   const chainId = getChainIdFromSlug(slug);
   const chainName = getChainName(chainId);
 
+  const webApplicationJsonLd = buildWebApplicationJsonLd({
+    name: t('token_approval_checker.meta.title', { chainName }),
+    description: t('token_approval_checker.meta.description', { chainName }),
+    pathname: `/token-approval-checker/${slug}`,
+    locale,
+  });
+  const breadcrumbJsonLd = buildBreadcrumbListJsonLd(
+    [
+      { name: t('common.footer.token_approval_checker'), href: '/token-approval-checker/ethereum' },
+      { name: chainName },
+    ],
+    locale,
+  );
+
   return (
     <SharedLayout padding>
+      <JsonLd data={webApplicationJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
       <div className="flex flex-col items-center m-auto gap-4">
         <div className="flex flex-col items-center w-full">
           <h1 className="text-4xl md:text-5xl not-prose items-center gap-2 mb-12 text-center">

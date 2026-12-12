@@ -33,7 +33,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
 
   return {
     title: t(`learn.sections.${category}.title`),
-    description: t('learn.meta.description'),
+    description: t(`learn.sections.${category}.intro_paragraph`),
     ...getSeoMetadata(`/learn/${category}`, locale),
     openGraph: {
       images: getOpenGraphImageUrl(`/learn/${category}`, locale),
@@ -50,7 +50,7 @@ const LearnSectionPage: NextPage<Props> = async ({ params }) => {
 
   const meta = {
     title: t(`learn.sections.${category}.title`),
-    description: t('learn.meta.description'),
+    description: t(`learn.sections.${category}.intro_paragraph`),
     language: locale,
     sidebarTitle: t(`learn.sidebar.${category}`),
     coverImage: getOpenGraphImageUrl(`/learn/${category}`, locale),

@@ -3,12 +3,14 @@ import LearnLayout from 'app/layouts/LearnLayout';
 import { BATCH_REVOKE_FEE } from 'components/allowances/controls/batch-revoke/fee';
 import ChainLogo from 'components/common/ChainLogo';
 import Href from 'components/common/Href';
+import JsonLd from 'components/common/JsonLd';
 import RichText from 'components/common/RichText';
 import Faq from 'components/faq/Faq';
 import FaqItem from 'components/faq/FaqItem';
 import { getSidebar } from 'lib/utils/markdown-content';
 import { getSeoMetadata } from 'lib/utils/metadata';
 import { getOpenGraphImageUrl } from 'lib/utils/og';
+import { buildFaqPageJsonLd, stripRichTextTags } from 'lib/utils/structured-data';
 import type { Metadata, NextPage } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
@@ -51,8 +53,17 @@ const FaqPage: NextPage<Props> = async ({ params }) => {
     language: locale,
   };
 
+  const faqQuestions = t.raw('faq.questions') as Record<string, { question: string; answer: string }>;
+  const faqJsonLd = buildFaqPageJsonLd(
+    Object.values(faqQuestions).map(({ question, answer }) => ({
+      question,
+      answer: stripRichTextTags(answer.replace('{BATCH_REVOKE_FEE}', BATCH_REVOKE_FEE.toFixed(2))),
+    })),
+  );
+
   return (
     <LearnLayout sidebarEntries={sidebar} slug={['faq']} meta={meta}>
+      <JsonLd data={faqJsonLd} />
       <h1>{t('faq.title')}</h1>
 
       <Faq>

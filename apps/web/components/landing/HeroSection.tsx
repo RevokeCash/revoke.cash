@@ -20,8 +20,8 @@ const HeroSection = () => {
     <div className="w-full px-4">
       <div className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto grid max-w-7xl gap-10 p-6 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="flex flex-col gap-6 max-w-xl w-full mx-auto lg:max-w-none lg:mx-0">
+        <div className="relative mx-auto grid max-w-7xl gap-x-10 gap-y-6 p-6 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="flex flex-col gap-6 max-w-xl w-full mx-auto lg:max-w-none lg:mx-0 lg:col-start-1 lg:row-start-1">
             <div className="flex flex-col gap-4">
               <h1 className="text-5xl font-semibold leading-tight tracking-tight sm:text-6xl">
                 {t.rich('landing.hero_section.title', {
@@ -38,28 +38,25 @@ const HeroSection = () => {
                 <ArrowRightIcon className="h-4 w-4" />
               </Button>
             </div>
-            <div className="lg:hidden flex flex-col justify-center">
-              <HeroShowcaseMedia />
-            </div>
-            <div className="flex flex-col gap-6 max-w-xl mx-auto lg:mx-0">
-              <TestimonialCarousel testimonials={testimonials} />
-              <div className="flex items-center gap-2">
-                <ChainLogoStack
-                  chainIds={featuredChainIds}
-                  maxVisible={6}
-                  logoSize={24}
-                  border={false}
-                  itemClassName="ring-2"
-                  overlapClassName="-space-x-1.5"
-                />
-                <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                  {t('landing.stats.networks_supported', { count: `${ROUNDED_DOWN_NETWORK_COUNT}+` }).toLowerCase()}
-                </span>
-              </div>
-            </div>
           </div>
-          <div className="hidden lg:flex flex-col justify-center">
+          <div className="flex flex-col justify-center max-w-xl w-full mx-auto lg:max-w-none lg:mx-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
             <HeroShowcaseMedia />
+          </div>
+          <div className="flex flex-col gap-6 max-w-xl w-full mx-auto lg:mx-0 lg:col-start-1 lg:row-start-2">
+            <TestimonialCarousel testimonials={testimonials} />
+            <div className="flex items-center gap-2">
+              <ChainLogoStack
+                chainIds={featuredChainIds}
+                maxVisible={6}
+                logoSize={24}
+                border={false}
+                itemClassName="ring-2"
+                overlapClassName="-space-x-1.5"
+              />
+              <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                {t('landing.stats.networks_supported', { count: `${ROUNDED_DOWN_NETWORK_COUNT}+` }).toLowerCase()}
+              </span>
+            </div>
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import LearnLayout from 'app/layouts/LearnLayout';
+import JsonLd from 'components/common/JsonLd';
 import MarkdownProse from 'components/common/MarkdownProse';
 import { locales } from 'lib/i18n/routing';
 import {
@@ -8,7 +9,7 @@ import {
   readAndParseContentFile,
 } from 'lib/utils/markdown-content';
 import { getSeoMetadata } from 'lib/utils/metadata';
-import { rdfaTypeof } from 'lib/utils/rdfa';
+import { buildArticleJsonLd, buildMarkdownFaqPageJsonLd } from 'lib/utils/structured-data';
 import type { Metadata, NextPage } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
@@ -51,14 +52,22 @@ const LearnDocumentPage: NextPage<Props> = async ({ params }) => {
   const { content, meta } = readAndParseContentFile(slug, locale, 'learn')!;
   const sidebar = await getSidebar(locale, 'learn');
 
+  const articleJsonLd = buildArticleJsonLd({
+    type: 'TechArticle',
+    headline: meta.title,
+    description: meta.description,
+    pathname: `/learn/${slug.join('/')}`,
+    locale,
+    image: meta.coverImage,
+    author: meta.author,
+    datePublished: meta.date,
+  });
+  const faqJsonLd = buildMarkdownFaqPageJsonLd(content);
+
   return (
     <>
-      <div vocab="https://schema.org/" {...rdfaTypeof('Article')}>
-        <div hidden className="hidden" property="headline" content={meta.title} />
-        {meta.coverImage && (
-          <div hidden className="hidden" property="image" content={`https://revoke.cash${meta.coverImage}`} />
-        )}
-      </div>
+      <JsonLd data={articleJsonLd} />
+      <JsonLd data={faqJsonLd} />
       <LearnLayout sidebarEntries={sidebar} slug={slug} meta={meta}>
         <MarkdownProse meta={meta} content={content} />
       </LearnLayout>

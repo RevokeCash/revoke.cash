@@ -1,6 +1,7 @@
 import { ROUNDED_DOWN_NETWORK_COUNT } from '@revoke.cash/core/chains';
 import SharedLayout from 'app/layouts/SharedLayout';
 import Divider from 'components/common/Divider';
+import JsonLd from 'components/common/JsonLd';
 import FeaturesShowcase from 'components/landing/FeaturesShowcase';
 import HeroSection from 'components/landing/HeroSection';
 import HowTo from 'components/landing/HowTo';
@@ -8,8 +9,8 @@ import LandingPageFaq from 'components/landing/LandingPageFaq';
 import PremiumSection from 'components/landing/PremiumSection';
 import StatsBar from 'components/landing/StatsBar';
 import { getSeoMetadata } from 'lib/utils/metadata';
+import { buildOrganizationAndWebsiteJsonLd } from 'lib/utils/structured-data';
 import type { Metadata, NextPage } from 'next';
-import Script from 'next/script';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 interface Props {
@@ -19,13 +20,6 @@ interface Props {
 interface Params {
   locale: string;
 }
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  logo: 'https://revoke.cash/assets/images/revoke-icon-orange-black.svg',
-  url: 'https://revoke.cash',
-};
 
 export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
   const { locale } = await params;
@@ -43,8 +37,16 @@ const LandingPage: NextPage<Props> = async ({ params }) => {
   const { locale } = await params;
   setRequestLocale(locale);
 
+  const t = await getTranslations({ locale });
+  const description = t('common.meta.description', {
+    chainName: 'Ethereum',
+    networkCount: ROUNDED_DOWN_NETWORK_COUNT,
+  });
+  const organizationJsonLd = buildOrganizationAndWebsiteJsonLd(description);
+
   return (
     <>
+      <JsonLd data={organizationJsonLd} />
       <SharedLayout searchBar>
         <div className="flex flex-col items-center gap-12">
           <HeroSection />
@@ -56,8 +58,6 @@ const LandingPage: NextPage<Props> = async ({ params }) => {
           <LandingPageFaq />
         </div>
       </SharedLayout>
-      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD needs to be injected using dangerouslySetInnerHTML */}
-      <Script id="json-ld" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );
 };

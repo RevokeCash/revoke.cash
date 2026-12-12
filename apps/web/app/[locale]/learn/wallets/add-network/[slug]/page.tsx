@@ -7,7 +7,6 @@ import { locales } from 'lib/i18n/routing';
 import { getSidebar } from 'lib/utils/markdown-content';
 import { getSeoMetadata } from 'lib/utils/metadata';
 import { getOpenGraphImageUrl } from 'lib/utils/og';
-import { rdfaTypeof } from 'lib/utils/rdfa';
 import type { Metadata, NextPage } from 'next';
 import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -69,10 +68,9 @@ const AddNewChainPage: NextPage<Props> = async ({ params }) => {
 
   return (
     <LearnLayout sidebarEntries={sidebar} slug={breadcrumbs} meta={meta}>
-      <Prose vocab="https://schema.org/" {...rdfaTypeof('HowTo')}>
-        <h1 property="name">{meta.title}</h1>
+      <Prose>
+        <h1>{meta.title}</h1>
         <Divider className="my-4" />
-        <div hidden className="hidden" property="description" content={meta.description} />
         <div className="flex flex-col sm:flex-row items-center gap-2 my-4">
           <p className="m-0">{t('learn.add_network.select_network')}</p>
           <div className="not-prose shrink-0">
@@ -82,17 +80,15 @@ const AddNewChainPage: NextPage<Props> = async ({ params }) => {
         <ChainDescription chainId={chainId} headingElement="h2" />
         <h2>{t('learn.add_network.steps_heading', { chainName })}</h2>
         <p>{t('learn.add_network.intro_paragraph', { chainName })}</p>
-        <div property="step" {...rdfaTypeof('HowToStep')}>
-          <h3 property="name">{t('learn.add_network.step_1.title')}</h3>
-          <div hidden className="hidden" property="text" content={t('learn.add_network.step_1.title')} />
+        <div>
+          <h3>{t('learn.add_network.step_1.title')}</h3>
           <div className="flex flex-col sm:flex-row gap-x-4 max-sm:max-w-sm">
             <p>
               <Image
                 src="/assets/images/learn/wallets/add-network/metamask-add-network-1.png"
-                alt="MetaMask Add Network 1"
+                alt={`${meta.title} - ${t('learn.add_network.step_1.title')}`}
                 width={712}
                 height={784}
-                property="image"
                 priority
                 fetchPriority="high"
               />
@@ -100,10 +96,9 @@ const AddNewChainPage: NextPage<Props> = async ({ params }) => {
             <p>
               <Image
                 src="/assets/images/learn/wallets/add-network/metamask-add-network-2.png"
-                alt="MetaMask Add Network 2"
+                alt={`${meta.title} - ${t('learn.add_network.step_2.title')}`}
                 width={712}
                 height={784}
-                property="image"
                 priority
                 fetchPriority="high"
               />

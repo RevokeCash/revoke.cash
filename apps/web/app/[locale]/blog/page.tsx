@@ -44,11 +44,7 @@ const BlogPage: NextPage<Props> = async ({ params }) => {
     <div className="max-w-5xl mx-auto">
       <ContentPageHero title={t('blog.meta.title')} subtitle={t('blog.meta.description')} />
       <div className="flex flex-col gap-4">
-        {featuredPost && (
-          <FadeIn>
-            <ArticleCard key={featuredPost.title} {...featuredPost} featured />
-          </FadeIn>
-        )}
+        {featuredPost && <ArticleCard key={featuredPost.title} {...featuredPost} featured />}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {restPosts.map((entry) => (
             <FadeIn key={entry.title}>

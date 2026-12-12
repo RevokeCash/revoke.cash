@@ -1,7 +1,6 @@
 import { getChainExplorerUrl, getChainFreeRpcUrl, getChainName, getChainNativeToken } from '@revoke.cash/core/chains';
 import CopyButton from 'components/common/CopyButton';
 import RichText from 'components/common/RichText';
-import { rdfaTypeof } from 'lib/utils/rdfa';
 import { useTranslations } from 'next-intl';
 import AddNetworkButton from './AddNetworkButton';
 
@@ -14,9 +13,9 @@ const AddNetworkForm = ({ chainId }: Props) => {
   const t = useTranslations();
 
   return (
-    <div property="step" {...rdfaTypeof('HowToStep')}>
-      <h3 property="name">{t('learn.add_network.step_2.title')}</h3>
-      <div property="text">
+    <div>
+      <h3>{t('learn.add_network.step_2.title')}</h3>
+      <div>
         <p>{t('learn.add_network.step_2.paragraph_1', { chainName })}</p>
         <div className="flex flex-col gap-1 my-4">
           <FormElement label={t('learn.add_network.step_2.form.network_name')} content={chainName} />

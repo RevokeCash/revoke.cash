@@ -80,7 +80,9 @@ const Footer = () => {
           <div className="flex flex-col gap-px text-center md:text-left">
             <div className="text-sm text-zinc-600 dark:text-zinc-400">&copy; 2026 Revoke.cash</div>
             <ul className="flex flex-wrap justify-center md:justify-start items-center gap-x-4 gap-y-px sm:gap-x-1 text-sm">
-              <FooterLink href="/acknowledgements">{t('common.footer.acknowledgements')}</FooterLink>
+              <FooterLink href="/acknowledgements" router>
+                {t('common.footer.acknowledgements')}
+              </FooterLink>
               <span className="max-sm:hidden text-zinc-400">•</span>
               <FooterLink href="/privacy-policy">{t('common.footer.privacy')}</FooterLink>
               <span className="max-sm:hidden text-zinc-400">•</span>
