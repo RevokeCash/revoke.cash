@@ -16,7 +16,7 @@ Devcon is the largest Ethereum event in the world, with 12,000 attendees from al
 
 ::img{src="/assets/images/merchandise/revoke-shirt.jpg" alt="Revoke Team at Devcon" width="2000" height="1500"}
 
-At the event we also launched our first line of merchandise, which we gave out to out users at the event. It was very well received, and we're planning to create more high quality merchandise in the future.
+At the event we also launched our first line of merchandise, which we gave out to our users at the event. It was very well received, and we're planning to create more high quality merchandise in the future.
 
 ## Improved Infrastructure
 

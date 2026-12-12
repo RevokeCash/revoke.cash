@@ -18,7 +18,7 @@ To best answer this question, we need to understand the nature of the scam and h
 
 ## What was stolen?
 
-To understand what happened, it is important to _fully_ answer the question of _"what was stolen?"_. Did many different assets get stolen across multiple networks or wallets, then it is very likely that your seed phrase or private keys were compromised. If multiple assets were stolen that had been approved for a specific smart contract, then it might be a _marketplace signature_ scam. If only one specific asset was stolen, then it might be a direct transfer or approval to a malicious smart contract.
+To understand what happened, it is important to _fully_ answer the question of _"what was stolen?"_. If many different assets got stolen across multiple networks or wallets, then it is very likely that your seed phrase or private keys were compromised. If multiple assets were stolen that had been approved for a specific smart contract, then it might be a _marketplace signature_ scam. If only one specific asset was stolen, then it might be a direct transfer or approval to a malicious smart contract.
 
 The sections below explain each of these possibilities in more detail. It's important to understand that these are general guidelines and that each case is unique. But the information in this article can help you understand what happened and what you can do about it. If you are still unsure about what happened, please reach out on [Discord](https://discord.gg/3Kg6wQHwvc).
 
@@ -40,7 +40,7 @@ The seed phrase compromise is the **most destructive** form of scam, as it gives
 
 Nevertheless there are important steps to take when this happens. The first step is to run a malware check on your computer to ensure that the attacker does not have access to any other sensitive information. If needed, it may even be wise to do a complete reset of your computer (after backing up any important data). It is also advised to change important passwords if you're unsure how your seed phrase was compromised exactly.
 
-When you're confident that your computer is clean, you can create a new wallet (preferably a hardware wallet) and transfer any remaining assets to it. Often times transferring assets to a new wallet can be hard due to the attacker using a sweeper bot to steal any assets that end up in your wallet. So if you have more than $1000 worth of assets left in the compromised wallet, it is recommended to reach out to the [Flashbots Whitehat Hotline](https://docs.flashbots.net/whitehat) for help.
+When you're confident that your computer is clean, you can create a new wallet (preferably a hardware wallet) and transfer any remaining assets to it. Oftentimes transferring assets to a new wallet can be hard due to the attacker using a sweeper bot to steal any assets that end up in your wallet. So if you have more than $1000 worth of assets left in the compromised wallet, it is recommended to reach out to the [Flashbots Whitehat Hotline](https://docs.flashbots.net/whitehat) for help.
 
 ### How can this be prevented?
 
@@ -106,7 +106,7 @@ If only one specific asset was stolen from your wallet, then it can be either a 
 
 ### How does this happen?
 
-As with marketplace signatures and token approvals, direct transfers happen when a user visits a phishing website. The user is then tricked into signing a direct transfer of the asset in question to the attacker's wallet. Often times these transfers are disguised as named functions, such as "Security Update", "Claim" or "Claim Rewards" so that the user does not realize what they are signing.
+As with marketplace signatures and token approvals, direct transfers happen when a user visits a phishing website. The user is then tricked into signing a direct transfer of the asset in question to the attacker's wallet. Oftentimes these transfers are disguised as named functions, such as "Security Update", "Claim" or "Claim Rewards" so that the user does not realize what they are signing.
 
 If you sign multiple consecutive transactions, the attacker can steal multiple assets from your wallet, which can make it seem like a seed phrase compromise or marketplace signature scam. One way to be sure is to send a small amount of the native token (e.g. ETH, POL or BNB) to the compromised wallet. If this token does not get stolen immediately, then it is likely that you fell victim to a direct transfer scam.
 
@@ -116,7 +116,7 @@ Similar to marketplace signatures, this is a "one and done" event, meaning that 
 
 ### How can this be prevented?
 
-Similar to marketplace signatures and token approvals, the best way to prevent token approval scams is to double check URLs of any website you visit, bookmarking any crypto websites you visit regularly and using security browser extensions. By following these steps, you can make sure that you are always visiting the correct website and not falling victim to a phishing scam.
+Similar to marketplace signatures and token approvals, the best way to prevent direct transfer scams is to double check URLs of any website you visit, bookmarking any crypto websites you visit regularly and using security browser extensions. By following these steps, you can make sure that you are always visiting the correct website and not falling victim to a phishing scam.
 
 ## Combinations of Scams
 

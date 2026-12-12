@@ -20,17 +20,17 @@ The difficulty with the Signatures Dashboard is that it's a complex topic and it
 
 Unfortunately we cannot solve the issue of communicating which signatures need to be cancelled, but we can hopefully show more insight in which don't need to be cancelled (again). Due to the offchain nature of signatures, we can never be 100% sure whether someone has signed a signature since their last cancellation, but we can show the last time a signature was cancelled. This is what we've added to the Signatures Dashboard in February.
 
-Additionally, we also want to make sure that users do not accidentally cancel the same signature multiple times. We've noticed that this happens quite often as people are not sure whether their cancellation went through, since the potential still remain in the list. Again, these potential signatures _have_ to remain in the list due to the offchain nature of these signatures. And we think that this is fine as long as users know that their cancellation went through.
+Additionally, we also want to make sure that users do not accidentally cancel the same signature multiple times. We've noticed that this happens quite often as people are not sure whether their cancellation went through, since the potential signatures still remain in the list. Again, these potential signatures _have_ to remain in the list due to the offchain nature of these signatures. And we think that this is fine as long as users know that their cancellation went through.
 
 With the "Last Cancellation" column added we hope to show users that their cancellation went through and that they don't need to cancel the same signature again. On top of that we also block cancellations for signatures that have been cancelled in the past 24 hours. This should help prevent users from accidentally cancelling the same signature multiple times.
 
 ## 30 Days of Web3
 
-In January we kicked off the [30 Days of Web3](https://onchainsquad.com/onchainsquad.com/hackathons/30-days-of-web3/) challenge. And in February it continued and concluded. This is a challenge for open source projects to get more contributors and to help new contributors get started. We're very happy with the contributions we received and we're looking forward to see if we can continue to attract new contributors to our repository in the rest of 2024.
+In January we kicked off the [30 Days of Web3](https://onchainsquad.com/onchainsquad.com/hackathons/30-days-of-web3/) challenge. And in February it continued and concluded. This is a challenge for open source projects to get more contributors and to help new contributors get started. We're very happy with the contributions we received and we're looking forward to seeing if we can continue to attract new contributors to our repository in the rest of 2024.
 
 As a part of the 30 Days of Web3 challenge, we've seen a lot of new contributions small and large - both in January and February. It was definitely nice to see so many people contribute and it was also a challenge for us to properly guide these new contributors. In certain cases we noticed that the issues we had tagged as "good first issue" were not always as easy as we thought they were. So plenty of times we had to chip in and help out with the more difficult issues.
 
-This is the full list of pull requests that created by outside contributors in January and February as part of the 30 Days of Web3 challenge:
+This is the full list of pull requests that were created by outside contributors in January and February as part of the 30 Days of Web3 challenge:
 
 - Add search functionality to network select dropdowns ([#180](https://github.com/RevokeCash/revoke.cash/pull/180))
 - Add indicator for old approvals ([#177](https://github.com/RevokeCash/revoke.cash/pull/177))

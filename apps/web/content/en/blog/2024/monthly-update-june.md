@@ -24,7 +24,7 @@ The main Revoke.cash website is still mostly the same, but we've updated some pa
 
 ## The Revoke.cash Team Grows Further
 
-Revoke.cash has had a team of one for a long time, and last december we were joined by Dries as a part-time software engineer. This month we're happy to announce that our third team member, [WiiMee](https://twitter.com/Wii_Mee), has joined us in a part-time _Community & Content_ role. WiiMee has been a long-time friend of the team and has been sharing a lot of educational security content on Twitter and other platforms.
+Revoke.cash has had a team of one for a long time, and last December we were joined by Dries as a part-time software engineer. This month we're happy to announce that our third team member, [WiiMee](https://twitter.com/Wii_Mee), has joined us in a part-time _Community & Content_ role. WiiMee has been a long-time friend of the team and has been sharing a lot of educational security content on Twitter and other platforms.
 
 ::img{src="/assets/images/blog/2024/monthly-update-june/revoke-team.jpg" alt="The Revoke.cash Team" width="1200" height="600"}
 

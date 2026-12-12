@@ -11,7 +11,7 @@ author: Rosco Kalis
 
 ## Rebranding
 
-A big change for us this year was the design of our new brand. We've worked on this with [Richard Schumann](https://schumanncombo.com/) for some time and launched the new brand halfway into the yeaar in June.
+A big change for us this year was the design of our new brand. We've worked on this with [Richard Schumann](https://schumanncombo.com/) for some time and launched the new brand halfway into the year in June.
 
 ::img{src="/assets/images/blog/2024/revoke-redesign-process/brand.jpg" alt="Revoke Brand" width="2000" height="1200"}
 

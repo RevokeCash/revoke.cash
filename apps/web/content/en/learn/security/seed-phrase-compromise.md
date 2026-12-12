@@ -65,7 +65,7 @@ The best defense is prevention. These steps focus specifically on how you handle
 
 ## What to Do If You've Been Compromised
 
-If you caught the attack early, before your wallet was drained, see [Common Scam: Malware & Fake Downloads](/learn/security/malware-fake-downloads) for immediate device response steps. Act fast because every second counts here. If your wallet is already acting being drained or you suspect your seed phrase has been exposed:
+If you caught the attack early, before your wallet was drained, see [Common Scam: Malware & Fake Downloads](/learn/security/malware-fake-downloads) for immediate device response steps. Act fast because every second counts here. If your wallet is already being drained or you suspect your seed phrase has been exposed:
 
 1. Assume your device has been compromised - don't second guess it
 2. Back up your important files and wipe your device completely

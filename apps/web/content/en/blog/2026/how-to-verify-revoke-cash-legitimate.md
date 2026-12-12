@@ -40,7 +40,7 @@ Common fakes follow predictable patterns. If the URL you're looking at matches a
 |---------|----------|------------------------|
 | Hyphenated variants | revoke-cash.app, revoke-cash.pro, revoke-cash.store | The hyphen breaks the **.cash** TLD into something that reads as a path |
 | Subdomain bolting | revoke.cash-app.finance, revoke.securemycash.xyz | The brand name appears before a fake domain |
-| Typosquatting | revokecash.com, revolecash.net, revokie.cash, revuke.cash | The domain is a common misspelling of **revoke.cash** | One character off, invisible at speed |
+| Typosquatting | revokecash.com, revolecash.net, revokie.cash, revuke.cash | The domain is a common misspelling of **revoke.cash** |
 | Versioning | revoke-v3.cash, v3-revoke.cash | Exploits upgrade anxiety |
 | Platform subdomains | revokecash-hxl.pages.dev, revoke-cash-lahana.vercel.app | Trusted CDN infrastructure, looks legitimate |
 

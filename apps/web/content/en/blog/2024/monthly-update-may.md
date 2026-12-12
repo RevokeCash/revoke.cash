@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: May 2024'
-description: In May we've been working some exciting things. Most of the new features and updates are still a work in progress, so we can't share too much yet. We hope to share all of the exciting new updates when they're completed in the months to come!
+description: In May we've been working on some exciting things. Most of the new features and updates are still a work in progress, so we can't share too much yet. We hope to share all of the exciting new updates when they're completed in the months to come!
 date: 2024-05-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>
@@ -8,11 +8,11 @@ translator: <Your Name Here (or remove)>
 
 # Monthly Update: May 2024
 
-In May we've been working some exciting things. Most of the new features and updates are still a work in progress, so we can't share too much yet. We hope to share all of the exciting new updates when they're completed in the months to come! For now, we can only share the things that we _did_ release in May.
+In May we've been working on some exciting things. Most of the new features and updates are still a work in progress, so we can't share too much yet. We hope to share all of the exciting new updates when they're completed in the months to come! For now, we can only share the things that we _did_ release in May.
 
 ## Pentesting Guide
 
-In May we collaborated with Jason Doyle, a security researcher in the web3 space, who has hlped us and a bunch of other security tools improve our products. In May he wrote [a guide on how to pentest web3 applications](/blog/2024/pentesters-guide-exploiting-browser-extensions), which we published on our blog. We hope that this guide will help more people become security researchers in web3 to make the space more secure for everyone.
+In May we collaborated with Jason Doyle, a security researcher in the web3 space, who has helped us and a bunch of other security tools improve our products. In May he wrote [a guide on how to pentest web3 applications](/blog/2024/pentesters-guide-exploiting-browser-extensions), which we published on our blog. We hope that this guide will help more people become security researchers in web3 to make the space more secure for everyone.
 
 ::img{src="/assets/images/blog/2024/pentesters-guide-exploiting-browser-extensions/cover.jpg" alt="Pentesting Guide" width="1200" height="630"}
 

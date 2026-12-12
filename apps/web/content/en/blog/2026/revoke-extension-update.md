@@ -44,7 +44,7 @@ Scammers routinely buy Google Ads for popular DeFi protocols, directing users to
 
 ### Address Poisoning Detection
 
-[Address poisoning](/learn/approvals/address-poisoning) is one of the most effective low-effort scams: attackers send zero-value transactions from addresses that look nearly identical to ones you've interacted with, hoping you'll copy the wrong address next time. The extension flags these poisoned addresses on Etherscan and other block explorers before you make a costly mistake.
+[Address poisoning](/learn/security/what-is-address-poisoning) is one of the most effective low-effort scams: attackers send zero-value transactions from addresses that look nearly identical to ones you've interacted with, hoping you'll copy the wrong address next time. The extension flags these poisoned addresses on Etherscan and other block explorers before you make a costly mistake.
 
 ### Impersonator Detection on X
 
@@ -66,7 +66,7 @@ Keeping a security extension ahead of the threat landscape requires deep, dedica
 
 As part of this new setup, the extension is moving to a closed source model. We understand that this is a departure from our open source roots, and we don't take it lightly. But there is a fundamental tension in open source security tooling: the same transparency that allows the community to audit your code also allows the people you're trying to protect against to study it, find gaps, and build workarounds.
 
-This is not a hypothetical concern. We've seen malicious actors specifically target detection logic in open source security tools. Every phishing kit developer and every wallet drainer operator have access to the same source code you do. When your detection rules are public, evading them becomes a matter of reading the code.
+This is not a hypothetical concern. We've seen malicious actors specifically target detection logic in open source security tools. Every phishing kit developer and every wallet drainer operator has access to the same source code you do. When your detection rules are public, evading them becomes a matter of reading the code.
 
 This is the same reason that antivirus software, browser security features, and wallet firewalls are typically closed source. The tradeoff between public auditability and effective protection is real, and for a tool whose entire purpose is to catch bad actors, we believe effective protection has to win.
 

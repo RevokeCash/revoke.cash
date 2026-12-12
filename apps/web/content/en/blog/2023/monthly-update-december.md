@@ -20,7 +20,7 @@ That's why we created this blog. We will use this blog to share updates about Re
 
 ## The Revoke.cash Team Grows
 
-Those who have been following Revoke.cash' journey know that it started as my (Rosco) personal side project back in 2019, which turned into my full-time job in 2022. And while the project has grown a lot, most of the work in the company is still done by me alone. This includes development, marketing, support, and everything else that comes with running a company.
+Those who have been following Revoke.cash's journey know that it started as my (Rosco) personal side project back in 2019, which turned into my full-time job in 2022. And while the project has grown a lot, most of the work in the company is still done by me alone. This includes development, marketing, support, and everything else that comes with running a company.
 
 ::img{src="/assets/images/about/revoke-team.png" alt="The Revoke.cash Team" width="1280" height="720"}
 

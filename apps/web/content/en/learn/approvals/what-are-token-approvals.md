@@ -6,7 +6,7 @@ translator: <Your Name Here (or remove)>
 
 # What Are Token Approvals?
 
-Token approvals are used to give permission to a smart contract to spend your tokens on your behalf. This is a common pattern used by decentralized exchanges, lending protocols, and other decentralized applications. For example, if you want to trade your tokens on a decentralized exchange, you will need to give the exchange permission to Swap those tokens on your behalf.
+Token approvals are used to give permission to a smart contract to spend your tokens on your behalf. This is a common pattern used by decentralized exchanges, lending protocols, and other decentralized applications. For example, if you want to trade your tokens on a decentralized exchange, you will need to give the exchange permission to swap those tokens on your behalf.
 
 Token approvals are also used with NFTs. For example, if you want to sell your NFT on a marketplace, you will need to give the marketplace permission to transfer your NFT on your behalf. Or if you want to use your NFT as collateral for a loan, you will need to give the lending protocol permission to transfer your NFT on your behalf.
 
@@ -38,7 +38,7 @@ For example, if you want to grant approval to OpenSea to transfer your Pudgy Pen
 
 #### Unlimited NFT Approvals
 
-For unlimited approvals, NFT contracts contain an `setApprovalForAll()` function to grant approval to another address to transfer any NFT within a collection on your behalf. This function takes two parameters: the address of the spender and a true/false value. Approving is done by calling `setApprovalForAll()` with a `true` parameter, while revoking is done using a `false` parameter.
+For unlimited approvals, NFT contracts contain a `setApprovalForAll()` function to grant approval to another address to transfer any NFT within a collection on your behalf. This function takes two parameters: the address of the spender and a true/false value. Approving is done by calling `setApprovalForAll()` with a `true` parameter, while revoking is done using a `false` parameter.
 
 For example, if you want to grant approval to OpenSea to transfer any NFT within your collection on your behalf, you would call `setApprovalForAll()` like this:
 
@@ -62,7 +62,7 @@ To help combat this, we created our [exploit checker](/exploits), which contains
 
 Besides legitimate projects getting hacked, there are also a lot of scams and phishing attacks in the crypto space. These scams often use approvals to steal your money. Some common phishing scams that use approvals are:
 
-1. **Direct Approval to a Scammer**: A scammer trick you into approving a smart contract that they control, allowing them to take the money directly from your wallet.
+1. **Direct Approval to a Scammer**: A scammer tricks you into approving a smart contract that they control, allowing them to take the money directly from your wallet.
 2. **NFT Marketplace Listings**: A scammer will trick you into signing a signature that lists your assets for sale on an NFT marketplace for 0 ETH, allowing them to "buy" your NFTs for 0 ETH.
 
 Extensions such as the [Revoke Extension](https://chrome.google.com/webstore/detail/revokecash/nmniboccheadcclilkfkonokbcoceced) or [Pocket Universe](https://www.pocketuniverse.app/) can help protect you from these types of scams as they provide warnings when you are about to approve a smart contract. Keeping your approvals to a minimum and regularly [revoking approvals](/learn/approvals/how-to-revoke-token-approvals) can also help protect you from these types of scams, since it limits the amount of damage a scammer can do – especially for marketplace listings.

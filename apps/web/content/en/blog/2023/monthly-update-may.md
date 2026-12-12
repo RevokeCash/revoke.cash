@@ -32,7 +32,7 @@ Even though we added this feature, we can unfortunately still not provide an ove
 
 ## Russian and Japanese translations
 
-Crypto is an incredibly global and diverse industry. And after we attended Devconnect in Colombia last year we realised that we needed to do more to support our international users, so we started with Spanish and Chinese translations. And to continue our internationalisation efforts we added support for Russian and Japanese translations this month. If there are any languages that you'd like to see us support, please let us know.
+Crypto is an incredibly global and diverse industry. And after we attended Devcon in Colombia last year we realised that we needed to do more to support our international users, so we started with Spanish and Chinese translations. And to continue our internationalisation efforts we added support for Russian and Japanese translations this month. If there are any languages that you'd like to see us support, please let us know.
 
 ## New Supported Networks
 

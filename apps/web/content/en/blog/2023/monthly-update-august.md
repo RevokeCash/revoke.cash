@@ -24,7 +24,7 @@ With our new support for Permit2 approvals, it is important to also provide educ
 
 ## Fixes and Improvements
 
-Besides these larger changes we're also always making smaller updates that improve the overall experience of using Revoke.cash and keep the website running. This month we've improved the FAQ page, fixed some issues with certain browser wallets and did some extra work to combat spam tokens. We've also put some focus on improving web performance scores and reduced image sizes to improve loading times.
+Besides these larger changes we're also always making smaller updates that improve the overall experience of using Revoke.cash and keep the website running. This month we've improved the FAQ page, fixed some issues with certain browser wallets and done some extra work to combat spam tokens. We've also put some focus on improving web performance scores and reduced image sizes to improve loading times.
 
 ## Gitcoin Grants 18
 

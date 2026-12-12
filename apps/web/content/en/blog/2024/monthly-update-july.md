@@ -34,7 +34,7 @@ This month we saw a big exploit in the LI.FI Hack. This exploit affected any use
 
 ## New Supported Networks
 
-This month we added support for 1 new mainnets and a new testnet.
+This month we added support for 1 new mainnet and a new testnet.
 
 New Mainnets:
 

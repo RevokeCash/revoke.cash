@@ -19,7 +19,7 @@ EIP2612 is an extension of the ERC20 token standard, which means that ERC20 toke
 
 ::img{src="/assets/images/learn/approvals/what-are-eip2612-permit-signatures/permit.png" alt="Permit Approve USDC on Etherscan" width="1560" height="1449"}
 
-Then this data and the corresponding signature can be passed into the token's `permit()` function, which checks that the signature approval and "activates" the approval onchain, after which it is the same as a regular onchain approval. While this kind of signature needs to be "activated" onchain, the onchain activation can be combined with the transaction for which you need the approval, so you don't need to send a separate approval transaction.
+Then this data and the corresponding signature can be passed into the token's `permit()` function, which checks the signature approval and "activates" the approval onchain, after which it is the same as a regular onchain approval. While this kind of signature needs to be "activated" onchain, the onchain activation can be combined with the transaction for which you need the approval, so you don't need to send a separate approval transaction.
 
 ## Benefits of Permit Signatures
 

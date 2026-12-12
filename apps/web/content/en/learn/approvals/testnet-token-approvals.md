@@ -7,7 +7,7 @@ translator: <Your Name Here (or remove)>
 
 # Are Testnet Approvals Dangerous?
 
-If you've been practicing good wallet hygiene on Revoke.cash, you might have noticed tokenapprovals on networks you don't recognize. Ever heard of Sepolia, Goerli or Mumbai?
+If you've been practicing good wallet hygiene on Revoke.cash, you might have noticed token approvals on networks you don't recognize. Ever heard of Sepolia, Goerli or Mumbai?
 
 This often leads to the burning question "If I approve a transaction on a testnet, can a scammer jump over to my mainnet wallet and steal my real ETH?" The short answer: No. But there are a few nuances every Web3 user should understand.
 
@@ -34,7 +34,7 @@ This means:
 
 Additionally, when you deploy the same smart contract to both testnet and mainnet, they become two completely separate instances with different addresses and independent storage. An approval on the testnet version has no connection to the mainnet version.
 
-## Do You Need Revoke Testnet Approvals?
+## Do You Need to Revoke Testnet Approvals?
 
 Leaving an approval active on a testnet does not put your real funds at risk. However, at Revoke.cash we believe in overall wallet hygiene. Cleaning up testnet approvals is a great way to practice revoking approvals without spending real gas fees.
 
@@ -76,7 +76,7 @@ While using the same address is technically safe, many developers prefer using s
 :::
 
 :::faq-item{question="Can I accidentally approve on mainnet if my wallet is misconfigured?"}
-Yes, if you manually add a custom RPC endpoint to your wallet. Always verify that both the RPC URL and the chain ID match your intended network (for example, Ethereum Mainnet = chain ID 1). If you add a mainnet RPC but accidently set it with a testnet chain ID, your wallet may display incorrect information. Only use official RPC endpoints from trusted sources and double-check the network name displayed in your wallet matches the network where you intend to transact.
+Yes, if you manually add a custom RPC endpoint to your wallet. Always verify that both the RPC URL and the chain ID match your intended network (for example, Ethereum Mainnet = chain ID 1). If you add a mainnet RPC but accidentally set it with a testnet chain ID, your wallet may display incorrect information. Only use official RPC endpoints from trusted sources and double-check the network name displayed in your wallet matches the network where you intend to transact.
 :::
 
 ::::

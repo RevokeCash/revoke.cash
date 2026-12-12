@@ -112,7 +112,7 @@ Reading this privacy policy will help you understand your privacy rights and cho
 
    _In Short: We keep your information for as long as necessary to fulfil the purposes outlined in this privacy policy unless otherwise required by law._
 
-   We will only keep your personal information for as long as it is necessary for the purposes set out in this privacy policy, unless a longer retention period is required or permitted by law (such as tax, accounting, or other legal requirements). When we have no legal grounds to process your personal information anymore, we will either delete or anonymise such information
+   We will only keep your personal information for as long as it is necessary for the purposes set out in this privacy policy, unless a longer retention period is required or permitted by law (such as tax, accounting, or other legal requirements). When we have no legal grounds to process your personal information anymore, we will either delete or anonymise such information.
 
 7. **SECURITY**
 

@@ -62,6 +62,6 @@ It is still uncertain whether the decrease in token approval exploits is due to 
 
 ## Looking Forward to 2026
 
-The big focus in 2026 is on sustainability as a company and as a public good. We've been hard for over six years to keep our users safe and provide valuable support to the web3 space, and we now need to make sure that we can continue doing that for the next six years without needing to spend a lot of time chasing funding.
+The big focus in 2026 is on sustainability as a company and as a public good. We've been working hard for over six years to keep our users safe and provide valuable support to the web3 space, and we now need to make sure that we can continue doing that for the next six years without needing to spend a lot of time chasing funding.
 
 A big part of our strategy for 2026 is to focus on improving the user experience of Revoke.cash and to help provide more guidance to our users on how to stay safe in the web3 space. If there's anything you'd like to see in 2026, please let us know!

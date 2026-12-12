@@ -6,7 +6,7 @@ translator: <Your Name Here (or remove)>
 
 # What Is EIP7702?
 
-In the Ethereum ecosystem, there has always been a divide between "normal" user wallet (aka "Externally Owned Accounts" or EOAs) and smart contracts. EOAs are simple wallets that are controlled by a single private key, while smart contracts are controlled by the code of the contract.
+In the Ethereum ecosystem, there has always been a divide between "normal" user wallets (aka "Externally Owned Accounts" or EOAs) and smart contracts. EOAs are simple wallets that are controlled by a single private key, while smart contracts are controlled by the code of the contract.
 
 The code of a smart contract can contain all kinds of functionality, from simple token transfers to complex interactions with other smart contracts. In the past, there have been attempts to add smart contract functionality to regular users, enabling more complex functionality.
 

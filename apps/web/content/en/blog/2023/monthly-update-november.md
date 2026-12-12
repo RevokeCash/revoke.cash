@@ -16,7 +16,7 @@ November was the month of Devconnect, one of the biggest Ethereum developer conf
 
 ::img{src="/assets/images/blog/2023/monthly-update-november/ens-panel.jpg" alt="ENS Panel" width="1600" height="900"}
 
-While in Istanbul, we were also invited to speak on a panel on public goods funding organised by the ENS DAO. Since a year, the ENS DAO is putting significant efforts into public goods funding, so they invited us and other teams to talk about building public goods and how to fund them.
+While in Istanbul, we were also invited to speak on a panel on public goods funding organised by the ENS DAO. For a year now, the ENS DAO has been putting significant efforts into public goods funding, so they invited us and other teams to talk about building public goods and how to fund them.
 
 ## Separate Token Approval Checkers
 

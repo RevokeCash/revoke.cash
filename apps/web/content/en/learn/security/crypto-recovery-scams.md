@@ -131,7 +131,7 @@ If someone has approached you offering to recover your funds, or if you're in th
 1. **Stop All Payments.** Do not send any more money. No further payment will result in recovery. Every additional fee is a final extraction attempt.
 2. **Do Not Share Your Seed Phrase.** If you have already shared it, move your remaining funds to a brand new wallet on a clean device immediately, then treat your old wallet as permanently compromised.
 3. **Audit Your Wallet Approvals.** If you connected your wallet to any "recovery portal" or "diagnostic tool" they recommended, use **Revoke.cash** to check for and revoke any active token approvals immediately.
-4. **Disengage Without Warning.** As with pig butchering scams: do not tell them you know it is     a scam. Simply stop responding. If they escalate with threats (blackmail, legal action), these are empty pressure tactics.
+4. **Disengage Without Warning.** As with pig butchering scams: do not tell them you know it is a scam. Simply stop responding. If they escalate with threats (blackmail, legal action), these are empty pressure tactics.
 5. **Document and Report.** Screenshot all conversations, website URLs, wallet addresses you sent funds to, and any "evidence" they provided. File a report with your national cybercrime authority. While recovery is unlikely, reporting builds the case data that helps investigators dismantle these networks and protect future victims.
 
 You were already victimized once. You do not deserve to be victimized again. If something feels off, it is. Trust that instinct.

@@ -28,7 +28,7 @@ The Ledger team has been very helpful in integrating Revoke.cash into Ledger Liv
 
 ## Improved Permit2 Support
 
-As you might now, [Permit2](/learn/approvals/what-is-permit2) is a way of giving token approvals using offchain signatures. The original Permit2 contracts were developed by Uniswap and we've supported them for a long time. But we've noticed that several other projects have developed their own Permit2-compatible contracts, which we now also support.
+As you might know, [Permit2](/learn/approvals/what-is-permit2) is a way of giving token approvals using offchain signatures. The original Permit2 contracts were developed by Uniswap and we've supported them for a long time. But we've noticed that several other projects have developed their own Permit2-compatible contracts, which we now also support.
 
 ## New Exploit
 

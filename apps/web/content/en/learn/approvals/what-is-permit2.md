@@ -12,7 +12,7 @@ In _[What Are EIP2612 Permit Signatures?](/learn/approvals/what-are-eip2612-perm
 
 Permit2 is a smart contract that users need to give an unlimited approval to. After approving the Permit2 contract, it can be used to grant sub-approvals to other smart contracts. This can be done through a `Permit2.approve()` function, which works in a similar way as the `approve()` function on ERC20 tokens. But it can also be done through a `Permit2.permit()` function, which works like the EIP2612 `permit()` function.
 
-Besides adding support for Permit signatures to tokens that don't support them, Permit2 also adds other additional functionality. Most importantly it adds an expiration time to all approvals made using Permit2.So you don't need to approve a contract indefinitely, but instead can have the approve expire automatically.
+Besides adding support for Permit signatures to tokens that don't support them, Permit2 also adds other additional functionality. Most importantly it adds an expiration time to all approvals made using Permit2. So you don't need to approve a contract indefinitely, but instead can have the approval expire automatically.
 
 ## Benefits of Permit2
 
@@ -34,7 +34,7 @@ Besides these added risks for users, there is also added friction for applicatio
 
 ## Revoking Permit2 Approvals
 
-When talking about Permit2 Approvals, there are two things to consider. First is the regular approval that you give to the Permit2 contract itself. This approval is needed to allow the Permit2 contract to grant _Permit2 approvals_ on your behalf. It is recommended to revoke this approval so when you are not using it anymore. Especially considering the added phishing risk that we discussed above.
+When talking about Permit2 Approvals, there are two things to consider. First is the regular approval that you give to the Permit2 contract itself. This approval is needed to allow the Permit2 contract to grant _Permit2 approvals_ on your behalf. It is recommended to revoke this approval when you are not using it anymore. Especially considering the added phishing risk that we discussed above.
 
 The second thing to consider is the actual _Permit2 approvals_ that the Permit2 contract grants on your behalf. Oftentimes these approvals will have an expiration time that should not be too far in the future, so you can consider letting them expire automatically. If the expiration is too far in the future, you can still revoke or update the approval manually using Revoke.cash.
 

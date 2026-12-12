@@ -7,7 +7,7 @@ translator: <Your Name Here (or remove)>
 
 # What Is Address Poisoning?
 
-Address poisoning is a type of scam that involves token transfers to addresses that looks similar to ones that you've interacted with in the past. The goal of address poisoning is to trick you into sending tokens to the wrong address if you're not careful. In this article we explore how address poisoning works and how you can stay safe from it.
+Address poisoning is a type of scam that involves token transfers to addresses that look similar to ones that you've interacted with in the past. The goal of address poisoning is to trick you into sending tokens to the wrong address if you're not careful. In this article we explore how address poisoning works and how you can stay safe from it.
 
 ## Different Types of Address Poisoning
 
@@ -19,9 +19,9 @@ Many wallets and block explorers will show you the token transfers that you've s
 
 ### Fake Tokens
 
-With the _fake tokens_ method, the scammer creates a fake token contract with the same name as apopular token, such as USDC or USDT. And because the scammers create their own _fake_ token contracts, they can program these tokens to make it look like you sent tokens to a certain address, even though you didn't.
+With the _fake tokens_ method, the scammer creates a fake token contract with the same name as a popular token, such as USDC or USDT. And because the scammers create their own _fake_ token contracts, they can program these tokens to make it look like you sent tokens to a certain address, even though you didn't.
 
-Then they monitor the transfers of the real token, and when they see a transfer of these tokens, they send a transfer of their _fake_ tokens to the same address that the initial transfer was sent from on your behalf. This makes it look like you sent tokens to a certain address, even though you didn't.
+Then they monitor the transfers of the real token, and when they see a transfer of these tokens, they send a transfer of their _fake_ tokens from your wallet address to a different address that looks similar to the original address, but actually belongs to the scammer. This makes it look like you sent tokens to a certain address, even though you didn't.
 
 Then, when you check your wallet history or a block explorer, you might see the fake token transfer and confuse it for the actual token transfer that you made. So when you copy-paste the address because you want to repeat the transfer, you might accidentally send the real tokens to the scammer's address.
 

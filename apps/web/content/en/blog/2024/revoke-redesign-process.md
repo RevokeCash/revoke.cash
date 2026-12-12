@@ -30,9 +30,9 @@ The new logo will allow Revoke to more easily expand its product suite and stand
 
 The old browser extension was designed very minimally and didn't offer much space for more features. Over 50% of the application consisted of the actual logo itself, and everything just seemed very quickly and efficiently cobbled together.
 
-I designed the new extension with scalability in mind, to enable revoke keep evolving and easily adapt and integrate new features. I achieved that by creating a simple design system, optimized for that small dimensions extension should have - what nearly feels like designing for a smartphones real estate.
+I designed the new extension with scalability in mind, to enable Revoke to keep evolving and easily adapt and integrate new features. I achieved that by creating a simple design system, optimized for that small dimensions extension should have - what nearly feels like designing for a smartphone's real estate.
 
-Working closely with Revoke to not only give the interface a face lift, but also introduce new features that makes understanding signatures, NFT transactions, and other operations easier.
+Working closely with Revoke to not only give the interface a face lift, but also introduce new features that make understanding signatures, NFT transactions, and other operations easier.
 
 Using this extension should be a joy. I haven't just redesigned a tool, we've crafted an experience. Every detail has been infused with a little extra love for detail.
 

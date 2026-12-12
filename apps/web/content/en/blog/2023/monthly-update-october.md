@@ -18,7 +18,7 @@ Last month we implemented pricing information to help users understand the actua
 
 ## New Exploits
 
-October was a busy month for hackers, who targeted not one, but two different Telegram trading bots: Maestro and Unibot. Together these two exploits resulted in over a million dollar in losses. The teams behind these popular trading bots mitigated the issues and reimbursed their users. Check if you're affected by these exploits below:
+October was a busy month for hackers, who targeted not one, but two different Telegram trading bots: Maestro and Unibot. Together these two exploits resulted in over a million dollars in losses. The teams behind these popular trading bots mitigated the issues and reimbursed their users. Check if you're affected by these exploits below:
 
 - [Maestro Hack](/exploits/maestro)
 - [Unibot Hack](/exploits/unibot)
