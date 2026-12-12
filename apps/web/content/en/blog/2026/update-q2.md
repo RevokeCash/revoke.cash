@@ -1,6 +1,6 @@
 ---
 title: 'Quarterly Update: Q2 2026'
-description: In the second quarter of 2026, most of our energy went into building the upcoming Revoke Premium and Ultimate plans. Alongside that, we shipped performance optimisations, added a batch of new networks, and published new security content.
+description: In Q2 2026 we prepared for Revoke Premium and Ultimate, shipped performance optimizations, added new networks, and published new security guides.
 date: 2026-06-30
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

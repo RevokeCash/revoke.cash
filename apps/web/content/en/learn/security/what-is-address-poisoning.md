@@ -1,7 +1,9 @@
 ---
 title: What Is Address Poisoning?
 sidebarTitle: 'Common Scam: Address Poisoning'
-description: Address poisoning is a scam that tries to trick you into sending money to the wrong address. Learn how address poisoning works and how you can stay safe from it.
+description: Address poisoning tricks you into copying a lookalike wallet address from your transaction history. Learn how it works and how to stay safe.
+date: 2024-08-21
+updatedAt: 2026-12-12
 translator: <Your Name Here (or remove)>
 ---
 
@@ -47,4 +49,26 @@ The main way these scams happen is when you copy and paste an address from a wal
 
 We also recommend to always double check the address that you're sending tokens to, especially if you do insist on copy-pasting from your wallet history or block explorer. It is commonly recommended to verify the first and last 4 characters of the address, but this is actually not enough. Scammers can create addresses that have the same first and last 4 characters as the address that you're trying to send tokens to. So we highly recommend to always double check more than just the first and last 4 characters.
 
-As long as you don't use your wallet history or block explorer to copy addresses from and you always double check the address that you're sending tokens to, then you should be safe from address poisoning.
+As long as you don't use your wallet history or block explorer to copy addresses from and you always double check the address that you're sending tokens to, then you should be safe from address poisoning. If you suspect you were targeted by another type of wallet scam, see our guide on [what to do when scammed](/learn/security/what-to-do-when-scammed).
+
+## Frequently Asked Questions
+
+::::faq
+
+:::faq-item{question="Does seeing a zero-value transfer mean my wallet is hacked?"}
+No. Anyone on an EVM blockchain can trigger a zero-value `transferFrom` call using your address without your private key or any token approval. Seeing a zero-value transfer in your history does not mean your wallet or seed phrase is compromised.
+:::
+
+:::faq-item{question="Do I need to revoke approvals if I receive an address poisoning transfer?"}
+No. Address poisoning does not rely on an active token approval, so there is nothing to revoke for the zero-value transfer itself. That said, it is still good wallet hygiene to periodically review your approvals on the [Revoke.cash Token Approval Checker](/token-approval-checker).
+:::
+
+:::faq-item{question="Can I get my crypto back if I sent funds to a poisoned address?"}
+Blockchain transfers are irreversible, so once funds are sent to a scammer's lookalike address they cannot be undone. Be cautious of anyone claiming they can recover your funds for a fee, as those are [crypto recovery scams](/learn/security/crypto-recovery-scams).
+:::
+
+:::faq-item{question="How many characters of a wallet address should I verify before sending?"}
+Do not rely on only the first and last 4 characters, because scammers use vanity address generators to match them. Copy the address from a trusted source (or use an address book / ENS name) and verify the middle characters as well before confirming any transfer.
+:::
+
+::::

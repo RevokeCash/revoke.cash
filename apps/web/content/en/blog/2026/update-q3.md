@@ -1,6 +1,6 @@
 ---
 title: 'Quarterly Update: Q3 2026'
-description: In the third quarter of 2026, we launched Revoke Premium and Ultimate. After the launch, we added Approved Transfer Detection, brought NFTs into your Value at Risk, expanded Auto-Revoking to more networks, and opened up the Cold Storage SBT to everyone.
+description: In Q3 2026 we launched Revoke Premium and Ultimate, shipped Approved Transfer Detection, added NFTs to Value at Risk, and expanded Auto-Revoking.
 date: 2026-09-30
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

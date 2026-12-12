@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: August 2023'
-description: In August we added support for Permit2 Approvals, a novel way of enabling gasless Permit signatures for all ERC20 tokens. We also extended our Learn Section with articles that explain how gasless Permit signatures work, and where Permit2 fits in.
+description: In August we added Permit2 approval support for gasless ERC-20 signatures and expanded our Learn section with guides on Permit signatures and Permit2.
 date: 2023-08-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

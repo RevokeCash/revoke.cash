@@ -1,6 +1,6 @@
 ---
 title: 'Quarterly Update: Q1 2025'
-description: We have made some significant improvements targeted at users who are using smart wallets. With the new support for batch revoking approvals using smart wallets, we've made it easier than ever to revoke multiple approvals at once.
+description: Revoke.cash now supports single-transaction batch revoking for smart wallets, making it faster and easier to revoke multiple approvals at once.
 date: 2025-03-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

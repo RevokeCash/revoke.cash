@@ -3,6 +3,7 @@ title: Как отозвать апрувы токенов (Token Approvals) и 
 sidebarTitle: Как отозвать апрувы токенов
 description: Отзыв апрувов токенов необходим для поддержания надлежащей гигиены кошелька. Узнайте, как отзывать апрувы токенов с помощью Revoke.cash и других инструментов.
 translator: Andrei Kalpovski | https://github.com/kalpovskii
+date: 2023-05-25
 ---
 
 # Как отозвать апрувы токенов (Token Approvals) и разрешения

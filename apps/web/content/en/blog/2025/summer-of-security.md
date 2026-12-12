@@ -1,6 +1,6 @@
 ---
 title: 'Summer of Security: Revoke for Free, Every Week'
-description: At Revoke.cash, we’ve always encouraged users to make revoking token approvals a regular habit. That is why we've partnered with Candide to sponsor gas fees for one batch revoke per week per user.
+description: Make revoking token approvals a weekly habit. We partnered with Candide to sponsor gas fees for one batch revoke per week per user.
 date: 2025-06-03
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

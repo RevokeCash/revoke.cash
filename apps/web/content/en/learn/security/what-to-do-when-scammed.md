@@ -1,12 +1,14 @@
 ---
 title: You’ve Been Scammed, Now What?
-description: Scams are a common occurrence in crypto and cause hundreds of millions of dollars in losses every year. Understand how these scams happen and what to do when you get scammed.
+description: Identify how your crypto wallet was drained, stop ongoing losses by revoking approvals or delegations, and learn what to do next.
+date: 2024-08-19
+updatedAt: 2026-12-12
 translator: <Your Name Here (or remove)>
 ---
 
 # You’ve Been Scammed, Now What?
 
-Scams are unfortunately still a common occurrence in the crypto space. They can take many forms, from phishing websites to rug pulls, and cause hundreds of millions of dollars in losses every year, as reported by [ScamSniffer](https://scamsniffer.io/) in their [2023 report](https://drops.scamsniffer.io/post/scam-sniffer-2023-crypto-phishing-scams-drain-300-million-from-320000-users/).
+Scams are unfortunately still a common occurrence in the crypto space. They take many forms, from phishing websites and malicious approvals to wallet drainers and rug pulls, and continue to cause hundreds of millions of dollars in losses every year, as highlighted by [ScamSniffer](https://scamsniffer.io/) in their [phishing reports](https://drops.scamsniffer.io/post/scam-sniffer-2023-crypto-phishing-scams-drain-300-million-from-320000-users/).
 
 ::img{src="/assets/images/learn/security/what-to-do-when-scammed/scamsniffer-report.jpg" alt="ScamSniffer Report 2023" width="2168" height="1260"}
 
@@ -30,13 +32,13 @@ If several tokens have been stolen out of your wallet, then it is possible that 
 
 ### How does this happen?
 
-There are several ways in which your seed phrase can be compromised. One of the most common ways is through malware - for example, you downloaded a _video conferencing app_ or a _game launcher_ that was sent to you through a social media interaction. These apps usually contain malware that scans your computer for wallets (like MetaMask or Rabby) or other crypto-related applications and steals the data.
+There are several ways in which your seed phrase can be compromised. One of the most common ways is through [malware and fake downloads](/learn/security/malware-fake-downloads), for example downloading a _video conferencing app_ or a _game launcher_ sent through a social media interaction. These apps usually contain malware that scans your computer for wallets (like MetaMask or Rabby) or other crypto-related applications and steals the data.
 
 Other common ways in which your seed phrase can be compromised include getting tricked into entering it on a phishing website or storing a digital copy of your seed phrase in a cloud service like Google Drive or iCloud and having that account compromised.
 
 ### What can be done?
 
-The seed phrase compromise is the **most destructive** form of scam, as it gives the attacker full control over your wallet. If your seed phrase has been compromised, there is _nothing_ you can do to "re-secure" your wallet or regain control over it. The affected wallet addresses need to be abandoned.
+A [seed phrase compromise](/learn/security/seed-phrase-compromise) is the **most destructive** form of scam, as it gives the attacker full control over your wallet. If your seed phrase has been compromised, there is _nothing_ you can do to "re-secure" your wallet or regain control over it. The affected wallet addresses need to be abandoned.
 
 Nevertheless there are important steps to take when this happens. The first step is to run a malware check on your computer to ensure that the attacker does not have access to any other sensitive information. If needed, it may even be wise to do a complete reset of your computer (after backing up any important data). It is also advised to change important passwords if you're unsure how your seed phrase was compromised exactly.
 
@@ -44,7 +46,22 @@ When you're confident that your computer is clean, you can create a new wallet (
 
 ### How can this be prevented?
 
-The best way to prevent seed phrase compromise is to use a hardware wallet, such as Ledger, Trezor or Keystone. Even if your computer or digital accounts get compromised, the attacker will not be able to access your wallet without the hardware device. When using a hardware wallet, it is important to never enter your seed phrase into any digital device (even as a backup), as this defeats the purpose of the hardware wallet.
+The best way to prevent seed phrase compromise is to use a hardware [cold wallet](/learn/wallets/what-is-a-cold-wallet), such as Ledger, Trezor or Keystone. Even if your computer or digital accounts get compromised, the attacker will not be able to access your wallet without the hardware device. When using a hardware wallet, it is important to never enter your seed phrase into any digital device (even as a backup), as this defeats the purpose of the hardware wallet.
+
+## Malicious EIP-7702 Delegations
+
+With [EIP-7702](/learn/wallets/what-is-eip7702), an attacker who obtains your private key or seed phrase can attach a malicious sweeper smart contract directly to your wallet address. When this happens, incoming ETH or tokens can be swept automatically even if there are no visible token approvals.
+
+### How does this happen?
+
+Most mainstream wallets do not allow arbitrary websites to set a custom EIP-7702 delegate contract. Because of this, a malicious EIP-7702 sweeper almost always indicates that your private key or seed phrase was leaked (for example via malware, a phishing form, or an exposed backup).
+
+### What can be done?
+
+Search your address on the [Revoke.cash Token Approval Checker](/token-approval-checker) and open the **Delegations** tab to check whether an unrecognized smart contract is delegated to your wallet.
+
+- Because the attacker holds your private key or seed phrase, simply removing the delegation in your wallet will not stop them from re-attaching a new one. Treat a malicious EIP-7702 sweeper as a [seed phrase compromise](/learn/security/seed-phrase-compromise) and permanently abandon the wallet.
+- If you see a legitimate wallet delegation (such as MetaMask or Ambire) that you no longer want, you can disable it inside your wallet settings.
 
 ## Marketplace Signatures
 
@@ -54,7 +71,7 @@ If multiple tokens and NFTs were stolen from your wallet that were all approved 
 
 ### How does this happen?
 
-Marketplace signature scams usually happen when a user visits a phishing website without realizing it. The user is then asked to sign a gasless signature to a marketplace or service like OpenSea, Blur or Uniswap's Permit2 contract. By signing the signature request, the user creates an authorization for the attacker's wallet to "buy" all of the user's already approved assets for no countervalue.
+Marketplace signature scams usually happen when a user visits a phishing website without realizing it. The user is then asked to sign a gasless signature to a marketplace or service like OpenSea, Blur or Uniswap's [Permit2](/learn/approvals/what-is-permit2) contract. By signing the signature request, the user creates an authorization for the attacker's wallet to "buy" all of the user's already approved assets for no countervalue.
 
 While we mentioned that seed phrase compromise is the most destructive form of scam, marketplace signatures are not far behind. While the damage is usually limited to a single wallet, a single blockchain and pre-approved tokens or collections, the attacker _can_ steal all of these pre-approved assets in _one signature_, making this a very dangerous scam.
 
@@ -84,13 +101,13 @@ If only one specific asset was stolen from your wallet, then it is likely that y
 
 ### How does this happen?
 
-As with marketplace signatures, this kind of scam exclusively happens when a user visits a phishing website. The user is then tricked into signing a token approval transaction or a gasless _Permit_ signature to a malicious smart contract. The attacker can then use this approval to transfer the user's assets to their own wallet.
+As with marketplace signatures, this kind of scam exclusively happens when a user visits a phishing website. The user is then tricked into signing a token approval transaction or a gasless [EIP-2612 Permit signature](/learn/approvals/what-are-eip2612-permit-signatures) to a malicious smart contract. The attacker can then use this approval to transfer the user's assets to their own wallet.
 
 If you sign multiple consecutive transactions, the attacker can steal multiple assets from your wallet, which can make it seem like a seed phrase compromise or marketplace signature scam. So you can always double check by looking at your recent token approvals on Revoke.cash.
 
 ### What can be done?
 
-If you signed one or multiple token approvals to a malicious smart contract, the first thing you should do is revoke these approvals on Revoke.cash. This will prevent the attacker from stealing any more assets in the future. If you do not revoke these approvals, the attacker can continue to steal your assets until the approval is revoked.
+If you signed one or multiple token approvals to a malicious smart contract, the first thing you should do is [revoke these approvals on Revoke.cash](/learn/approvals/how-to-revoke-token-approvals). This will prevent the attacker from stealing any more assets in the future. If you do not revoke these approvals, the attacker can continue to steal your assets until the approval is revoked.
 
 Once you have revoked the approvals, you can continue to use your wallet as normal. However, it is important to follow the prevention steps below to ensure that this does not happen again in the future.
 
@@ -128,6 +145,32 @@ If you are unsure about what happened after reading this article, we're always w
 
 ## Final Word of Advice
 
-When you get scammed there is no way to recover any stolen assets and anyone who promises to do so is likely a scammer themselves. Because of this, the best way to protect yourself is to prevent these scams from happening in the first place by using the prevention steps outlined in this article.
+When you get scammed there is no way to recover any stolen assets onchain, and anyone who promises to do so is running a [crypto recovery scam](/learn/security/crypto-recovery-scams). Because of this, the best way to protect yourself is to prevent these scams from happening in the first place by using the prevention steps outlined in this article, and keeping your approvals clean manually or with [Automated Revoking](/premium/automated-revoking).
 
 And while there is no way of recovering stolen assets on the blockchain, it can still be a good idea to report your case to local authorities or submit reports to exchanges. That way there is at least a paper trail of your case and a _theoretical_ chance that some of your losses might be recovered when the fraudsters are caught.
+
+## Frequently Asked Questions
+
+::::faq
+
+:::faq-item{question="Can stolen crypto be recovered after a scam?"}
+In almost all cases, no. Blockchain transactions are irreversible, and no third party can reverse a confirmed transfer. Be extremely wary of anyone on social media, Telegram, or email claiming they can hack back or recover your stolen crypto for a fee, as those are [recovery scams](/learn/security/crypto-recovery-scams).
+:::
+
+:::faq-item{question="Is my wallet safe to use again after I revoke a malicious approval?"}
+If you only signed a malicious token approval, marketplace signature, or direct transfer (and your seed phrase or private key was never exposed), your wallet is safe to keep using once you revoke the malicious approval. If your seed phrase was leaked or compromised by malware, revoking approvals is not enough and you must permanently abandon the wallet.
+:::
+
+:::faq-item{question="How can I tell if my seed phrase was leaked versus a malicious token approval?"}
+Check your wallet on [Revoke.cash](/token-approval-checker) and a block explorer. If assets were drained across multiple blockchains or native gas tokens (like ETH, POL, or BNB) disappear immediately when deposited, your seed phrase was likely compromised (or a malicious EIP-7702 sweeper was attached). If only specific ERC-20 tokens or NFTs were transferred by an external smart contract, it was likely a token approval or marketplace signature scam.
+:::
+
+:::faq-item{question="Why does ETH disappear as soon as I deposit it into my hacked wallet?"}
+When attackers have your private key or seed phrase, they often run automated sweeper bots (or attach a malicious EIP-7702 sweeper contract) that instantly transfer any incoming gas token to their own address. Do not send more funds to that wallet. If you still have significant staked or locked assets trapped in the address, look into a trusted whitehat rescue service like the Flashbots Whitehat Hotline.
+:::
+
+:::faq-item{question="Should I report a crypto scam to the police?"}
+Yes. While local law enforcement usually cannot reverse onchain transfers immediately, filing a report creates an official record that exchanges and investigators can act on if the stolen funds eventually move through a centralized exchange.
+:::
+
+::::

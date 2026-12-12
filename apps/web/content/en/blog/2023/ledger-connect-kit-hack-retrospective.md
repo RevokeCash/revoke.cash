@@ -1,6 +1,6 @@
 ---
 title: 'Ledger Connect Kit Hack: Retrospective'
-description: On the 14th of December, Ledger's connection library (ledger-connect-kit) was compromised. This impacted many websites in the crypto space, including Revoke.cash. We dive into the cause and lessons learned.
+description: On December 14, Ledger's ledger-connect-kit library was compromised, affecting sites including Revoke.cash. Read the root cause and lessons learned.
 date: 2023-12-15
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

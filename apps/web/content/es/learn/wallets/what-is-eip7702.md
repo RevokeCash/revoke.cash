@@ -1,6 +1,7 @@
 ---
 title: ¿Qué es EIP7702?
 description: EIP7702 es un estándar para añadir funcionalidad de contratos inteligentes a una cartera. Se puede usar para habilitar cosas como las transacciones por lotes y más.
+date: 2025-09-15
 ---
 
 # ¿Qué es EIP7702?

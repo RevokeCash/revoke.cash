@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: October 2024'
-description: We promised a big update in October, and we're happy to share that we've delivered on that promise. Batch revoking is something that many of our users have been asking for, and now it is finally here.
+description: Batch revoking is live on Revoke.cash. Select and revoke multiple token approvals in one workflow to keep your wallet clean faster.
 date: 2024-10-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

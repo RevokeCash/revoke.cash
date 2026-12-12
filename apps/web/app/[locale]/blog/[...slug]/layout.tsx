@@ -38,6 +38,7 @@ const BlogLayout = async ({ params, children }: Props) => {
     image: meta.coverImage,
     author: meta.author,
     datePublished: meta.date,
+    dateModified: meta.updatedAt,
   });
   const faqJsonLd = buildMarkdownFaqPageJsonLd(content);
 

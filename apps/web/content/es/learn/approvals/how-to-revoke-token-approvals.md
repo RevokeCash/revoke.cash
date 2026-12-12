@@ -2,6 +2,7 @@
 title: Cómo Revocar Autorizaciones y Permisos de Tokens
 sidebarTitle: Cómo Revocar Autorizaciones de Tokens
 description: Revocar las autorizaciones de tokens es esencial para mantener una higiene adecuada de tu cartera. Aprende a revocar autorizaciones de tokens con Revoke.cash y otras herramientas.
+date: 2023-05-25
 ---
 
 # Cómo Revocar Autorizaciones y Permisos de Tokens

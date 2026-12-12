@@ -2,6 +2,7 @@
 title: 什么是 EIP2612 Permit 签名？
 sidebarTitle: 什么是 Permit 签名？
 description: Permit 签名是一种通过无需汽油费的签名来授予授权的方式。这带来了一些重要的好处，但也有一些缺点。
+date: 2023-08-09
 ---
 
 # 什么是 EIP2612 Permit 签名？

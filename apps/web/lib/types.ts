@@ -18,6 +18,7 @@ export interface ContentMeta {
   translator?: Person;
   coverImage?: string;
   date?: string;
+  updatedAt?: string;
   readingTime?: number;
 }
 

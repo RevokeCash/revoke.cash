@@ -1,6 +1,7 @@
 ---
 title: ¿Qué es Permit2?
 description: Permit2 es un sistema desarrollado por el equipo de Uniswap para permitir autorizaciones sin gas con cualquier token. Esto aporta ventajas, pero también riesgos.
+date: 2023-08-07
 ---
 
 # ¿Qué es Permit2?

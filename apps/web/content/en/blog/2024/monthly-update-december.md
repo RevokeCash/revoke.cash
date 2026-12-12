@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: December 2024'
-description: In December, we took some time off to spend the holidays with our families and friends. We also used this end of the year to continue work on improving our infrastructure, fixing bugs and improving the internal workings of the site.
+description: In December we wrapped up the year with infrastructure upgrades, bug fixes, and reliability improvements across Revoke.cash.
 date: 2024-12-31T12:00:00Z
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

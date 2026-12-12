@@ -1,6 +1,6 @@
 ---
 title: Why We're Adding Batch Revoke Fees
-description: Revoke.cash has been keeping its users safe since 2019, and has prevented over $140m in losses from smart contract hacks alone. To remain sustainable as a business, we have to introduce a small batch revoke fee.
+description: Revoke.cash has prevented over $140M in exploit losses since 2019. Here is why we added a small batch revoke fee while keeping single revokes free.
 date: 2025-10-10
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

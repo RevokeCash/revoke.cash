@@ -1,6 +1,7 @@
 ---
 title: 'Te Han Estafado, ¿y Ahora Qué?'
 description: Las estafas son habituales en el mundo de las criptomonedas y causan pérdidas de cientos de millones de dólares cada año. Entiende cómo se producen estas estafas y qué hacer cuando te estafan.
+date: 2024-08-19
 ---
 
 # Te Han Estafado, ¿y Ahora Qué?

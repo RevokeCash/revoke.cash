@@ -2,6 +2,7 @@
 title: EIP2612のPermit署名とは？
 sidebarTitle: Permit署名とは？
 description: Permit署名は、ガス料金のかからない署名によって承認を付与する方法です。重要な利点がいくつかありますが、欠点もあります。
+date: 2023-08-09
 ---
 
 # EIP2612のPermit署名とは？

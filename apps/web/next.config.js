@@ -61,6 +61,16 @@ const nextConfig = {
         destination: '/learn/faq',
         permanent: true,
       },
+      {
+        source: '/:locale(en|es|ja|ru|zh)/learn/approvals/testnet-token-approvals',
+        destination: '/:locale/learn/approvals/what-are-token-approvals',
+        permanent: true,
+      },
+      {
+        source: '/learn/approvals/testnet-token-approvals',
+        destination: '/learn/approvals/what-are-token-approvals',
+        permanent: true,
+      },
       // The embedded versions (Safe, Ledger, World App, Farcaster) were removed, old links go to the homepage
       {
         source: '/embed/:path*',

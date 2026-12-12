@@ -1,6 +1,8 @@
 ---
 title: What Are Tokens?
 description: Tokens are digital assets that can be bought and sold. There are different kinds of tokens, like governance tokens or stablecoins. Learn more about tokens.
+date: 2023-05-25
+updatedAt: 2026-12-12
 translator: <Your Name Here (or remove)>
 ---
 
@@ -71,13 +73,13 @@ A token standard is a set of rules that defines how a token should behave. These
 
 ERC20 is the most common standard for fungible tokens. Many stablecoins, governance tokens, utility tokens and memecoins use ERC20. ERC721 is the most common standard for one-of-one style NFTs and profile picture collections. ERC1155 is often used for gaming items, collectibles and projects that need multiple token types within one contract.
 
-There are also newer standards and extensions. For example, EIP-2612 allows certain ERC20 tokens to support approvals through signatures instead of regular on-chain approval transactions. This can improve user experience, but it also means users need to be careful about what they sign.
+There are also newer standards and extensions. For example, [EIP-2612](/learn/approvals/what-are-eip2612-permit-signatures) allows certain ERC20 tokens to support approvals through signatures instead of regular on-chain approval transactions. This can improve user experience, but it also means users need to be careful about what they sign.
 
 ## Why Do Tokens Need Approvals?
 
-When you use decentralized applications, you may need to give a smart contract permission to use your tokens. For example, if you want to swap USDC for ETH on a decentralized exchange, the exchange contract needs permission to access your USDC. This permission is called a token approval.
+When you use decentralized applications, you may need to give a smart contract permission to use your tokens. For example, if you want to swap USDC for ETH on a decentralized exchange, the exchange contract needs permission to access your USDC. This permission is called a [token approval](/learn/approvals/what-are-token-approvals).
 
-Token approvals are useful because they allow smart contracts to interact with your tokens. But they can also create risk if you approve a malicious contract, approve more than necessary, or leave old approvals active for contracts you no longer use.
+Token approvals are useful because they allow smart contracts to interact with your tokens. But they can also create risk if you approve a malicious contract, approve more than necessary, or leave old approvals active for contracts you no longer use. You can inspect and [revoke token approvals](/learn/approvals/how-to-revoke-token-approvals) anytime using the [Revoke.cash Token Approval Checker](/token-approval-checker).
 
 ## Why Did a Random Token Appear in My Wallet?
 
@@ -112,28 +114,12 @@ Just because a token appears in your wallet does not mean it is valuable or safe
 
 ::::faq
 
-:::faq-item{question="What is a token in crypto?"}
-A token is a digital asset that exists on a blockchain. On Ethereum and other smart contract enabled blockchains, tokens are usually created and managed by smart contracts.
-:::
-
 :::faq-item{question="What is the difference between a coin and a token?"}
 The terms "coin" and "token" are often used interchangeably. A common distinction is that a coin is the native asset of a blockchain, such as ETH on Ethereum or BTC on Bitcoin. A token is usually issued on top of an existing blockchain, such as USDC or UNI on Ethereum.
 :::
 
-:::faq-item{question="What is an ERC20 token?"}
-An ERC20 token is a fungible token that follows the ERC20 token standard. This means each unit of the token is interchangeable with another unit of the same token. Many stablecoins, governance tokens and memecoins use ERC20.
-:::
-
 :::faq-item{question="What is the difference between ERC20 and ERC721?"}
 ERC20 is commonly used for fungible tokens, where each token unit is interchangeable. ERC721 is commonly used for NFTs, where each token is unique.
-:::
-
-:::faq-item{question="Are NFTs tokens?"}
-Yes. NFTs are tokens, but they are non-fungible tokens. This means each NFT is unique and not directly interchangeable with another NFT.
-:::
-
-:::faq-item{question="Can anyone create a token?"}
-Yes. On many smart contract blockchains, anyone can create a token by deploying a token contract. This is useful for innovation, but it also means users need to be careful because not every token is legitimate or valuable.
 :::
 
 :::faq-item{question="Why do tokens need approvals?"}
@@ -146,14 +132,6 @@ A token simply appearing in your wallet usually cannot drain your wallet by itse
 
 :::faq-item{question="Why did a random token appear in my wallet?"}
 Random tokens can appear in your wallet because anyone can send tokens to a public address. Sometimes this is harmless spam, but it can also be part of a scam designed to make you interact with a malicious token, website or contract.
-:::
-
-:::faq-item{question="Are stablecoins risk-free?"}
-No. Stablecoins are designed to track the value of another asset, usually the US Dollar, but they still carry risk. These risks can include reserve risk, smart contract risk, issuer risk, regulatory risk and depeg risk.
-:::
-
-:::faq-item{question="Are memecoins safe?"}
-Memecoins are usually highly speculative and can be very risky. Some are built around strong communities, but many have no real utility, low liquidity or unfair token distributions. Users should be careful and avoid investing more than they can afford to lose.
 :::
 
 ::::

@@ -40,7 +40,6 @@ Además de las funciones más grandes, lanzamos una serie de pequeñas novedades
 También publicamos varios artículos nuevos en la sección Aprender para ayudarte a reconocer y evitar las estafas más comunes.
 
 - [¿Qué es el Pig Butchering?](/learn/security/what-is-pig-butchering)
-- [¿Son Peligrosas las Autorizaciones en Redes de Prueba?](/learn/approvals/testnet-token-approvals)
 - [Frase Semilla Comprometida: Por Qué No Hay Vuelta Atrás](/learn/security/seed-phrase-compromise)
 - [Estafa Común: Malware y Descargas Falsas](/learn/security/malware-fake-downloads)
 

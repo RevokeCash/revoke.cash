@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: September 2023'
-description: In September we released some pretty big features. The most important is the addition of pricing information, giving users insight into the actual value at risk of their approvals. We also updated our code base to use Wagmi v1 and Viem.
+description: In September we added live token pricing to show your approvals' value at risk, and upgraded the Revoke.cash codebase to Wagmi v1 and Viem.
 date: 2023-09-30
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

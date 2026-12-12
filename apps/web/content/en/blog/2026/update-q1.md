@@ -1,6 +1,6 @@
 ---
 title: 'Quarterly Update: Q1 2026'
-description: In the first quarter of 2026, we gave the Revoke.cash browser extension a whole new life in partnership with Fairside, brought Revoke.cash to Farcaster as a mini app, and made our token pricing data more accurate across all networks.
+description: In Q1 2026 we upgraded the browser extension with Fairside, launched Revoke.cash as a Farcaster mini app, and improved token pricing accuracy.
 date: 2026-03-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>
@@ -41,7 +41,6 @@ Besides the bigger features, we shipped a range of smaller updates and fixes acr
 We also published several new Learn articles to help you recognize and avoid common scams.
 
 - [What Is Pig Butchering?](/learn/security/what-is-pig-butchering)
-- [Are Testnet Approvals Dangerous?](/learn/approvals/testnet-token-approvals)
 - [Seed Phrase Compromise - Why It's Game Over](/learn/security/seed-phrase-compromise)
 - [Common Scam: Malware & Fake Downloads](/learn/security/malware-fake-downloads)
 

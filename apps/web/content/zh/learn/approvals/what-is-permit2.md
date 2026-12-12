@@ -2,6 +2,7 @@
 title: 什么是Permit2?
 description: Permit2是由Uniswap团队开发的一个系统，用于对每个令牌进行无Gas费审批。这项措施带来好处的同时也带来了风险。
 translator: KKontheway | https://x.com/zzzkkk12355
+date: 2023-08-07
 ---
 
 # 什么是Permit2？

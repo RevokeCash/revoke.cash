@@ -1,6 +1,6 @@
 ---
 title: 'Dependency Spotlight: Envio'
-description: We are building Revoke.cash on the shoulders of giants. Without the services and tools that we depend on, we would not be able to build the service that we have today. Envio is the fastest and most reliable indexing service on the market.
+description: Learn how Revoke.cash uses Envio's fast, reliable blockchain indexing infrastructure to power real-time token approval checks.
 date: 2025-08-04
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

@@ -2,6 +2,7 @@
 title: 'Frase Semilla Comprometida: Por Qué No Hay Vuelta Atrás'
 sidebarTitle: 'Frase Semilla Comprometida'
 description: Tu frase semilla es la parte más importante de tu cartera de criptomonedas. Es el equivalente a una llave maestra que da acceso total a todo lo que contiene tu cartera. Una vez que tu frase semilla está comprometida, no hay botón de deshacer.
+date: 2026-03-13
 ---
 
 # Frase Semilla Comprometida: Por Qué No Hay Vuelta Atrás

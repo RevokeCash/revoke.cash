@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: February 2024'
-description: In February we made some much-needed improvements to the Signatures Dashboard. We got help with this from outside contributors through the 30 Days of Web3 challenge, which continued from January.
+description: In February we upgraded the Signatures Dashboard with help from open-source contributors during the 30 Days of Web3 challenge.
 date: 2024-02-29
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

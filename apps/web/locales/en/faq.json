@@ -33,7 +33,7 @@
       "question": "I want to revoke approvals, but when I add ETH to my account it gets stolen."
     },
     "testnet_allowances": {
-      "answer": "Generally you don't need to revoke token approvals on testnets, because tokens on testnets do not have any value. Every individual token approval <i>only</i> applies to a single token on a single network. So token approvals on testnets are not a security risk for your mainnet tokens.",
+      "answer": "Generally you don't need to revoke token approvals on testnets, because tokens on testnets do not have any value. Every individual token approval (including offchain Permit and Permit2 signatures) is isolated by chain ID and <i>only</i> applies to a single token on a single network, so testnet approvals are not a security risk for your mainnet tokens.",
       "question": "Do I need to revoke approvals on testnets?"
     },
     "wallet_mentions_approve": {

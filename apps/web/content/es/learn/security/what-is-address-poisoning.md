@@ -2,6 +2,7 @@
 title: '¿Qué es el Envenenamiento de Direcciones?'
 sidebarTitle: 'Estafa Común: Envenenamiento de Direcciones'
 description: El envenenamiento de direcciones es una estafa que intenta engañarte para que envíes dinero a la dirección equivocada. Descubre cómo funciona el envenenamiento de direcciones y cómo puedes protegerte de él.
+date: 2024-08-21
 ---
 
 # ¿Qué es el Envenenamiento de Direcciones?

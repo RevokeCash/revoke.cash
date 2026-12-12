@@ -2,6 +2,8 @@
 title: What Is Pig Butchering?
 sidebarTitle: 'Common Scam: Pig Butchering'
 description: Pig butchering is a scam that tries to trick you into investing in a fake platform. Learn how pig butchering works and how you can stay safe from it.
+date: 2026-01-13
+updatedAt: 2026-12-12
 translator: <Your Name Here (or remove)>
 ---
 
@@ -97,9 +99,9 @@ Do not confront the scammer. Do not tell them you know this is a scam. If they r
 ### 2. Secure Your Remaining Assets
 
 If you connected your wallet to a "trading dApp" or "liquidity pool" they recommended, the scammer may have permission to move your tokens.
-- Use Revoke.cash to audit your wallet
-- Look for any unfamiliar contracts or unlimited approvals and revoke them immediately
-- If you shared your seed phrase or private keys at any point, your wallet is compromised. Try to move your remaining funds to a brand-new, secure wallet address immediately
+- Use the [Revoke.cash Token Approval Checker](/token-approval-checker) to audit your wallet
+- Look for any unfamiliar contracts or unlimited approvals and [revoke them immediately](/learn/approvals/how-to-revoke-token-approvals)
+- If you shared your seed phrase or private keys at any point, your wallet is compromised (see [Seed Phrase Compromise](/learn/security/seed-phrase-compromise)). Try to move your remaining funds to a brand-new, secure wallet address immediately
 
 ### 3. Do Not Pay "Taxes" or "Fees"
 
@@ -107,7 +109,7 @@ If the platform asks for additional payments to unlock withdrawals, do not send 
 
 ### 4. Beware Of Recovery Scammers
 
-Once you go public about being scammed (or even if you just search for help), you may be targeted by so-called Recovery Services. These actors often claim to be ethical hackers or blockchain investigators who can recover your funds for a fee.
+Once you go public about being scammed (or even if you just search for help), you may be targeted by so-called [crypto recovery scams](/learn/security/crypto-recovery-scams). These actors often claim to be ethical hackers or blockchain investigators who can recover your funds for a fee.
 
 Because blockchain transactions are irreversible, these recovery services are almost always a second scam designed to target victims who have already lost money.
 

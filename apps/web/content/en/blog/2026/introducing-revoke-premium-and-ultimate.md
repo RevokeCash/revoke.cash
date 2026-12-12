@@ -1,6 +1,6 @@
 ---
 title: 'Introducing Revoke Premium & Ultimate'
-description: Today we're launching Revoke Premium and Revoke Ultimate. Premium brings all your approvals together in one multichain dashboard, and Ultimate automatically revokes approvals on your behalf. Everything you use today stays free.
+description: Introducing Revoke Premium (multichain dashboard, fee-free batch revokes) and Revoke Ultimate (24/7 Auto-Revoking). Everything free today stays free.
 date: 2026-07-16T13:00:00Z
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

@@ -1,6 +1,6 @@
 ---
 title: 'Quarterly Update: Q4 2025'
-description: In the fourth quarter of 2025, we added some much awaited features and made a bunch of internal improvements to Revoke.cash. At the same time, we had to face the reality of public goods funding and the challenges of sustaining a public good project.
+description: In Q4 2025 we shipped new Revoke.cash features, improved internal reliability, and reflected on sustaining crypto public goods.
 date: 2025-12-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

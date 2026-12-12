@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: March 2024'
-description: In March we partnered with ScamSniffer to provide alerts in the Revoke.cash Dashboard as a first step towards better insights into the risk of individual token approvals. We also implemented some important improvements and refactoring.
+description: In March we partnered with ScamSniffer to bring approval risk alerts to the Revoke.cash dashboard alongside core codebase improvements.
 date: 2024-03-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

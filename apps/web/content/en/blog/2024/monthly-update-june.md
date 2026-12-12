@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: June 2024'
-description: In June we launched a new logo and brand identity for Revoke.cash as well as a full overhaul of our browser extension. We also reached a big milestone of 100 supported EVM networks, with more still being added every month.
+description: In June we launched a refreshed Revoke.cash brand, overhauled the browser extension, and reached 100 supported EVM networks.
 date: 2024-06-30
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

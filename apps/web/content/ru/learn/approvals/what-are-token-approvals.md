@@ -3,6 +3,7 @@ title: Что такое апрувы токенов (Token Approvals)?
 sidebarTitle: Что такое апрувы токенов?
 description: Апрувы (token approvals) используются для того, чтобы дать смарт-контракту разрешение тратить ваши токены от вашего имени. Узнайте больше об апрувах (token approvals).
 translator: Andrei Kalpovski | https://github.com/kalpovskii
+date: 2023-05-25
 ---
 
 # Что такое апрувы токенов (Token Approvals)?

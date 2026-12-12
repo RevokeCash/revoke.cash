@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: May 2023'
-description: In May we launched a lot of new features, such as our new Exploit Checker that can quickly tell you if you're exposed to crypto exploits, support for cancelling / invalidating offchain signatures and translations into new languages.
+description: In May we launched the Exploit Checker, added support for cancelling offchain signatures, and rolled out Revoke.cash in new languages.
 date: 2023-05-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

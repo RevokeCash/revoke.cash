@@ -1,6 +1,6 @@
 ---
 title: 'Quarterly Update: Q2 2025'
-description: The second quarter of 2025 was a major milestone for Revoke.cash and the larger web3 ecosystem, with the long-awaited Pectra update landing on Ethereum mainnet. This update brought account abstraction to regular wallets, and Revoke.cash was the first application to support it.
+description: Ethereum's Pectra upgrade brought EIP-7702 account abstraction to regular wallets, and Revoke.cash was the first app to support batch revoking with it.
 date: 2025-06-30
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

@@ -40,7 +40,6 @@ author: Rosco Kalis
 Мы также опубликовали несколько новых обучающих статей, которые помогут вам распознавать распространенные виды мошенничества и избегать их.
 
 - [Что такое «забой свиней»?](/learn/security/what-is-pig-butchering)
-- [Опасны ли одобрения в тестовых сетях?](/learn/approvals/testnet-token-approvals)
 - [Компрометация seed-фразы: почему это конец](/learn/security/seed-phrase-compromise)
 - [Распространенное мошенничество: вредоносное ПО и поддельные загрузки](/learn/security/malware-fake-downloads)
 

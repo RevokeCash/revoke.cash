@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: January 2024'
-description: In January we mostly focused on getting more open source contributors. We added a lot of new "good first issue" tags to our GitHub repository and we're participating in the 30 Days of Web3 open source challenge.
+description: In January we welcomed new open-source contributors through the 30 Days of Web3 challenge and added new good-first-issue tasks on GitHub.
 date: 2024-01-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

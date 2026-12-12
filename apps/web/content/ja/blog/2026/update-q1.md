@@ -40,7 +40,6 @@ Farcasterから離れることなく、Revoke.cashを利用できるようにな
 また、よくある詐欺を見抜いて回避するのに役立つ、新しい学習記事をいくつか公開しました。
 
 - [豚の屠殺詐欺とは？](/learn/security/what-is-pig-butchering)
-- [テストネットでの承認は危険ですか？](/learn/approvals/testnet-token-approvals)
 - [シードフレーズの漏洩：なぜゲームオーバーなのか](/learn/security/seed-phrase-compromise)
 - [よくある詐欺：マルウェアと偽ダウンロード](/learn/security/malware-fake-downloads)
 

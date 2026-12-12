@@ -1,6 +1,6 @@
 ---
 title: 'Year in Review: 2025'
-description: In 2025 we shipped single-transaction batch revoking, which was enabled by the new EIP7702 standards, and we were also able to add some features that had been on our backlog for a long time, such as the history tab and the delegations tab.
+description: In 2025 we shipped EIP-7702 single-transaction batch revoking, the approval history tab, and the delegations tab on Revoke.cash.
 date: 2025-12-31T13:00:00Z
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

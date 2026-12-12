@@ -2,6 +2,7 @@
 title: 什么是 NFT（非同质化代币）？
 sidebarTitle: 什么是 NFT？
 description: NFT 是可以买卖的独特数字资产。每个 NFT 都是独一无二的，无法被另一个 NFT 替代。了解有关 NFT 的更多信息。
+date: 2023-05-25
 ---
 
 # 什么是 NFT（非同质化代币）？

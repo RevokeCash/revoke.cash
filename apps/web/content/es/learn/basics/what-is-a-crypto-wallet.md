@@ -1,6 +1,7 @@
 ---
 title: ¿Qué es una Cartera de Criptomonedas?
 description: Una cartera de criptomonedas se usa para enviar, recibir y almacenar criptoactivos. A menudo también se usa para interactuar con contratos inteligentes. Aprende más sobre las carteras de criptomonedas.
+date: 2023-05-25
 ---
 
 # ¿Qué es una Cartera de Criptomonedas y Cómo Funciona?

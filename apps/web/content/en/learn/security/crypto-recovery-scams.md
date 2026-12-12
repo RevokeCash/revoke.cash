@@ -2,6 +2,7 @@
 title: 'Common Scam: Recovery Scams'
 sidebarTitle: 'Common Scam: Recovery Scams'
 description: Recovery scams are a form of advance-fee fraud that specifically targets people who have already fallen victim to a scam.
+date: 2026-04-22
 translator: <Your Name Here (or remove)>
 ---
 

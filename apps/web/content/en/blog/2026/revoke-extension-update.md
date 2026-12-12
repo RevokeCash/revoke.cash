@@ -1,6 +1,6 @@
 ---
 title: 'The Next Chapter for the Revoke.cash Extension'
-description: The threat landscape has evolved far beyond malicious approvals. To keep users safe, the Revoke.cash extension is getting a major upgrade, powered by a new partnership with Fairside.
+description: The Revoke.cash browser extension is getting a major security upgrade through our new partnership with Fairside to defend against modern scams.
 date: 2026-04-03
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

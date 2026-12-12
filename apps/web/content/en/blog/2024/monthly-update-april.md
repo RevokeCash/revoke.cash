@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: April 2024'
-description: April was a month of cleaning up and refactoring. While we already did significant refactors in March, we still had a lot more to do in April. We also made the difficult decision to remove some functionality to make room for new upcoming features.
+description: In April we continued refactoring the Revoke.cash codebase and streamlined legacy features to make room for upcoming security tools.
 date: 2024-04-30
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

@@ -3,6 +3,7 @@ title: 如何撤销代币批准和权限
 sidebarTitle: 如何撤销代币批准
 description: 撤销代币批准对于保持适当的钱包安全至关重要。了解如何使用 Revoke.cash 和其他工具撤销代币批准。
 translator: KKontheway | https://x.com/zzzkkk12355
+date: 2023-05-25
 ---
 
 # 如何撤消代币批准和权限

@@ -2,6 +2,8 @@
 title: What Are NFTs (Non-Fungible Tokens)?
 sidebarTitle: What Are NFTs?
 description: NFTs are unique digital assets that can be bought and sold. Each NFT is unique, and cannot be replaced by another NFT. Learn more about NFTs.
+date: 2023-05-25
+updatedAt: 2026-12-12
 translator: <Your Name Here (or remove)>
 ---
 
@@ -118,7 +120,7 @@ NFT approvals allow another address or smart contract to transfer NFTs from your
 - Approval for one specific NFT
 - Approval for all NFTs from a particular collection
 
-Collection-wide approvals are often used by marketplaces because they allow users to list and sell multiple NFTs without approving each one separately. These approvals are convenient, but they can also create risk. If you approve a malicious or compromised contract, it may be able to transfer the NFTs covered by that approval. An NFT approval remains active until it is revoked.
+Collection-wide approvals are often used by marketplaces because they allow users to list and sell multiple NFTs without approving each one separately. These [token approvals](/learn/approvals/what-are-token-approvals) are convenient, but they can also create risk. If you approve a malicious or compromised contract, it may be able to transfer the NFTs covered by that approval. An NFT approval remains active until you [revoke it](/learn/approvals/how-to-revoke-token-approvals) on the [Revoke.cash Token Approval Checker](/token-approval-checker).
 
 ## How Are NFTs Bought and Sold?
 
@@ -165,37 +167,8 @@ NFT ownership is easy to verify on a blockchain, but the value, authenticity and
 
 ::::faq
 
-:::faq-item{question="What is an NFT?"}
-An NFT is a unique digital token that exists on a blockchain. NFTs can represent digital art, collectibles, game items, memberships, domain names, tickets, financial positions and other distinct assets.
-:::
-
-
-:::faq-item{question="What does NFT stand for?"}
-NFT stands for Non-Fungible Token. Non-fungible means that the token is individually identifiable and is not necessarily interchangeable with another token of the same type.
-:::
-
-:::faq-item{question="What is the difference between a token and an NFT?"}
-Fungible tokens are interchangeable. For example, one USDC has the same basic function as another USDC. NFTs are individually identifiable and can have different properties, ownership histories or values.
-:::
-
-:::faq-item{question="Are NFTs stored on the blockchain?"}
-The NFT token and its ownership record are stored on the blockchain. However, the associated image, video or metadata may be stored on-chain, on a decentralized storage network or on a centralized server.
-:::
-
 :::faq-item{question="Does owning an NFT mean I own the image?"}
 Not necessarily. Holding an NFT means your address can prove ownership of the blockchain token. Copyright and commercial rights depend on the terms provided by the creator or project.
-:::
-
-:::faq-item{question="Can anyone create an NFT?"}
-Yes. Anyone can create an NFT by deploying or using an NFT smart contract on a supported blockchain. This also means that not every NFT is legitimate, valuable or created by the person who owns the associated artwork.
-:::
-
-:::faq-item{question="Can two NFTs have the same image?"}
-Yes. Different NFTs can point to the same image or use identical media. Their token IDs and contract addresses may still be different.
-:::
-
-:::faq-item{question="What is an ERC721 NFT?"}
-ERC721 is a common Ethereum standard for NFTs. Each ERC721 token has its own unique token ID and can represent an individually identifiable asset.
 :::
 
 :::faq-item{question="What is the difference between ERC721 and ERC1155?"}
@@ -218,18 +191,6 @@ Anyone can send an NFT to a public wallet address. Random NFTs may be harmless s
 
 :::faq-item{question="Can NFTs be deleted?"}
 Some NFT contracts include a burn function that permanently marks the token as destroyed. In other cases, users send NFTs to an inaccessible burn address. Either way, the historical blockchain record usually remains visible. Separately, the image or media linked to an NFT may become unavailable if it is hosted off-chain and the hosting service stops working, which can make the NFT appear “broken” even though the token itself still exists on the blockchain.
-:::
-
-:::faq-item{question="Are NFTs only digital art?"}
-No. Digital art and collectibles are well-known NFT use cases, but NFTs can also represent memberships, tickets, domain names, game items, credentials, financial positions and claims on physical assets.
-:::
-
-:::faq-item{question="Are NFTs still useful if they have no resale value?"}
-An NFT can still have utility even if it has no resale value. It may provide access, prove ownership, represent an account or position, or function inside an application. Its usefulness depends on what the NFT represents and whether the supporting project or service continues to operate.
-:::
-
-:::faq-item{question="Can someone copy my NFT?"}
-Someone can copy or save the image associated with an NFT, but that does not give them ownership of the original blockchain token. However, copied images can also be used to create fake collections, so the image alone is not enough to verify whether an NFT is authentic. You should check its contract address and ownership history.
 :::
 
 ::::

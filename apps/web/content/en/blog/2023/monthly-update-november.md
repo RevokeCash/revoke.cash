@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: November 2023'
-description: In November the Revoke.cash team went to Istanbul for Devconnect. November was also the month of Gitcoin Grants 19 and Optimism's RetroPGF 3, providing us with important funding to continue building Revoke.cash.
+description: In November the Revoke.cash team attended Devconnect in Istanbul and participated in Gitcoin Grants 19 and Optimism RetroPGF 3.
 date: 2023-11-30
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

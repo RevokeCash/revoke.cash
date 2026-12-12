@@ -1,12 +1,14 @@
 ---
 title: What Is Permit2?
 description: Permit2 is a system that was developed by the Uniswap team to enable gasless approvals for every token. This brings benefits but also risks.
+date: 2023-08-07
+updatedAt: 2026-12-12
 translator: <Your Name Here (or remove)>
 ---
 
 # What Is Permit2?
 
-In _[What Are EIP2612 Permit Signatures?](/learn/approvals/what-are-eip2612-permit-signatures)_ we discussed how Permit signatures are a way to grant approvals through gasless signatures. But we also mentioned that support for these Permit signatures has to be implemented by the token itself, which is not the case for most tokens. Permit2 is a system that was developed by the Uniswap team to solve this problem.
+In _[What Are EIP-2612 Permit Signatures?](/learn/approvals/what-are-eip2612-permit-signatures)_ we discussed how Permit signatures are a way to grant approvals through gasless signatures. But we also mentioned that support for these Permit signatures has to be implemented by the token itself, which is not the case for most tokens. Permit2 is a system that was developed by the Uniswap team to solve this problem.
 
 ## How Does Permit2 Work?
 
@@ -39,3 +41,25 @@ When talking about Permit2 Approvals, there are two things to consider. First is
 The second thing to consider is the actual _Permit2 approvals_ that the Permit2 contract grants on your behalf. Oftentimes these approvals will have an expiration time that should not be too far in the future, so you can consider letting them expire automatically. If the expiration is too far in the future, you can still revoke or update the approval manually using Revoke.cash.
 
 ::img{src="/assets/images/learn/approvals/what-is-permit2/permit2-approvals.png" alt="Permit2 Approvals on Revoke.cash" width="1751" height="986"}
+
+## Frequently Asked Questions
+
+::::faq
+
+:::faq-item{question="Is Uniswap's Permit2 smart contract safe?"}
+The Permit2 smart contract itself is immutable, open source, and audited by Uniswap. The risk does not come from Permit2 being malicious, but from phishing websites tricking users into signing gasless Permit2 signatures that let an attacker drain any token previously approved to Permit2.
+:::
+
+:::faq-item{question="Should I revoke my approval to the Permit2 contract?"}
+If you no longer actively trade a token on protocols that use Permit2, revoking your underlying ERC-20 approval to the Permit2 contract removes your exposure to Permit2 phishing signatures for that token. You can check and revoke both types of approvals on the [Token Approval Checker](/token-approval-checker).
+:::
+
+:::faq-item{question="Do Permit2 approvals expire automatically?"}
+Yes. Individual sub-approvals granted through Permit2 include an expiration timestamp set by the application. However, the initial ERC-20 approval you grant to the Permit2 contract itself does not expire unless you [revoke it manually](/learn/approvals/how-to-revoke-token-approvals).
+:::
+
+:::faq-item{question="Can a single Permit2 signature drain multiple tokens at once?"}
+Yes. Permit2 supports `PermitBatch` signatures, which can authorize a spender to transfer multiple different ERC-20 tokens in one signature if those tokens are already approved to the Permit2 contract. Always read signature prompts carefully and read our guide on [what to do if you signed a phishing signature](/learn/security/what-to-do-when-scammed).
+:::
+
+::::

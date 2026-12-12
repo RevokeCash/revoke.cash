@@ -1,6 +1,6 @@
 ---
 title: 'Revoke Redesign: Process & Thoughts'
-description: We've recently redesigned Revoke's brand and browser extension in collaboration with full-stack designer Richard Schumann. He shares his thoughts on the process and the new design.
+description: Full-stack designer Richard Schumann shares the behind-the-scenes story of redesigning the Revoke.cash brand and browser extension.
 date: 2024-06-10
 author: Richard Schumann | https://schumanncombo.com
 translator: <Your Name Here (or remove)>

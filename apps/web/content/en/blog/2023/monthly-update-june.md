@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: June 2023'
-description: The focus in June was mostly on building out our new knowledgebase platform so we can properly educate new users on crypto and the risks that exist within the crypto ecosystem. We also visited Prague for the Prague DeFi Summit and ETHPrague.
+description: In June we built out the Revoke.cash Learn knowledgebase to educate crypto users on wallet security risks, and visited ETHPrague and Prague DeFi Summit.
 date: 2023-06-30
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

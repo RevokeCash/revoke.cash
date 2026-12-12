@@ -2,6 +2,7 @@
 title: ¿Qué son los NFT (Tokens No Fungibles)?
 sidebarTitle: ¿Qué son los NFT?
 description: Los NFT son activos digitales únicos que se pueden comprar y vender. Cada NFT es único y no puede ser reemplazado por otro NFT. Aprende más sobre los NFT.
+date: 2023-05-25
 ---
 
 # ¿Qué son los NFT (Tokens No Fungibles)?

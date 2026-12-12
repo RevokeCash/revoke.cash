@@ -2,6 +2,7 @@
 title: 'Estafa Común: Estafas de Recuperación'
 sidebarTitle: 'Estafa Común: Estafas de Recuperación'
 description: Las estafas de recuperación son una forma de fraude de pago por adelantado dirigida específicamente a personas que ya han sido víctimas de una estafa.
+date: 2026-04-22
 ---
 
 # Estafa Común: Estafas de Recuperación de Criptomonedas

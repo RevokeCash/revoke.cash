@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: July 2023'
-description: In early July we discovered a very tricky new scam that attempts to exploit Revoke.cash users and users of other approval management tools such as BscScan. We made sure Revoke users are safe and educated the community about this new scam.
+description: In July we uncovered a new scam targeting Revoke.cash and BscScan approval tool users, protected our users, and shared how to stay safe.
 date: 2023-07-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

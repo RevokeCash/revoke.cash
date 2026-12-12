@@ -1,6 +1,7 @@
 ---
 title: ¿Qué es una Cold Wallet?
 description: Una cold wallet es un dispositivo físico que almacena las claves privadas sin conexión, lo que la hace más segura que una hot wallet.
+date: 2025-09-25
 ---
 
 # ¿Qué es una Cold Wallet?

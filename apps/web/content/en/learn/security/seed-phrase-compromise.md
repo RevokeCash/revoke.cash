@@ -1,7 +1,9 @@
 ---
 title: Seed Phrase Compromise - Why It's Game Over
 sidebarTitle: 'Seed Phrase Compromise'
-description: Your seed phrase is the most important part of your crypto wallet. It's the equivalent of a master key, giving full access to everything your wallet holds. Once your seed phrase is compromised, there is no undo button.
+description: Once your crypto seed phrase is compromised, attackers gain full access to your wallet. Learn how to recognize it, protect remaining assets, and stay safe.
+date: 2026-03-13
+updatedAt: 2026-12-12
 translator: <Your Name Here (or remove)>
 ---
 

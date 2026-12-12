@@ -2,6 +2,7 @@
 title: Что такое Permit2?
 description: Permit2 - это система, разработанная командой Uniswap, которая позволяет проводить безгазовые апрувы для каждого токена. У такого подхода есть как преимущества, так и риски.
 translator: Andrei Kalpovski | https://github.com/kalpovskii
+date: 2023-08-07
 ---
 
 # Что такое Permit2?

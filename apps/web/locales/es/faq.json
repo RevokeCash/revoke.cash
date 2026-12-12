@@ -33,7 +33,7 @@
       "question": "Quiero revocar las autorizaciones, pero cuando añado ETH a mi cuenta me lo roban."
     },
     "testnet_allowances": {
-      "answer": "Por lo general, no es necesario revocar las autorizaciones de tokens en las redes de prueba, ya que los tokens en las redes de prueba no tienen ningún valor. Cada autorización de token individual se aplica <i>solo</i> a un único token en una única red. Por lo tanto, las autorizaciones de tokens en las redes de prueba no son un riesgo de seguridad para los tokens de tu red principal.",
+      "answer": "Por lo general, no es necesario revocar las autorizaciones de tokens en las redes de prueba, ya que los tokens en las redes de prueba no tienen ningún valor. Cada autorización de token individual (incluidas las firmas Permit y Permit2 fuera de la cadena) está aislada por ID de cadena y se aplica <i>solo</i> a un único token en una única red, por lo que no supone un riesgo de seguridad para los tokens de tu red principal.",
       "question": "¿Necesito revocar las autorizaciones en las redes de prueba?"
     },
     "wallet_mentions_approve": {

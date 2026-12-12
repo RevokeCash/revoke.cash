@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: August 2024'
-description: In August we made important updates to give our users better information about the risks of their token approvals and wallet security. We achieved this through our improved risk indicators and updated exploit checker.
+description: In August we upgraded Revoke.cash risk indicators and our Exploit Checker to give you clearer insight into token approval and wallet security risks.
 date: 2024-08-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

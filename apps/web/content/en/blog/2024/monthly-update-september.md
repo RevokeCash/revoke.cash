@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: September 2024'
-description: September was mostly a month of work in progress. We have not yet been able to release the new functionality that we've been working on, but it is something that many of our users have been asking for. Coming soon!
+description: In September we focused on building our most-requested upcoming Revoke.cash features and infrastructure improvements.
 date: 2024-09-30
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

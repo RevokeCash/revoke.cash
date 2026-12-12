@@ -40,7 +40,6 @@ Revoke.cash 扩展最初推出时，恶意代币授权是加密用户面临的�
 我们还发布了几篇新的学习文章，帮助您识别并避开常见的诈骗。
 
 - [什么是杀猪盘？](/learn/security/what-is-pig-butchering)
-- [测试网授权危险吗？](/learn/approvals/testnet-token-approvals)
 - [助记词泄露：为什么会满盘皆输](/learn/security/seed-phrase-compromise)
 - [常见诈骗：恶意软件与虚假下载](/learn/security/malware-fake-downloads)
 

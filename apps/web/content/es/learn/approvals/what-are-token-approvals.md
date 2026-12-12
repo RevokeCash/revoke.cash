@@ -1,6 +1,7 @@
 ---
 title: ¿Qué son las Autorizaciones de Tokens?
 description: Las autorizaciones de tokens se utilizan para dar permiso a un contrato inteligente para que gaste tus tokens en tu nombre. Aprende más sobre las autorizaciones de tokens.
+date: 2023-05-25
 ---
 
 # ¿Qué son las Autorizaciones de Tokens?

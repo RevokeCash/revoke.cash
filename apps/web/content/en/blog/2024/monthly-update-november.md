@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: November 2024'
-description: In November the Revoke team attended Devcon 7, where we met up with a lot of our users and other people in the crypto space. We also launched our first merchandise, and worked on improving our infrastructure.
+description: In November the Revoke.cash team attended Devcon 7, launched our first merchandise, and shipped core infrastructure upgrades.
 date: 2024-11-30
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

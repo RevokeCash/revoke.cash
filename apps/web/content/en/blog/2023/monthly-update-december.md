@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: December 2023'
-description: In December, Dries joined our team as a part time software engineer. This month also saw a number of exploits, including the Ledger Connect Kit exploit which affected Revoke.cash. We've spent time on social media to educate and explain what happened.
+description: In December Dries joined Revoke.cash as an engineer, and we responded to major exploits including the Ledger Connect Kit hack to keep users informed.
 date: 2023-12-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

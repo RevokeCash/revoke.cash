@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: May 2024'
-description: In May we've been working on some exciting things. Most of the new features and updates are still a work in progress, so we can't share too much yet. We hope to share all of the exciting new updates when they're completed in the months to come!
+description: In May our team focused on upcoming Revoke.cash features and core improvements preparing for major summer releases.
 date: 2024-05-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

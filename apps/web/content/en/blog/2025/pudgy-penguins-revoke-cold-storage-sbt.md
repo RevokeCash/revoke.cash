@@ -1,7 +1,7 @@
 ---
 title: 'Pudgy Penguins x Revoke.cash: Cold Storage SBT'
 sidebarTitle: 'Pudgy Penguins x Revoke.cash'
-description: It is important to use a cold wallet to store your crypto assets. To help users understand the importance of cold storage, we've partnered with Pudgy Penguins to create a Cold Storage SBT.
+description: We partnered with Pudgy Penguins to launch the Cold Storage SBT and encourage safer long-term crypto storage with cold wallets.
 date: 2025-09-22
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

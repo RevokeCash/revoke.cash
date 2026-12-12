@@ -2,6 +2,7 @@
 title: ¿Qué son las Firmas Permit de EIP2612?
 sidebarTitle: ¿Qué son las Firmas Permit?
 description: Las firmas Permit son una forma de conceder autorizaciones mediante firmas sin gas. Esto tiene algunas ventajas importantes, pero también algunos inconvenientes.
+date: 2023-08-09
 ---
 
 # ¿Qué son las Firmas Permit de EIP2612?

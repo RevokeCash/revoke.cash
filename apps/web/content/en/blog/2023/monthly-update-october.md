@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: October 2023'
-description: October was a slower month than the month before. We released some pretty big features in September, so we took some time to catch our breath. October was mostly focused on maintenance, fixes and improvements.
+description: After major September releases, October focused on maintenance, bug fixes, and behind-the-scenes reliability improvements across Revoke.cash.
 date: 2023-10-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

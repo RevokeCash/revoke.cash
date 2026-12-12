@@ -1,6 +1,6 @@
 ---
 title: 'Monthly Update: July 2024'
-description: July was a month that was mostly focused on making connections in the ecosystem. We visited the EthCC conference in Brussels, where we gave an educational talk. Our newest team member has been working on creating educational content.
+description: In July we spoke at EthCC in Brussels, connected with the Ethereum security community, and expanded our educational Learn content.
 date: 2024-07-31
 author: Rosco Kalis
 translator: <Your Name Here (or remove)>

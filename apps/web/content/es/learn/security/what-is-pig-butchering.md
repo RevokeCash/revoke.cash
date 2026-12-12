@@ -2,6 +2,7 @@
 title: '¿Qué es el Pig Butchering?'
 sidebarTitle: 'Estafa Común: Pig Butchering'
 description: El pig butchering es una estafa que intenta engañarte para que inviertas en una plataforma falsa. Descubre cómo funciona el pig butchering y cómo puedes protegerte de él.
+date: 2026-01-13
 ---
 
 # ¿Qué es el Pig Butchering?

@@ -1,6 +1,7 @@
 ---
 title: ¿Qué son los Tokens?
 description: Los tokens son activos digitales que se pueden comprar y vender. Hay distintos tipos de tokens, como los tokens de gobernanza o las stablecoins. Aprende más sobre los tokens.
+date: 2023-05-25
 ---
 
 # ¿Qué son los Tokens?

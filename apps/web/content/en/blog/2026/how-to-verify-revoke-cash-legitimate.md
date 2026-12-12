@@ -1,6 +1,6 @@
 ---
 title: How to Verify You're on the Real Revoke.cash
-description: Fake Revoke sites appear within hours of any DeFi exploit. Here's a step-by-step verification checklist to confirm you're on the real tool before connecting your wallet.
+description: Fake Revoke.cash sites appear quickly after DeFi exploits. Follow this verification checklist to confirm you are on the real site before connecting.
 date: 2026-06-25
 author: PhishFort Team
 translator: <Your Name Here (or remove)>

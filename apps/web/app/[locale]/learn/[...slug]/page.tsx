@@ -61,6 +61,7 @@ const LearnDocumentPage: NextPage<Props> = async ({ params }) => {
     image: meta.coverImage,
     author: meta.author,
     datePublished: meta.date,
+    dateModified: meta.updatedAt,
   });
   const faqJsonLd = buildMarkdownFaqPageJsonLd(content);
 

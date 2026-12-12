@@ -35,6 +35,7 @@ export interface ArticleSchemaInput {
   image?: string;
   author?: Person;
   datePublished?: string | null;
+  dateModified?: string | null;
 }
 
 export interface WebApplicationSchemaInput {
@@ -104,6 +105,7 @@ export const buildArticleJsonLd = ({
   image,
   author,
   datePublished,
+  dateModified,
 }: ArticleSchemaInput): Record<string, unknown> => {
   const url = getLocalizedAbsoluteUrl(pathname, locale);
 
@@ -120,6 +122,7 @@ export const buildArticleJsonLd = ({
     },
     ...(image ? { image: [toAbsoluteUrl(image)] } : {}),
     ...(datePublished ? { datePublished } : {}),
+    ...(dateModified ? { dateModified } : {}),
     author: author
       ? {
           '@type': 'Person',

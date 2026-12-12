@@ -3,6 +3,7 @@ title: Что такое EIP2612 Permit Signatures?
 sidebarTitle: Что такое Permit Signatures?
 description: Permit Signatures - это способ получения апрувов с помощью безгазовых (gasless) подписей. Это имеет ряд важных преимуществ, но и некоторые недостатки.
 translator: Andrei Kalpovski | https://github.com/kalpovskii
+date: 2023-08-09
 ---
 
 # Что такое EIP2612 Permit Signatures?

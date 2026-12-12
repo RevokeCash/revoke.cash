@@ -1,10 +1,12 @@
 ---
-title: What Is EIP7702?
-description: EIP7702 is a standard for adding smart contract functionality to a wallet. It can be used to enable things like batch transactions and more.
+title: What Is EIP-7702?
+description: EIP-7702 adds smart contract features like batch transactions to regular crypto wallets. Learn how EIP-7702 delegations work, their benefits, and their risks.
+date: 2025-09-15
+updatedAt: 2026-12-12
 translator: <Your Name Here (or remove)>
 ---
 
-# What Is EIP7702?
+# What Is EIP-7702?
 
 In the Ethereum ecosystem, there has always been a divide between "normal" user wallets (aka "Externally Owned Accounts" or EOAs) and smart contracts. EOAs are simple wallets that are controlled by a single private key, while smart contracts are controlled by the code of the contract.
 
@@ -14,19 +16,19 @@ The code of a smart contract can contain all kinds of functionality, from simple
 
 One example of this is [Safe](https://safe.global/), which uses a smart contract to create wallets that can be controlled by multiple owners. Other projects such as [Ambire](https://ambire.com/) also used smart contracts to create wallets with more complex functionality.
 
-But it has always been a complex process to move over to these wallets, and existing EOAs were not able to use this functionality. That is where EIP7702 comes in. EIP7702 is a standard that allows normal EOAs to use the same functionality as smart contracts, by setting a "delegate" smart contract that can act on their behalf.
+But it has always been a complex process to move over to these wallets, and existing EOAs were not able to use this functionality. That is where EIP-7702 comes in. EIP-7702 is a standard that allows normal EOAs to use the same functionality as smart contracts, by setting a "delegate" smart contract that can act on their behalf.
 
-## The Benefits of EIP7702
+## The Benefits of EIP-7702
 
-EIP7702 allows EOAs to use the same functionality as smart contracts. Right now, that is mostly used for batching transactions, such as combining token approvals + token swaps into a single transaction on Uniswap, or revoking dozens of token approvals in a single transaction on Revoke.cash.
+EIP-7702 allows EOAs to use the same functionality as smart contracts. Right now, that is mostly used for batching transactions, such as combining [token approvals](/learn/approvals/what-are-token-approvals) + token swaps into a single transaction on Uniswap, or [revoking dozens of token approvals](/learn/approvals/how-to-revoke-token-approvals) in a single transaction on Revoke.cash.
 
-::img{src="/assets/images/learn/wallets/what-is-eip7702/approve-and-swap.jpg" alt="EIP7702 Approve + Swap" width="1200" height="800"}
+::img{src="/assets/images/learn/wallets/what-is-eip7702/approve-and-swap.jpg" alt="EIP-7702 Approve + Swap" width="1200" height="800"}
 
-In the future, these wallets will likely contain even more interesting features, such as scheduled transactions or automated actions. This makes EIP7702 a very powerful tool for users, especially for hot wallets that are used for day-to-day activity.
+EIP-7702 also unlocks scoped delegated permissions (such as ERC-7715), enabling features like [Automated Revoking](/premium/automated-revoking) on Revoke Ultimate without handing over custody of your funds. This makes EIP-7702 a very powerful tool for users, especially for hot wallets that are used for day-to-day activity.
 
-## The Risks of EIP7702
+## The Risks of EIP-7702
 
-While the benefits of EIP7702 outweigh the risks, there still are some risks to consider. And the main risks are twofold: smart contract risk and phishing risk.
+While the benefits of EIP-7702 outweigh the risks, there still are some risks to consider. And the main risks are twofold: smart contract risk and phishing risk.
 
 ### Smart Contract Risk
 
@@ -48,22 +50,44 @@ On other websites you might read horror stories about EIP7702 being used to comp
 
 ::img{src="/assets/images/learn/wallets/what-is-eip7702/scam-delegate.jpg" alt="Scam Delegate" width="1200" height="600"}
 
-While it is true that EIP7702 can be used to facilitate this, it is *only* possible if your seed phrase is compromised. And if your seed phrase is compromised, then your entire wallet is already lost, so EIP7702 is not the cause of the loss in the first place.
+While it is true that EIP-7702 can be used to facilitate this, it is *only* possible if your [seed phrase is compromised](/learn/security/seed-phrase-compromise). And if your seed phrase is compromised, then your entire wallet is already lost, so EIP-7702 is not the cause of the loss in the first place.
 
-## Enabling EIP7702 Delegations
+## Enabling EIP-7702 Delegations
 
-We discussed the benefits and the risks of EIP7702. While the benefits outweigh the risks, it is prudent to only enable EIP7702 on hot wallets that you are using for day-to-day activity. For cold wallets that you use for long-term storage, it is better to keep it simple and use a regular EOA.
+We discussed the benefits and the risks of EIP-7702. While the benefits outweigh the risks, it is prudent to only enable EIP-7702 on hot wallets that you are using for day-to-day activity. For [cold wallets](/learn/wallets/what-is-a-cold-wallet) that you use for long-term storage, it is better to keep it simple and use a regular EOA.
 
-::img{src="/assets/images/learn/wallets/what-is-eip7702/enable-eip7702.jpg" alt="Enable EIP7702" width="1200" height="720"}
+::img{src="/assets/images/learn/wallets/what-is-eip7702/enable-eip7702.jpg" alt="Enable EIP-7702" width="1200" height="720"}
 
-Wallets will prompt you automatically to enable EIP7702 when you use a dapp that supports batch transactions, like batch revoking on Revoke.cash. So you don't need to do anything in your wallet settings manually, but only need to approve the delegation when you use the dapp.
+Wallets will prompt you automatically to enable EIP-7702 when you use a dapp that supports batch transactions, like batch revoking on [Revoke.cash](/token-approval-checker). So you don't need to do anything in your wallet settings manually, but only need to approve the delegation when you use the dapp.
 
-## Revoking EIP7702 Delegations
+## Revoking EIP-7702 Delegations
 
-On Revoke.cash, you can inspect all your EIP7702 delegations in the *delegations* tab on your account page. However, you cannot revoke them from there. Most wallets do not allow external dapps (like Revoke.cash) to enable or revoke EIP7702 delegations, meaning that you need to revoke them inside your wallet application.
+On Revoke.cash, you can inspect all your EIP-7702 delegations in the *delegations* tab on your account page. However, you cannot revoke them from there. Most wallets do not allow external dapps (like Revoke.cash) to enable or revoke EIP-7702 delegations, meaning that you need to revoke them inside your wallet application.
 
-::img{src="/assets/images/learn/wallets/what-is-eip7702/revoke-eip7702.jpg" alt="Revoke EIP7702" width="1000" height="432"}
+::img{src="/assets/images/learn/wallets/what-is-eip7702/revoke-eip7702.jpg" alt="Revoke EIP-7702" width="1000" height="432"}
 
 ## Bottom Line
 
-EIP7702 is a powerful tool that adds a lot of functionality to your wallet. But it is important to remember that it also introduces some risks, especially when dealing with large amounts of assets. So if you're an active DeFi user, EIP7702 can save time and gas. If you’re a long-term holder, stick to the simplicity of an EOA.
+EIP-7702 is a powerful tool that adds a lot of functionality to your wallet. But it is important to remember that it also introduces some risks, especially when dealing with large amounts of assets. So if you're an active DeFi user, EIP-7702 can save time and gas. If you’re a long-term holder, stick to the simplicity of an EOA.
+
+## Frequently Asked Questions
+
+::::faq
+
+:::faq-item{question="Does EIP-7702 change my wallet address or seed phrase?"}
+No. EIP-7702 upgrades your existing wallet address (EOA) in place by pointing it to a delegate smart contract. Your public address, token balances, and seed phrase stay exactly the same.
+:::
+
+:::faq-item{question="How do I check if my wallet has an active EIP-7702 delegation?"}
+Search your address on [Revoke.cash](/token-approval-checker) and open the **Delegations** tab. It shows any active EIP-7702 smart contract delegated to your address across supported networks, along with whether the contract is known or flagged.
+:::
+
+:::faq-item{question="Can I undo or revoke an EIP-7702 delegation?"}
+Yes. Because wallets restrict external websites from changing EIP-7702 delegations for security reasons, you can disable or switch back to a standard EOA directly in your wallet's smart account settings.
+:::
+
+:::faq-item{question="Can a phishing website silently attach an EIP-7702 sweeper to my wallet?"}
+Mainstream wallets block websites from requesting arbitrary EIP-7702 delegate contracts. Malicious EIP-7702 sweepers are almost always attached after an attacker steals your private key or seed phrase, which is why protecting your seed phrase remains critical.
+:::
+
+::::

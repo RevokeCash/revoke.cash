@@ -1,6 +1,8 @@
 ---
 title: What Are Token Approvals?
 description: Token approvals are used to give permission to a smart contract to spend your tokens on your behalf. Learn more about token approvals.
+date: 2023-05-25
+updatedAt: 2026-12-12
 translator: <Your Name Here (or remove)>
 ---
 
@@ -65,4 +67,46 @@ Besides legitimate projects getting hacked, there are also a lot of scams and ph
 1. **Direct Approval to a Scammer**: A scammer tricks you into approving a smart contract that they control, allowing them to take the money directly from your wallet.
 2. **NFT Marketplace Listings**: A scammer will trick you into signing a signature that lists your assets for sale on an NFT marketplace for 0 ETH, allowing them to "buy" your NFTs for 0 ETH.
 
-Extensions such as the [Revoke Extension](https://chrome.google.com/webstore/detail/revokecash/nmniboccheadcclilkfkonokbcoceced) or [Pocket Universe](https://www.pocketuniverse.app/) can help protect you from these types of scams as they provide warnings when you are about to approve a smart contract. Keeping your approvals to a minimum and regularly [revoking approvals](/learn/approvals/how-to-revoke-token-approvals) can also help protect you from these types of scams, since it limits the amount of damage a scammer can do – especially for marketplace listings.
+Extensions such as the [Revoke Extension](https://chrome.google.com/webstore/detail/revokecash/nmniboccheadcclilkfkonokbcoceced) or [Pocket Universe](https://www.pocketuniverse.app/) can help protect you from these types of scams as they provide warnings when you are about to approve a smart contract. Keeping your approvals to a minimum and regularly [revoking approvals](/learn/approvals/how-to-revoke-token-approvals) (or using [Automated Revoking](/premium/automated-revoking)) can also help protect you from these types of scams, since it limits the amount of damage a scammer can do, especially for marketplace listings.
+
+## Testnet Token Approvals
+
+If you have used test networks like Sepolia, you might notice testnet token approvals listed in your wallet on Revoke.cash. These approvals are **not** dangerous to your real mainnet assets.
+
+::img{src="/assets/images/learn/approvals/what-are-token-approvals/testnet-mainnet-isolation.jpg" alt="Testnet vs Mainnet Isolation" width="1500" height="750"}
+
+Every EVM network is cryptographically isolated by its **chain ID**, which is embedded in every transaction and offchain signature (including [EIP-2612 Permit](/learn/approvals/what-are-eip2612-permit-signatures) and [Permit2](/learn/approvals/what-is-permit2) signatures). An approval signed on a testnet is mathematically invalid on mainnet and cannot be replayed there.
+
+- Testnet tokens have no real-world value, so leaving a testnet approval active does not put your mainnet funds at risk.
+- Watch out for social-engineering scams that airdrop fake testnet tokens showing inflated prices to lure you onto phishing sites. Always double-check which network your wallet is connected to before signing anything.
+- You do not need to revoke testnet approvals for security, though revoking them on the [Token Approval Checker](/token-approval-checker) is a free way to practice without spending real gas.
+
+## Frequently Asked Questions
+
+::::faq
+
+:::faq-item{question="What is the difference between a token approval and a token transfer?"}
+A token transfer immediately moves tokens from your wallet to another address. A token approval does not move your tokens right away; instead, it grants a smart contract permission to transfer up to a specified amount of your tokens later on your behalf.
+:::
+
+:::faq-item{question="Why do DeFi apps ask for unlimited token approvals?"}
+Granting an onchain token approval requires a gas fee. Many decentralized exchanges and DeFi apps request an unlimited allowance so you only have to pay that approval gas fee once instead of before every swap. However, unlimited approvals remain active indefinitely until you revoke them, which increases your exposure if the protocol is ever exploited.
+:::
+
+:::faq-item{question="What is setApprovalForAll on NFTs?"}
+`setApprovalForAll` is an ERC-721 and ERC-1155 function that grants a smart contract permission to transfer every NFT you own in a specific collection. Marketplaces like OpenSea and Blur use it so you can list multiple NFTs without approving each one individually, which is why revoking unused marketplace approvals is important.
+:::
+
+:::faq-item{question="Do token approvals expire automatically?"}
+Standard ERC-20 `approve()` and NFT `setApprovalForAll()` approvals never expire on their own and remain active until you revoke them. Approvals created through [Permit2](/learn/approvals/what-is-permit2) do include an expiration timestamp, though the underlying approval to the Permit2 contract itself does not expire.
+:::
+
+:::faq-item{question="How can I check my active token approvals?"}
+You can inspect all of your active ERC-20, NFT, and Permit2 approvals across :network-count+ networks using the [Revoke.cash Token Approval Checker](/token-approval-checker). Just enter your wallet address or ENS name to review every approved spender and revoke permissions you no longer need.
+:::
+
+:::faq-item{question="Are testnet token approvals dangerous to my mainnet wallet?"}
+No. Every EVM network is isolated by its chain ID, so a token approval or Permit/Permit2 signature signed on a testnet (like Sepolia) is invalid on mainnet and cannot affect your real assets. You do not need to revoke testnet approvals, though you should still avoid phishing sites that use fake testnet airdrops as bait.
+:::
+
+::::
