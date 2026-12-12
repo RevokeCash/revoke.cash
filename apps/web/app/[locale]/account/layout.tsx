@@ -22,6 +22,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: t('account.meta.title'),
     description: t('account.meta.description'),
+    robots: { index: false, follow: false },
   };
 };
 

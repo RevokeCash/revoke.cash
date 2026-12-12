@@ -7,6 +7,7 @@ import HowTo from 'components/landing/HowTo';
 import LandingPageFaq from 'components/landing/LandingPageFaq';
 import PremiumSection from 'components/landing/PremiumSection';
 import StatsBar from 'components/landing/StatsBar';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import type { Metadata, NextPage } from 'next';
 import Script from 'next/script';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -34,6 +35,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: t('common.meta.title', { networkCount: ROUNDED_DOWN_NETWORK_COUNT }),
     description: t('common.meta.description', { chainName: 'Ethereum', networkCount: ROUNDED_DOWN_NETWORK_COUNT }),
+    ...getSeoMetadata('/', locale),
   };
 };
 

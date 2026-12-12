@@ -57,6 +57,7 @@ const ChainSelectHref = ({ selected, chainIds, getUrl, instanceId, menuAlign, sh
       placeholder={<PlaceholderIcon size={24} border />} // TODO: Add full placeholder
       menuAlign={menuAlign}
       keepMounted
+      disablePortal
     />
   );
 };

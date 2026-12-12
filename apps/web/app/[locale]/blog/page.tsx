@@ -2,6 +2,7 @@ import ContentPageHero from 'components/common/ContentPageHero';
 import FadeIn from 'components/common/FadeIn';
 import ArticleCard from 'components/learn/ArticleCard';
 import { getSidebar } from 'lib/utils/markdown-content';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import { getOpenGraphImageUrl } from 'lib/utils/og';
 import type { Metadata, NextPage } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -24,6 +25,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: t('blog.meta.title'),
     description: t('blog.meta.description'),
+    ...getSeoMetadata('/blog', locale),
     openGraph: {
       images: getOpenGraphImageUrl('/blog', locale),
     },

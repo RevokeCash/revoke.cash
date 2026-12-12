@@ -5,6 +5,7 @@ import Divider from 'components/common/Divider';
 import Prose from 'components/common/Prose';
 import { locales } from 'lib/i18n/routing';
 import { getSidebar } from 'lib/utils/markdown-content';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import { getOpenGraphImageUrl } from 'lib/utils/og';
 import { rdfaTypeof } from 'lib/utils/rdfa';
 import type { Metadata, NextPage } from 'next';
@@ -40,6 +41,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: t('learn.add_network.title', { chainName }),
     description: t('learn.add_network.description', { chainName }),
+    ...getSeoMetadata(`/learn/wallets/add-network/${slug}`, locale),
     openGraph: {
       images: getOpenGraphImageUrl(`/learn/wallets/add-network/${slug}`, locale),
     },

@@ -3,6 +3,7 @@ import ContentPageHero from 'components/common/ContentPageHero';
 import Prose from 'components/common/Prose';
 import RichText from 'components/common/RichText';
 import NextIntlClientProvider from 'lib/i18n/NextIntlClientProvider';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import type { Metadata, NextPage } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import PudgyCheckerWrapper from './PudgyCheckerWrapper';
@@ -24,6 +25,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: 'Revoke.cash x Pudgy Penguins SBT',
     description: t('pudgy.landing.paragraph_1'),
+    ...getSeoMetadata('/cold-storage-sbt', locale),
   };
 };
 

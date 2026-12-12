@@ -1,6 +1,7 @@
 import ContentPageLayout from 'app/layouts/ContentPageLayout';
 import ContentPageHero from 'components/common/ContentPageHero';
 import Prose from 'components/common/Prose';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import type { Metadata, NextPage } from 'next';
 import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -23,6 +24,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: t('merchandise.meta.title'),
     description: t('merchandise.meta.description'),
+    ...getSeoMetadata('/merchandise', locale),
   };
 };
 

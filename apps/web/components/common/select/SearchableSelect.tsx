@@ -28,6 +28,8 @@ export interface Props<O extends SelectOption, I extends boolean = false> extend
   onChange?: (option: I extends true ? O[] : O) => void;
   // Keep the dropdown mounted (hidden) while closed, to avoid re-rendering large option lists on open
   keepMounted?: boolean;
+  // Render the menu inline instead of inside a FloatingPortal so option links are included in SSR HTML
+  disablePortal?: boolean;
   targetClassName?: string;
 }
 
@@ -156,6 +158,49 @@ const SearchableSelect = <O extends SelectOption, I extends boolean = false>(pro
     ? ((props.value as readonly O[] | null | undefined) ?? [])
     : ((props.value as O | null | undefined) ?? null);
 
+  const renderMenu = () => (
+    <Combobox
+      multiple={props.isMulti as I}
+      immediate
+      value={comboboxValue as any}
+      by={compareOptions}
+      onChange={onChange}
+      onClose={closeMenu}
+    >
+      {({ activeOption }) => (
+        <ComboboxOptions
+          static
+          modal={false}
+          ref={refs.setFloating}
+          id={props.instanceId ? `${props.instanceId}-options` : undefined}
+          className={twMerge(getAnchoredMenuClassName(), !isOpen && 'hidden')}
+          style={{ ...floatingStyles, minWidth: props.minMenuWidth }}
+        >
+          <div className="flex items-center gap-2 px-2 h-9 border-b border-zinc-300 dark:border-zinc-700">
+            <ComboboxInput
+              ref={inputRef}
+              aria-label={props['aria-label']}
+              displayValue={() => ''}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => toggleActiveOptionOnSpace(event, activeOption as O | null)}
+              className="w-full bg-transparent outline-hidden"
+            />
+            <MagnifyingGlassIcon className="w-5 h-5 shrink-0 text-black dark:text-white" />
+          </div>
+
+          <SelectOptionsList
+            optionComponent={ComboboxOption}
+            optionGroups={visibleGroups}
+            isMulti={props.isMulti}
+            size={props.size}
+            isOptionDisabled={props.isOptionDisabled}
+            renderOption={(option) => displayOption(option, 'menu')}
+          />
+        </ComboboxOptions>
+      )}
+    </Combobox>
+  );
+
   return (
     <div className={twMerge('shrink-0 w-fit', props.className)}>
       <HeadlessButton
@@ -189,48 +234,11 @@ const SearchableSelect = <O extends SelectOption, I extends boolean = false>(pro
       ) : null}
 
       {isOpen || props.keepMounted ? (
-        <FloatingPortal>
-          <Combobox
-            multiple={props.isMulti as I}
-            immediate
-            value={comboboxValue as any}
-            by={compareOptions}
-            onChange={onChange}
-            onClose={closeMenu}
-          >
-            {({ activeOption }) => (
-              <ComboboxOptions
-                static
-                modal={false}
-                ref={refs.setFloating}
-                id={props.instanceId ? `${props.instanceId}-options` : undefined}
-                className={twMerge(getAnchoredMenuClassName(), !isOpen && 'hidden')}
-                style={{ ...floatingStyles, minWidth: props.minMenuWidth }}
-              >
-                <div className="flex items-center gap-2 px-2 h-9 border-b border-zinc-300 dark:border-zinc-700">
-                  <ComboboxInput
-                    ref={inputRef}
-                    aria-label={props['aria-label']}
-                    displayValue={() => ''}
-                    onChange={(event) => setQuery(event.target.value)}
-                    onKeyDown={(event) => toggleActiveOptionOnSpace(event, activeOption as O | null)}
-                    className="w-full bg-transparent outline-hidden"
-                  />
-                  <MagnifyingGlassIcon className="w-5 h-5 shrink-0 text-black dark:text-white" />
-                </div>
-
-                <SelectOptionsList
-                  optionComponent={ComboboxOption}
-                  optionGroups={visibleGroups}
-                  isMulti={props.isMulti}
-                  size={props.size}
-                  isOptionDisabled={props.isOptionDisabled}
-                  renderOption={(option) => displayOption(option, 'menu')}
-                />
-              </ComboboxOptions>
-            )}
-          </Combobox>
-        </FloatingPortal>
+        props.disablePortal ? (
+          renderMenu()
+        ) : (
+          <FloatingPortal>{renderMenu()}</FloatingPortal>
+        )
       ) : null}
     </div>
   );

@@ -4,6 +4,7 @@ import Prose from 'components/common/Prose';
 import ArticleCardSection from 'components/learn/ArticleCardSection';
 import { locales } from 'lib/i18n/routing';
 import { getAllLearnCategories, getSidebar } from 'lib/utils/markdown-content';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import { getOpenGraphImageUrl } from 'lib/utils/og';
 import type { Metadata, NextPage } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -33,6 +34,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: t(`learn.sections.${category}.title`),
     description: t('learn.meta.description'),
+    ...getSeoMetadata(`/learn/${category}`, locale),
     openGraph: {
       images: getOpenGraphImageUrl(`/learn/${category}`, locale),
     },

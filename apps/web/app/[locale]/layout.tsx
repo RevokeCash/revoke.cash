@@ -73,14 +73,10 @@ const MainLayout = async ({ children, params }: Props) => {
   // suppressHydrationWarning is needed because ThemeScript adds the 'dark' class to <html> before hydration
   return (
     <html lang={locale} className={`${outfitRevoke.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
-      <head>
-        <NextIntlClientProvider>
-          <Analytics />
-        </NextIntlClientProvider>
-      </head>
       <body>
         <ThemeScript />
         <NextIntlClientProvider messages={{ common: messages.common }}>
+          <Analytics />
           <QueryProvider>
             <AuthSessionProvider>
               <EthereumProvider>

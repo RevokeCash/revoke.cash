@@ -1,7 +1,8 @@
 import type { Nullable } from '@revoke.cash/core/types';
 import { deduplicateArray } from '@revoke.cash/core/utils';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import matter from 'gray-matter';
+import { locales } from 'lib/i18n/routing';
 import type { ContentFile, ISidebarEntry, Person, RawContentFile } from 'lib/types';
 import { getTranslations } from 'next-intl/server';
 import { join } from 'path';
@@ -32,6 +33,16 @@ export const readContentFile = (
   } catch {
     return null;
   }
+};
+
+export const getAvailableContentLocales = (
+  slug: string | string[],
+  directory: ContentDirectory = 'learn',
+): string[] => {
+  const contentDirectory = join(process.cwd(), 'content');
+  const normalisedSlug = Array.isArray(slug) ? slug.join('/') : slug;
+
+  return locales.filter((locale) => existsSync(join(contentDirectory, locale, directory, `${normalisedSlug}.md`)));
 };
 
 export const readAndParseContentFile = (

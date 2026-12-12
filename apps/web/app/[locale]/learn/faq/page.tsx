@@ -7,6 +7,7 @@ import RichText from 'components/common/RichText';
 import Faq from 'components/faq/Faq';
 import FaqItem from 'components/faq/FaqItem';
 import { getSidebar } from 'lib/utils/markdown-content';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import { getOpenGraphImageUrl } from 'lib/utils/og';
 import type { Metadata, NextPage } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -29,6 +30,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: t('faq.meta.title'),
     description: t('faq.meta.description'),
+    ...getSeoMetadata('/learn/faq', locale),
     openGraph: {
       images: getOpenGraphImageUrl('/learn/faq', locale),
     },

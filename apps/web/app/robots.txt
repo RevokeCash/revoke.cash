@@ -1,6 +1,10 @@
 User-agent: *
 Allow: /
 Disallow: /private/
+Disallow: /*/private/
 Disallow: /admin
+Disallow: /account
+Disallow: /*/account
+Disallow: /api/
 
 Sitemap: https://revoke.cash/sitemap.xml

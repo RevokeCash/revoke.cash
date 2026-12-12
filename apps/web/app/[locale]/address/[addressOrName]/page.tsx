@@ -43,6 +43,7 @@ export const generateMetadata = async ({ params, searchParams }: Props): Promise
       chainName: chainName ?? 'Ethereum',
       networkCount: ROUNDED_DOWN_NETWORK_COUNT,
     }),
+    robots: { index: false, follow: false },
   };
 };
 

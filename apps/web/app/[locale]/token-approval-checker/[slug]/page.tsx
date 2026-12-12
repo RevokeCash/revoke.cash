@@ -12,6 +12,7 @@ import Href from 'components/common/Href';
 import Prose from 'components/common/Prose';
 import RichText from 'components/common/RichText';
 import { locales } from 'lib/i18n/routing';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import { getOpenGraphImageUrl } from 'lib/utils/og';
 import type { Metadata, NextPage } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -45,6 +46,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: t('token_approval_checker.meta.title', { chainName }),
     description: t('common.meta.description', { chainName, networkCount: ROUNDED_DOWN_NETWORK_COUNT }),
+    ...getSeoMetadata(`/token-approval-checker/${slug}`, locale),
     openGraph: {
       images: getOpenGraphImageUrl(`/token-approval-checker/${slug}`, locale),
     },

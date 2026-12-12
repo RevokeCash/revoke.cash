@@ -1,5 +1,6 @@
 import SharedLayout from 'app/layouts/SharedLayout';
 import AutomatedRevokingPageContent from 'components/premium/automated-revoking/AutomatedRevokingPageContent';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import type { Metadata, NextPage } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
@@ -18,6 +19,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: t('premium.automated_revoking.meta.title'),
     description: t('premium.automated_revoking.meta.description'),
+    ...getSeoMetadata('/premium/automated-revoking', locale),
   };
 };
 

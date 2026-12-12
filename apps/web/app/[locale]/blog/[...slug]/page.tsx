@@ -1,6 +1,7 @@
 import MarkdownProse from 'components/common/MarkdownProse';
 import { locales } from 'lib/i18n/routing';
-import { getAllContentSlugs, readAndParseContentFile } from 'lib/utils/markdown-content';
+import { getAllContentSlugs, getAvailableContentLocales, readAndParseContentFile } from 'lib/utils/markdown-content';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import type { Metadata, NextPage } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
@@ -29,6 +30,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: meta.title,
     description: meta.description,
+    ...getSeoMetadata(`/blog/${slug.join('/')}`, locale, getAvailableContentLocales(slug, 'blog')),
     openGraph: {
       images: meta.coverImage,
     },

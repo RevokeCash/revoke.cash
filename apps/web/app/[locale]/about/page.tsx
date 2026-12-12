@@ -1,6 +1,7 @@
 import SharedLayout from 'app/layouts/SharedLayout';
 import Timeline from 'components/about/Timeline';
 import ContentPageHero from 'components/common/ContentPageHero';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import type { Metadata, NextPage } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
@@ -22,6 +23,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: t('about.meta.title'),
     description: t('about.meta.description'),
+    ...getSeoMetadata('/about', locale),
   };
 };
 

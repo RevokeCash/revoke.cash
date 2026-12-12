@@ -1,9 +1,12 @@
 const SITE_URL = 'https://revoke.cash';
+const NON_DEFAULT_LOCALE_REGEX = /^\/(es|ja|ru|zh)(?=\/|$)/;
+const ENGLISH_ONLY_PATHS = new Set(['/disclaimer', '/privacy-policy', '/terms']);
 
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
   siteUrl: SITE_URL,
   generateIndexSitemap: false,
+  autoLastmod: false,
   alternateRefs: [
     {
       href: SITE_URL,
@@ -33,6 +36,21 @@ module.exports = {
   exclude: [
     // 404 pages should not be in the sitemap
     '/**404',
+    // Private, authenticated, admin, and removed embed routes should not be in the sitemap
+    '/private',
+    '/private/**',
+    '/*/private',
+    '/*/private/**',
+    '/account',
+    '/account/**',
+    '/*/account',
+    '/*/account/**',
+    '/admin',
+    '/admin/**',
+    '/embed',
+    '/embed/**',
+    '/*/embed',
+    '/*/embed/**',
     // Images and static files should not be in the sitemap
     '**/og.jpg/**',
     '**.jpg',
@@ -46,22 +64,29 @@ module.exports = {
   // work if you're using subdomains or separate domains for localisation.
   transform: async (config, originalPath) => {
     // Remove the leading /en/ from the default path (added for i18n in App Router + next-intl)
-    const path = `${originalPath}/`.replace(/^\/en\//, '/').replace(/\/+$/, '');
+    const normalizedPath = `${originalPath}/`.replace(/^\/en\//, '/').replace(/\/+$/, '');
+    // Preserve '/' for the English homepage so next-sitemap does not drop an empty loc
+    const path = normalizedPath || '/';
+    const localeIndependentPath = normalizedPath.replace(NON_DEFAULT_LOCALE_REGEX, '');
 
-    // Remove the locale part of the path (e.g. /es/about -> /about)
-    const extractLocaleIndependentPath = (path) => {
-      const matches = config.alternateRefs.map((alt) =>
-        `${config.siteUrl}${path}/`.replace(`${alt.href}/`, '/').replace(/\/+$/, ''),
-      );
-      return matches.sort((a, b) => a.length - b.length)[0];
-    };
+    // English-only legal docs should only appear once in the sitemap without non-English hreflang alternates
+    if (ENGLISH_ONLY_PATHS.has(localeIndependentPath)) {
+      if (path !== localeIndependentPath) return null;
 
-    const localeIndependentPath = extractLocaleIndependentPath(path);
+      return {
+        loc: path,
+        changefreq: config.changefreq,
+        priority: config.priority,
+        lastmod: config.autoLastmod ? new Date().toISOString() : undefined,
+      };
+    }
 
     // Map the locale independent path onto the locale paths
-    const alternateRefs = config.alternateRefs.map((alt) => {
-      return { ...alt, href: `${alt.href}${localeIndependentPath}`, hrefIsAbsolute: true };
-    });
+    const alternateRefs = config.alternateRefs.map((alternateRef) => ({
+      ...alternateRef,
+      href: `${alternateRef.href}${localeIndependentPath}`,
+      hrefIsAbsolute: true,
+    }));
 
     return {
       loc: path,

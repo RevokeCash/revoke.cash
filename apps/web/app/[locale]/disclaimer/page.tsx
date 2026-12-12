@@ -1,6 +1,7 @@
 import ContentPageLayout from 'app/layouts/ContentPageLayout';
 import MarkdownProse from 'components/common/MarkdownProse';
-import { readAndParseContentFile } from 'lib/utils/markdown-content';
+import { getAvailableContentLocales, readAndParseContentFile } from 'lib/utils/markdown-content';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import type { Metadata, NextPage } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
@@ -22,6 +23,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: t('common.meta.disclaimer.title'),
     description: t('common.meta.disclaimer.description'),
+    ...getSeoMetadata('/disclaimer', locale, getAvailableContentLocales('disclaimer', 'docs')),
   };
 };
 

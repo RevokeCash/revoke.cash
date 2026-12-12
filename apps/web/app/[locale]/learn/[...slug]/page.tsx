@@ -1,7 +1,13 @@
 import LearnLayout from 'app/layouts/LearnLayout';
 import MarkdownProse from 'components/common/MarkdownProse';
 import { locales } from 'lib/i18n/routing';
-import { getAllContentSlugs, getSidebar, readAndParseContentFile } from 'lib/utils/markdown-content';
+import {
+  getAllContentSlugs,
+  getAvailableContentLocales,
+  getSidebar,
+  readAndParseContentFile,
+} from 'lib/utils/markdown-content';
+import { getSeoMetadata } from 'lib/utils/metadata';
 import { rdfaTypeof } from 'lib/utils/rdfa';
 import type { Metadata, NextPage } from 'next';
 import { setRequestLocale } from 'next-intl/server';
@@ -31,6 +37,7 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
   return {
     title: meta.title,
     description: meta.description,
+    ...getSeoMetadata(`/learn/${slug.join('/')}`, locale, getAvailableContentLocales(slug, 'learn')),
     openGraph: {
       images: meta.coverImage,
     },
