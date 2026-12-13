@@ -6,7 +6,7 @@ FROM node:26-slim
 # read the OS store. The executor does not call HyperSync today, but it is in the image, so keep this in line with the indexer.
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 
-RUN npm install -g pnpm@12.29.0
+RUN npm install -g pnpm@12.27.0
 WORKDIR /app
 
 ENV NODE_ENV=production

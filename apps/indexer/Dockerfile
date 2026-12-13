@@ -6,7 +6,7 @@ FROM node:26-slim
 # reads the OS store. Without it, every HyperSync request fails with "invalid peer certificate: UnknownIssuer".
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 
-RUN npm install -g pnpm@12.29.0
+RUN npm install -g pnpm@12.27.0
 WORKDIR /app
 
 ENV NODE_ENV=production
