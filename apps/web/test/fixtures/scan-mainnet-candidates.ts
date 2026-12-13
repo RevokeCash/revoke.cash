@@ -3,7 +3,7 @@
  * for small transactions matching the real-fixture cases (direct EOA transferFrom, Uniswap V2/V3 router
  * pull, UniversalRouter+Permit2 swap, plain USDC transfer).
  *
- * Usage: apps/web $ yarn env tsx test/fixtures/scan-mainnet-candidates.ts [blockCount]
+ * Usage: apps/web $ pnpm denv tsx test/fixtures/scan-mainnet-candidates.ts [blockCount]
  */
 import { getChainConfig } from '@revoke.cash/core/chains';
 import { ERC20_TRANSFER_TOPIC } from '@revoke.cash/core/events';

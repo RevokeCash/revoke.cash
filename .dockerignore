@@ -24,6 +24,5 @@ apps/web/test
 .DS_Store
 *.swp
 
-# Yarn local state that must never reach the image (the cache alone is hundreds of MB)
-.yarn/cache
-.yarn/install-state.gz
+# pnpm local store (should never reach the image)
+.pnpm-store

@@ -15,16 +15,15 @@
     "./*": "./lib/*.ts"
   },
   "scripts": {
-    "env": "dotenvx run -f ../../.env --",
-    "allow-scripts": "cd ../.. && yarn run allow-scripts",
+    "denv": "dotenvx run -f ../../.env --",
     "typecheck": "tsc --noEmit",
     "check-chain-data": "tsx scripts/check-chain-data.ts",
-    "labels": "yarn env tsx scripts/labels/index.ts",
-    "db:generate": "yarn env drizzle-kit generate",
-    "db:migrate": "yarn env drizzle-kit migrate",
-    "db:push": "yarn env drizzle-kit push",
-    "db:studio": "yarn env drizzle-kit studio",
-    "db:drop": "yarn env drizzle-kit drop"
+    "labels": "pnpm denv tsx scripts/labels/index.ts",
+    "db:generate": "pnpm denv drizzle-kit generate",
+    "db:migrate": "pnpm denv drizzle-kit migrate",
+    "db:push": "pnpm denv drizzle-kit push",
+    "db:studio": "pnpm denv drizzle-kit studio",
+    "db:drop": "pnpm denv drizzle-kit drop"
   },
   "dependencies": {
     "@envio-dev/hypersync-client": "^1.4.0",
@@ -43,16 +42,6 @@
     "@dotenvx/dotenvx": "^2.21.0",
     "drizzle-kit": "^0.31.10",
     "tsx": "^4.23.12",
-    "typescript": "^6.0.3"
-  },
-  "lavamoat": {
-    "allowScripts": {
-      "drizzle-kit>@esbuild-kit/esm-loader>@esbuild-kit/core-utils>esbuild#0.18.20": false,
-      "drizzle-kit>esbuild#0.25.12": false,
-      "drizzle-kit>tsx>esbuild#0.28.1": false,
-      "tsx>esbuild#0.28.1": true,
-      "viem>ws>bufferutil#4.0.9": true,
-      "viem>ws>utf-8-validate#5.0.10": true
-    }
+    "typescript": "^7.0.2"
   }
 }

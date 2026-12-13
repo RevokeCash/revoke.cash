@@ -4,7 +4,7 @@ NEVER stage or unstage changes, just leave them in the working directory. The in
 
 ## Dev Server
 
-- NEVER start a dev server or production server yourself (no `yarn dev`, no `next dev`, no `preview_start`, not in the background, not in worktrees).
+- NEVER start a dev server or production server yourself (no `pnpm dev`, no `next dev`, no `preview_start`, not in the background, not in worktrees).
 - A dev server is always already running at http://localhost:3000. To verify changes, use the claude-in-chrome browser tools (navigate, read_page, computer, read_console_messages) against that URL.
 - If http://localhost:3000 is not responding, tell the user and ask them to start it. Do not start one yourself.
 
@@ -20,7 +20,7 @@ NEVER stage or unstage changes, just leave them in the working directory. The in
 - Stack: React 19, TypeScript (strict), Tailwind v4, wagmi + viem, TanStack Query, Zustand.
 - i18n: `next-intl`, locales `en`, `es`, `ja`, `ru`, `zh`.
 - Chain coverage: very large multichain surface (100+ networks).
-- Package manager: Yarn 4 (`nodeLinker: node-modules`, scripts locked down via `@lavamoat/allow-scripts`).
+- Package manager: pnpm 12 (build scripts locked down via `allowBuilds` + `strictDepBuilds: true` and 7-day `minimumReleaseAge` in `pnpm-workspace.yaml`).
 
 ### Conventions and Gotchas
 

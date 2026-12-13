@@ -11,7 +11,7 @@
  * Adding a new partitioned table = one line in PARTITIONED_TABLES below.
  *
  * Run with a valid DATABASE_URL set:
- *   packages/core $ yarn env tsx scripts/print-indexer-partitions.ts
+ *   packages/core $ pnpm denv tsx scripts/print-indexer-partitions.ts
  */
 import { getChainConfig, ORDERED_CHAINS } from '@revoke.cash/core/chains';
 import { type DatabaseClient, getDb } from '@revoke.cash/core/db/client';

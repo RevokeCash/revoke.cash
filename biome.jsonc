@@ -1,19 +1,19 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.3/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "vcs": {
-    "enabled": false,
+    "enabled": true,
     "clientKind": "git",
-    "useIgnoreFile": false
+    "useIgnoreFile": true
   },
   "files": {
     "ignoreUnknown": false,
     "includes": [
       "**",
       "!**/.next",
-      "!**/.yarn",
       "!**/public/assets",
       "!**/.vercel",
       "!**/package.json",
+      "!**/pnpm-lock.yaml",
       "!**/next-env.d.ts",
       "!**/drizzle",
       "!.claude", // background-task worktrees contain full repo copies with their own biome config
@@ -84,6 +84,16 @@
       "tailwindDirectives": true
     }
   },
+  "markdown": {
+    "formatter": {
+      "enabled": false
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "enabled": false
+    }
+  },
   "overrides": [
     {
       // NestJS DI relies on runtime imports for constructor-parameter types via reflect-metadata.
@@ -94,7 +104,7 @@
         "parser": {
           // NestJS uses parameter decorators (e.g. `@Inject(TOKEN)`) for DI tokens that aren't
           // class types. Biome flags these as TC39-stage-3-incompatible by default; that's not
-          // a relevant concern here because we run via @swc-node/register with experimental
+          // a relevant concern here because we run via @oxc-node/core with experimental
           // decorators, which is exactly what NestJS expects.
           "unsafeParameterDecoratorsEnabled": true
         }

@@ -93,8 +93,24 @@ function encode(mix) {
   const wavPath = join(temporaryDirectory, 'soundtrack.wav');
   writeWav(wavPath, mix);
   execFileSync(
-    'yarn',
-    ['remotion', 'ffmpeg', '-v', 'error', '-y', '-i', wavPath, '-c:a', 'aac', '-b:a', '192k', '-f', 'mp4', OUTPUT_PATH],
+    'pnpm',
+    [
+      'exec',
+      'remotion',
+      'ffmpeg',
+      '-v',
+      'error',
+      '-y',
+      '-i',
+      wavPath,
+      '-c:a',
+      'aac',
+      '-b:a',
+      '192k',
+      '-f',
+      'mp4',
+      OUTPUT_PATH,
+    ],
     { cwd: VIDEO_APP_DIRECTORY, stdio: 'inherit' },
   );
   rmSync(temporaryDirectory, { recursive: true, force: true });

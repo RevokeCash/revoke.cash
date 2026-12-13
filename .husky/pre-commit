@@ -1,2 +1,13 @@
-yarn lint --staged --error-on-warnings --no-errors-on-unmatched
-yarn typecheck
+./node_modules/.bin/biome check --staged --error-on-warnings --no-errors-on-unmatched &
+BIOME_PID=$!
+
+pnpm -r --parallel typecheck &
+TYPECHECK_PID=$!
+
+wait $BIOME_PID
+BIOME_STATUS=$?
+
+wait $TYPECHECK_PID
+TYPECHECK_STATUS=$?
+
+exit $((BIOME_STATUS || TYPECHECK_STATUS))

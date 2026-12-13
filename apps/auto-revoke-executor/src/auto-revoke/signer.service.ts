@@ -39,7 +39,7 @@ export class SignerService implements ExecutorSigners {
 
     throw new Error(
       `The ${lane} hot wallet ${signer.address} is missing cold delegations for chain(s) ${missingChainIds.join(', ')} ` +
-        `(run \`yarn ceremony --lane=${lane} --chains=${missingChainIds.join(',')}\`)`,
+        `(run \`pnpm ceremony --lane=${lane} --chains=${missingChainIds.join(',')}\`)`,
     );
   }
 }

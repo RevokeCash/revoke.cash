@@ -9,8 +9,7 @@
     "studio": "remotion studio",
     "render": "remotion render",
     "still": "remotion still",
-    "typecheck": "tsc --noEmit",
-    "allow-scripts": "cd ../.. && yarn allow-scripts"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.516",
@@ -26,13 +25,6 @@
   "devDependencies": {
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
-    "typescript": "^6.0.3"
-  },
-  "lavamoat": {
-    "allowScripts": {
-      "@remotion/cli>@remotion/renderer>ws>bufferutil#4.0.9": true,
-      "@remotion/cli>@remotion/renderer>ws>utf-8-validate#5.0.10": true,
-      "@remotion/cli>@remotion/bundler>esbuild#0.28.1": false
-    }
+    "typescript": "^7.0.2"
   }
 }

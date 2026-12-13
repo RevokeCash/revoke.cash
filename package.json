@@ -3,50 +3,43 @@
   "description": "Take back control of your wallet and stay safe by revoking token approvals you granted on Ethereum and over 100 other networks.",
   "version": "0.1.0",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "scripts": {
-    "dev": "yarn workspace web dev",
-    "dev:caddy": "caddy reverse-proxy --from localhost:3443 --to localhost:3000 & yarn dev",
-    "build": "yarn workspace web build",
-    "build:preview": "yarn workspace web build:preview",
-    "build:images": "yarn workspace web build:images",
-    "analyze": "yarn workspace web analyze",
-    "start": "yarn workspace web start",
-    "trim-sitemap": "yarn workspace web trim-sitemap",
+    "dev": "pnpm --filter web dev",
+    "dev:caddy": "bash -c 'caddy reverse-proxy --from localhost:3443 --to localhost:3000 & CADDY_PID=$!; trap \"kill $CADDY_PID 2>/dev/null\" EXIT INT TERM; pnpm dev'",
+    "dev:indexer:manager": "pnpm --filter @revoke.cash/indexer dev:manager",
+    "dev:indexer:worker": "pnpm --filter @revoke.cash/indexer dev:worker",
+    "dev:executor": "pnpm --filter @revoke.cash/auto-revoke-executor dev",
+    "build": "pnpm --filter web build",
+    "build:preview": "pnpm --filter web build:preview",
+    "analyze": "pnpm --filter web analyze",
+    "start": "pnpm --filter web start",
+    "trim-sitemap": "pnpm --filter web trim-sitemap",
     "lint": "biome check .",
-    "lint:fix": "yarn lint --write",
-    "typecheck": "yarn workspace @revoke.cash/core typecheck && yarn workspace @revoke.cash/backend typecheck && yarn workspace web typecheck && yarn workspace @revoke.cash/indexer typecheck && yarn workspace @revoke.cash/auto-revoke-executor typecheck && yarn workspace @revoke.cash/video typecheck",
-    "test": "yarn workspace web test",
-    "test:mocha": "yarn workspace web test:mocha",
-    "test:cypress": "yarn workspace web test:cypress",
-    "labels": "yarn workspace @revoke.cash/core labels",
-    "tsx": "yarn workspace web tsx",
-    "db:generate": "yarn workspace @revoke.cash/core db:generate",
-    "db:migrate": "yarn workspace @revoke.cash/core db:migrate",
-    "db:push": "yarn workspace @revoke.cash/core db:push",
-    "db:studio": "yarn workspace @revoke.cash/core db:studio",
-    "db:drop": "yarn workspace @revoke.cash/core db:drop",
-    "allow-scripts": "yarn workspaces foreach --all exec allow-scripts run",
-    "allow-scripts:check": "yarn workspaces foreach --all exec allow-scripts check",
-    "postinstall": "husky"
+    "lint:fix": "biome check --write .",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "test": "pnpm --filter web test",
+    "test:mocha": "pnpm --filter web test:mocha",
+    "test:cypress": "pnpm --filter web test:cypress",
+    "labels": "pnpm --filter @revoke.cash/core labels",
+    "check-chain-data": "pnpm --filter @revoke.cash/core check-chain-data",
+    "tsx": "pnpm --filter web tsx",
+    "db:generate": "pnpm --filter @revoke.cash/core db:generate",
+    "db:migrate": "pnpm --filter @revoke.cash/core db:migrate",
+    "db:push": "pnpm --filter @revoke.cash/core db:push",
+    "db:studio": "pnpm --filter @revoke.cash/core db:studio",
+    "db:drop": "pnpm --filter @revoke.cash/core db:drop",
+    "video:studio": "pnpm --filter @revoke.cash/video studio",
+    "update-dependencies": "pnpm up -i -L -r --include-workspace-root --include-github-actions",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.10",
     "@commitlint/cli": "^21.2.2",
     "@commitlint/config-conventional": "^21.2.2",
-    "@lavamoat/allow-scripts": "^5.1.0",
     "husky": "^9.1.7"
   },
-  "packageManager": "yarn@4.17.1",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": ">=22"
-  },
-  "lavamoat": {
-    "allowScripts": {
-      "$root$": true
-    }
+    "node": ">=26"
   }
 }

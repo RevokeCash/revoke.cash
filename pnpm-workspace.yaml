@@ -1,0 +1,16 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Supply-chain security: 7-day release age gate and explicit build-script allowlist.
+minimumReleaseAge: 10080
+strictDepBuilds: true
+allowBuilds:
+  '@reown/appkit': true
+  '@swc/core': true
+  cypress: true
+  esbuild: true
+  '@parcel/watcher': false
+  msgpackr-extract: false
+  node-hid: false
+  usb: false

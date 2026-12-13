@@ -18,6 +18,10 @@ const nextConfig = {
     unoptimized: process.env.NODE_ENV === 'development',
   },
   allowedDevOrigins: ['10.0.2.2'], // Android Chrome localhost
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   headers: async () => {
     // Add extra security headers to the admin pages and API endpoints
     const adminSecurityHeaders = [

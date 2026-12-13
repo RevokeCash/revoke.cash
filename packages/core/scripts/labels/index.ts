@@ -8,7 +8,7 @@
  * command: run `set` again with the `before` values that `get` shows, or restore the clone file from git and run
  * `exploit set` again.
  *
- * Run from the repo root as `yarn labels <command>` (see USAGE).
+ * Run from the repo root as `pnpm labels <command>` (see USAGE).
  */
 import { createInterface } from 'node:readline/promises';
 import { inspect, parseArgs } from 'node:util';
@@ -78,15 +78,15 @@ import { deleteSpenderLabel, setSpenderLabel, toStoredFalsePositives, toStoredRi
 import { deleteTokenLabel, editTokenLabel, type TokenLabelFields } from './tokens';
 
 const USAGE = `Usage (from the repo root):
-  yarn labels get <chainId> <address>
-  yarn labels spender set <chainId|all> <address> [--name <name>|none] [--contract-role <role>|none]
+  pnpm labels get <chainId> <address>
+  pnpm labels spender set <chainId|all> <address> [--name <name>|none] [--contract-role <role>|none]
                           [--risk <type>[=<data>]]... [--risk none]
                           [--false-positive <type>:<source>]... [--false-positive none] --reason <reason>
-  yarn labels spender delete <chainId|all> <address> --reason <reason>
-  yarn labels token set <chainId> <address> [--symbol <symbol>] [--decimals <0-${MAX_TOKEN_DECIMALS}>] [--logo-url <url>]
+  pnpm labels spender delete <chainId|all> <address> --reason <reason>
+  pnpm labels token set <chainId> <address> [--symbol <symbol>] [--decimals <0-${MAX_TOKEN_DECIMALS}>] [--logo-url <url>]
                         [--spam true|false|none] [--note <note>] --reason <reason>
-  yarn labels token delete <chainId> <address> --reason <reason>
-  yarn labels exploit set --reason <reason>
+  pnpm labels token delete <chainId> <address> --reason <reason>
+  pnpm labels exploit set --reason <reason>
 
   get          read-only: the merged spender and token views, the rows of every label table and the last 10
                audit events of the address

@@ -4,19 +4,18 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "env": "dotenvx run -f ../../.env --",
-    "allow-scripts": "cd ../.. && yarn run allow-scripts",
-    "dev": "NODE_OPTIONS=--max-old-space-size=8192 yarn env next dev",
-    "build": "yarn env next build && yarn env next-sitemap",
-    "build:preview": "yarn env next build --profile && yarn env next-sitemap",
+    "denv": "dotenvx run -f ../../.env --",
+    "dev": "NODE_OPTIONS=--max-old-space-size=8192 pnpm denv next dev",
+    "build": "pnpm denv next build && pnpm denv next-sitemap",
+    "build:preview": "pnpm denv next build --profile && pnpm denv next-sitemap",
     "trim-sitemap": "sed 's,<urlset.*,<urlset xmlns=\"https://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">,g' public/sitemap.xml",
-    "start": "yarn env next start",
-    "analyze": "ANALYZE=true yarn build",
+    "start": "pnpm denv next start",
+    "analyze": "ANALYZE=true pnpm build",
     "typecheck": "tsc --noEmit",
-    "test": "yarn test:mocha && yarn test:cypress",
+    "test": "pnpm test:mocha && pnpm test:cypress",
     "test:cypress": "cypress run",
-    "test:mocha": "yarn env mocha test/**/*.test.ts --",
-    "tsx": "yarn env tsx"
+    "test:mocha": "pnpm denv mocha test/**/*.test.ts --",
+    "tsx": "pnpm denv tsx"
   },
   "dependencies": {
     "@coinbase/wallet-sdk": "^4.3.7",
@@ -39,6 +38,7 @@
     "drizzle-orm": "^0.45.2",
     "gray-matter": "^4.0.3",
     "iron-session": "^8.0.4",
+    "ky": "^2.0.2",
     "mixpanel-browser": "^2.82.1",
     "next": "^16.3.2",
     "next-intl": "^4.13.7",
@@ -74,7 +74,7 @@
     "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/typography": "^0.5.20",
     "@types/mixpanel-browser": "^2.60.0",
-    "@types/node": "^22.20.1",
+    "@types/node": "^26.0.0",
     "@types/nprogress": "^0.2.3",
     "@types/pdfkit": "^0.17.6",
     "@types/react": "^19.2.18",
@@ -89,7 +89,7 @@
     "postcss": "^8.5.26",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.12",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "walkdir": "^0.4.1"
   },
   "mocha": {
@@ -98,16 +98,5 @@
     ],
     "timeout": 30000,
     "exit": true
-  },
-  "lavamoat": {
-    "allowScripts": {
-      "@walletconnect/ethereum-provider>@reown/appkit#1.8.19": true,
-      "cypress#15.21.0": true,
-      "next-intl>@parcel/watcher#2.5.6": false,
-      "tsx>esbuild#0.28.1": true,
-      "viem>ws>bufferutil#4.0.9": true,
-      "viem>ws>utf-8-validate#5.0.10": true,
-      "next-intl>@swc/core#1.15.47": true
-    }
   }
 }

@@ -4,7 +4,7 @@
  * in by hand) to the consolidated fixture file used by test/transfer-extraction.test.ts.
  *
  * Usage:
- *   apps/web $ yarn env tsx test/fixtures/record-transfer-trace.ts <chainId> <txHash> <name>
+ *   apps/web $ pnpm denv tsx test/fixtures/record-transfer-trace.ts <chainId> <txHash> <name>
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ import type { Hash } from 'viem';
 const main = async () => {
   const [chainIdArg, transactionHash, name] = process.argv.slice(2);
   if (!chainIdArg || !transactionHash || !name) {
-    console.error('Usage: yarn env tsx test/fixtures/record-transfer-trace.ts <chainId> <txHash> <name>');
+    console.error('Usage: pnpm denv tsx test/fixtures/record-transfer-trace.ts <chainId> <txHash> <name>');
     process.exit(1);
   }
 

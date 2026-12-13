@@ -13,8 +13,8 @@ If you want to learn more about (unlimited) token approvals, I wrote an article 
 ```
 git clone git@github.com:RevokeCash/revoke.cash.git
 cd revoke.cash
-yarn
-yarn dev
+pnpm install
+pnpm dev
 ```
 
 ### Environment variables
@@ -54,7 +54,7 @@ The first run asks for your password to add Caddy's local certificate authority 
 You can also start the dev server and Caddy with a single command:
 
 ```
-yarn dev:caddy
+pnpm dev:caddy
 ```
 
 ## Contributing
@@ -76,7 +76,7 @@ Besides the earlier requirements, we also require a publicly available RPC endpo
 
 #### Adding the network
 
-All network data is maintained by hand in this repository. Run `yarn check-chain-data --chain <chainId>` from `packages/core` to print a draft configuration with the data listed in `ethereum-lists/chains`, then:
+All network data is maintained by hand in this repository. Run `pnpm check-chain-data --chain <chainId>` to print a draft configuration with the data listed in `ethereum-lists/chains`, then:
 
 - Add the chain ID to `ChainId` in `packages/core/lib/chains/ids.ts`, keyed by the PascalCase display name of the network (`BNBChain`, `PolygonAmoy`).
 - Add a network configuration for the network to the `CHAINS` mapping in `packages/core/lib/chains/index.ts`. Every property below is required unless marked optional.
@@ -98,8 +98,8 @@ All network data is maintained by hand in this repository. Run `yarn check-chain
   - `isTestnet` (Optional): Whether the network is a testnet.
   - `isCanary` (Optional): Whether the network is a canary network.
   - `correspondingMainnetChainId` (Optional): The chain ID of the corresponding mainnet network (only for testnets or canary networks).
-- Run `yarn check-chain-data --update` from `packages/core` to record the network's upstream data in `scripts/chain-data-upstream.json`. Running the script without `--update` later reports upstream changes for all networks and checks that every explorer and info URL still responds.
-- Add the network to `CHAIN_SELECT_MAINNETS` or `CHAIN_SELECT_TESTNETS` depending on whether it is a mainnet or testnet. You can subsequently run `yarn tsx scripts/get-chain-order.ts` to determine its rough position in the network selection dropdown.
+- Run `pnpm check-chain-data --update` to record the network's upstream data in `scripts/chain-data-upstream.json`. Running the script without `--update` later reports upstream changes for all networks and checks that every explorer and info URL still responds.
+- Add the network to `CHAIN_SELECT_MAINNETS` or `CHAIN_SELECT_TESTNETS` depending on whether it is a mainnet or testnet. You can subsequently run `pnpm tsx scripts/get-chain-order.ts` to determine its rough position in the network selection dropdown.
 
 In `cypress/support/chain-fixtures.ts`:
 

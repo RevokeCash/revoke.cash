@@ -1,7 +1,7 @@
 #!/bin/bash
 
 if [[ $VERCEL_ENV == "production"  ]] ; then
-  npm run build
+  pnpm run build
 else
-  npm run build:preview
+  pnpm run build:preview
 fi
