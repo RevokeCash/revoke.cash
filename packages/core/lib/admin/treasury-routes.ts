@@ -85,7 +85,6 @@ const FEE_ROUTES: Partial<Record<ChainId, TreasuryRoute>> = {
   [ChainId.Boba]: relayTo('ETH', 'Base'),
   [ChainId.Morph]: relayTo('ETH', 'Base'),
   [ChainId.Katana]: relayTo('ETH', 'Base'),
-  [ChainId.Gensyn]: relayTo('ETH', 'Base'),
   // Relay only moves the native balance on Stable through its USDT0 ERC-20 (0x779Ded0c9e1022225f8E0630b35a9b54bE713736)
   [ChainId.Stable]: relayTo('ETH', 'Base'),
   [ChainId.Metis]: lifiTo('ETH', 'Base'),

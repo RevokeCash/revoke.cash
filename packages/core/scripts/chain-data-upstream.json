@@ -652,17 +652,6 @@
       "decimals": 18
     }
   },
-  "8822": {
-    "name": "IOTA EVM",
-    "explorerUrl": "https://explorer.evm.iota.org",
-    "rpcUrl": "https://json-rpc.evm.iotaledger.net",
-    "infoUrl": "https://www.iota.org",
-    "nativeCurrency": {
-      "name": "IOTA",
-      "symbol": "IOTA",
-      "decimals": 18
-    }
-  },
   "9008": {
     "name": "Shido Network",
     "explorerUrl": "https://shidoscan.com",
@@ -965,18 +954,6 @@
     "explorerUrl": "https://scrollscan.com",
     "rpcUrl": "https://rpc.scroll.io",
     "infoUrl": "https://scroll.io",
-    "nativeCurrency": {
-      "name": "Ether",
-      "symbol": "ETH",
-      "decimals": 18
-    }
-  },
-  "685689": {
-    "name": "Gensyn Mainnet",
-    "status": "active",
-    "explorerUrl": "https://gensyn-mainnet.explorer.alchemy.com",
-    "rpcUrl": "https://gensyn-mainnet.g.alchemy.com/public",
-    "infoUrl": "https://gensyn.network/",
     "nativeCurrency": {
       "name": "Ether",
       "symbol": "ETH",
