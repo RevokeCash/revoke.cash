@@ -32,8 +32,6 @@ const TransactionSubmittedToast = ({ chainId, transactionHash }: Props) => {
   );
 };
 
-export default TransactionSubmittedToast;
-
 export const displayTransactionSubmittedToast = (chainId: number, transactionHash: string) => {
   toast.info(<TransactionSubmittedToast chainId={chainId} transactionHash={transactionHash} />, {
     closeOnClick: false,

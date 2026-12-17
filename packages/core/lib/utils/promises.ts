@@ -1,8 +1,6 @@
 import PQueue from 'p-queue';
 import { delay, timeout } from '.';
 
-export const unpackResult = async <T>(promise: Promise<T[]>): Promise<T> => (await promise)[0];
-
 export const withFallback = async <T>(promise: Promise<T>, fallback: T): Promise<T> => {
   try {
     const res = await promise;
@@ -13,8 +11,6 @@ export const withFallback = async <T>(promise: Promise<T>, fallback: T): Promise
     return fallback;
   }
 };
-
-export const convertString = async (promise: Promise<any>) => String(await promise);
 
 export const filterAsync = async <T>(
   arrPromise: readonly T[] | Promise<readonly T[]>,

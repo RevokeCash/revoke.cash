@@ -1613,36 +1613,8 @@ export const isBackendSupportedChain = (chainId: DocumentedChainId): boolean => 
   return chain.isSupported() && chain.type !== SupportType.PROVIDER;
 };
 
-export const isProviderSupportedChain = (chainId: DocumentedChainId): boolean => {
-  return getChainConfig(chainId).type === SupportType.PROVIDER;
-};
-
-export const isHyperSyncSupportedChain = (chainId: DocumentedChainId): boolean => {
-  return getChainConfig(chainId).type === SupportType.HYPERSYNC;
-};
-
 export const isCovalentSupportedChain = (chainId: DocumentedChainId): boolean => {
   return getChainConfig(chainId).type === SupportType.COVALENT;
-};
-
-export const isEtherscanSupportedChain = (chainId: DocumentedChainId): boolean => {
-  return getChainConfig(chainId).type === SupportType.ETHERSCAN;
-};
-
-export const isBlockScoutSupportedChain = (chainId: DocumentedChainId): boolean => {
-  return getChainConfig(chainId).type === SupportType.BLOCKSCOUT;
-};
-
-export const isRoutescanSupportedChain = (chainId: DocumentedChainId): boolean => {
-  return getChainConfig(chainId).type === SupportType.ROUTESCAN;
-};
-
-export const isNodeSupportedChain = (chainId: DocumentedChainId): boolean => {
-  return getChainConfig(chainId).type === SupportType.BACKEND_NODE;
-};
-
-export const isCustomSupportedChain = (chainId: DocumentedChainId): boolean => {
-  return getChainConfig(chainId).type === SupportType.BACKEND_CUSTOM;
 };
 
 export const isMainnetChain = (chainId: DocumentedChainId): boolean => {

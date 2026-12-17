@@ -1,6 +1,6 @@
 import type { TokenBalance } from '@revoke.cash/core/tokens';
 import type { Nullable } from '@revoke.cash/core/types';
-import { formatUnits, parseEther } from 'viem';
+import { formatUnits } from 'viem';
 import { isNullish } from '.';
 import { calculateFiatValue } from './math';
 
@@ -78,22 +78,6 @@ export const formatFiatAmount = (
 
 export const formatUsdCents = (cents: number): string => {
   return formatFiatAmount(cents / 100) ?? '$0.00';
-};
-
-export const formatDonationTokenAmount = (tokenAmount: number | null, nativeToken: string) => {
-  if (tokenAmount === null) return '???';
-
-  const exponent = Math.floor(Math.log10(tokenAmount));
-  if (exponent >= 9) return `${(tokenAmount / 10 ** exponent).toFixed(2)}e${exponent} ${nativeToken}`;
-  if (exponent >= 6) return `${(tokenAmount / 1e6).toFixed(2)}M ${nativeToken}`;
-  if (exponent >= 3) return `${(tokenAmount / 1e3).toFixed(2)}k ${nativeToken}`;
-
-  const formatted = formatBalance(nativeToken, parseEther(tokenAmount.toString()), 18)!;
-
-  if (formatted.startsWith('<') || exponent > 0) return formatted;
-
-  // Indicate that the amount is an estimate when the amount is small enough that the rounding error matters
-  return `~${formatted}`;
 };
 
 export const addThousandsSeparators = (number: string) => {

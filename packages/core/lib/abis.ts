@@ -47,11 +47,6 @@ export const ERC1155_ABI = parseAbi([
   'function safeTransferFrom(address from, address to, uint256 id, uint256 amount, bytes data) public',
 ]);
 
-export const DAI_PERMIT_ABI = parseAbi([
-  'function permit(address holder, address spender, uint256 nonce, uint256 expiry, bool allowed, uint8 v, bytes32 r, bytes32 s) public',
-  'function gello() public',
-]);
-
 export const PERMIT2_ABI = parseAbi([
   'event Approval(address indexed owner, address indexed token, address indexed spender, uint160 amount, uint48 expiration)',
   'event Lockdown(address indexed owner, address token, address spender)',
@@ -73,21 +68,6 @@ export const PERMIT2_ABI = parseAbi([
   'struct PermitSingle { PermitDetails details; address spender; uint256 sigDeadline; }',
   'struct PermitBatch { PermitDetails[] details; address spender; uint256 sigDeadline; }',
   'struct PermitDetails { address token; uint160 amount; uint48 expiration; uint48 nonce; }',
-]);
-
-export const UNISWAP_V2_ROUTER_ABI = parseAbi([
-  'function getAmountsIn(uint256 amountOut, address[] memory path) public view returns (uint[] memory amounts)',
-  // Some Uniswap v2 forks (notably Solarbeam on Moonriver) have a different signature for getAmountsIn
-  'function getAmountsIn(uint256 amountOut, address[] memory path, uint256 fee) public view returns (uint[] memory amounts)',
-]);
-
-export const UNISWAP_V3_QUOTER_ABI = parseAbi([
-  'function quoteExactOutput(bytes memory path, uint256 amountOut) external returns (uint256 amountIn, uint160[] memory sqrtPriceX96AfterList, uint32[] memory initializedTicksCrossedList, uint256 gasEstimate)',
-]);
-
-export const UNISWAP_V3_POOL_ABI = parseAbi([
-  'function liquidity() external view returns (uint128)',
-  'function slot0() external view returns (uint160 sqrtPriceX96, int24 tick, uint16 observationIndex, uint16 observationCardinality, uint16 observationCardinalityNext, uint8 feeProtocol, bool unlocked)',
 ]);
 
 export const UNSTOPPABLE_DOMAINS_ABI = parseAbi([

@@ -170,11 +170,6 @@
   },
   "description": "管理您的 Premium 订阅和账户设置。",
   "error": "加载您的订阅数据时出现问题。请稍后重试。",
-  "granted": {
-    "active": "生效中",
-    "granted_by": "由 {address} 授予 • 有效期至 {date}",
-    "title": "已获授予的 Premium 访问权限"
-  },
   "meta": {
     "description": "管理您的账户和 Premium 设置。",
     "title": "账户设置"

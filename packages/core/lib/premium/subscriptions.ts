@@ -54,8 +54,6 @@ export interface PremiumSubscription {
   payments: SubscriptionPayment[];
 }
 
-export type PremiumSubscriptionRecord = typeof premiumSubscriptions.$inferSelect;
-
 export class PremiumSubscriptionError extends ExportableError {
   constructor(message: string) {
     super(message);

@@ -170,11 +170,6 @@
   },
   "description": "Manage your premium subscription and account settings.",
   "error": "Something went wrong loading your subscription data. Please try again later.",
-  "granted": {
-    "active": "Active",
-    "granted_by": "Granted by {address} • Valid until {date}",
-    "title": "Granted Premium Access"
-  },
   "meta": {
     "description": "Manage your account and premium settings.",
     "title": "Account Settings"

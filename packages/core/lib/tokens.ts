@@ -6,7 +6,6 @@ import { type TokenEvent, TokenEventType } from '@revoke.cash/core/events';
 import ky from '@revoke.cash/core/ky';
 import type { PublicTokenLabel } from '@revoke.cash/core/labels/merge';
 import type { Nullable } from '@revoke.cash/core/types';
-import { formatFixedPointBigInt } from '@revoke.cash/core/utils/formatting';
 import { withFallback } from '@revoke.cash/core/utils/promises';
 import { type Address, bytesToHex, getAddress, type PublicClient } from 'viem';
 import { SpamError } from './utils/errors';
@@ -232,10 +231,6 @@ export const getTokenBalances = async (
   return Object.fromEntries(entries);
 };
 
-export const hasZeroBalance = (balance: TokenBalance, decimals?: number) => {
-  return balance !== 'Unknown' && formatFixedPointBigInt(balance, decimals) === '0';
-};
-
 // Derives the canonical token reference (address + standard) from an indexed event. Returns undefined
 // for events that aren't token approval/transfer events. Replaces the old createTokenContract accessor.
 export const getEventTokenReference = (event: TokenEvent): TokenReference | undefined => {
@@ -260,13 +255,4 @@ const getEventTokenStandard = (event: TokenEvent): TokenStandard | undefined => 
 
 export const isErc721 = (token: TokenReference): boolean => {
   return token.standard === 'erc721';
-};
-
-export const ownsAnyOf = (ownedOrAllowedTokens: TokenData[], tokens: Address[]) => {
-  const tokenIsOwned = (expectedAddress: Address) =>
-    ownedOrAllowedTokens.some(
-      (token) => token.token.address === expectedAddress && typeof token.balance === 'bigint' && token.balance > 0n,
-    );
-
-  return tokens.some(tokenIsOwned);
 };

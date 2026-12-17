@@ -11,11 +11,6 @@ export interface RateLimit {
   timeout?: number;
 }
 
-export interface ConcurrencyLimit {
-  concurrency: number;
-  timeout?: number;
-}
-
 export enum TransactionType {
   REVOKE = 'revoke',
   DELEGATION_REVOKE = 'delegation_revoke',

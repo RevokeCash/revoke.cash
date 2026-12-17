@@ -18,7 +18,6 @@ export class OnchainSpenderCheck {
 
       if (this.isEOA(bytecode, nonce)) riskFactors.push({ type: 'eoa', source: 'onchain' });
       if (this.isUninitialized(bytecode, nonce)) riskFactors.push({ type: 'uninitialized', source: 'onchain' });
-      // if (this.isSmallBytecode(bytecode)) riskFactors.push({ type: 'unsafe', source: 'revoke' });
       if (this.isOpenSeaProxy(bytecode)) riskFactors.push({ type: 'deprecated', source: 'onchain' });
       if (this.isSuspiciousAddress(address)) riskFactors.push({ type: 'suspicious_address', source: 'onchain' });
       if (this.isCrimeEnjoyor(bytecode)) riskFactors.push({ type: 'blocklist', source: 'onchain' });
@@ -78,10 +77,6 @@ export class OnchainSpenderCheck {
 
   isUninitialized(bytecode: Hex | undefined, nonce: number): boolean {
     return isNullish(bytecode) && nonce === 0;
-  }
-
-  isSmallBytecode(bytecode?: Hex): boolean {
-    return !isNullish(bytecode) && bytecode.length > 0 && bytecode.length < 1000;
   }
 
   isEip7702Account(bytecode?: Hex): boolean {

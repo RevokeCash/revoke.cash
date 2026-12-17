@@ -1,5 +1,5 @@
 import { isAutoRevokeSupportedChain } from '@revoke.cash/core/auto-revoke/config';
-import { isBackendSupportedChain, isSupportedChain } from '@revoke.cash/core/chains';
+import { isSupportedChain } from '@revoke.cash/core/chains';
 import { getAddress, type Hash, type Hex, isAddress, isHash, isHex } from 'viem';
 import { z } from 'zod';
 
@@ -26,11 +26,6 @@ export const supportedChainIdSchema = chainIdSchema
     params: { status: 404 },
   })
   .transform((value) => value);
-
-export const backendSupportedChainIdSchema = supportedChainIdSchema.refine(isBackendSupportedChain, {
-  error: 'Unsupported chain',
-  params: { status: 404 },
-});
 
 export const autoRevokeSupportedChainIdSchema = chainIdSchema.refine(isAutoRevokeSupportedChain, {
   error: 'Unsupported chain',

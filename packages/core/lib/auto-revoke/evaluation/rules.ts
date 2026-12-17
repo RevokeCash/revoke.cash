@@ -5,11 +5,10 @@ import { premiumPlans, premiumSubscriptionAddresses, premiumSubscriptions } from
 import { scheduleEventsReindex } from '@revoke.cash/core/indexer/register';
 import { isUltimatePlan } from '@revoke.cash/core/premium/plans';
 import { activeSubscriptionsQuery, isSubscriptionActive } from '@revoke.cash/core/premium/subscriptions';
-import type { SpenderData } from '@revoke.cash/core/whois';
 import { and, asc, eq, gt, lte, notExists, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Address } from 'viem';
-import { deduplicateRiskFactors, getAllowanceRiskFactors, getRiskLevel, type RiskFactor } from '../../risk';
+import { getAllowanceRiskFactors, getRiskLevel, type RiskFactor } from '../../risk';
 import { ApiError } from '../../utils/errors';
 import { DAY, MINUTE } from '../../utils/time';
 import { requeueRulesBlockedActions } from '../actions';
@@ -421,9 +420,6 @@ export const getPrimaryTrigger = (matchedTriggers: MatchedTrigger[]): MatchedTri
   if (matchedTriggers.some((trigger) => trigger.type === 'risk_score')) return 'risk_score';
   return 'stale';
 };
-
-export const getRiskFactors = (spenderData: SpenderData | null | undefined): RiskFactor[] =>
-  deduplicateRiskFactors(spenderData?.riskFactors ?? []);
 
 const shouldMatchRiskScore = (riskFactors: RiskFactor[], sensitivity: RiskSensitivity): boolean => {
   if (sensitivity === 'exploits_only') return false;

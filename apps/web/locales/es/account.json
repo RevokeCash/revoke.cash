@@ -170,11 +170,6 @@
   },
   "description": "Gestiona tu suscripción premium y la configuración de tu cuenta.",
   "error": "Se produjo un error al cargar los datos de tu suscripción. Por favor inténtalo de nuevo más tarde.",
-  "granted": {
-    "active": "Activo",
-    "granted_by": "Concedido por {address} • Válido hasta {date}",
-    "title": "Acceso Premium Concedido"
-  },
   "meta": {
     "description": "Gestiona tu cuenta y la configuración premium.",
     "title": "Configuración de la Cuenta"

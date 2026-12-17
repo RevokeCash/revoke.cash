@@ -2,7 +2,9 @@ import { createNavigation } from 'next-intl/navigation';
 import nProgress from 'nprogress';
 import { routing } from './routing';
 
-export const { Link, redirect, usePathname, useRouter: useNextRouter } = createNavigation(routing);
+const { Link, usePathname, useRouter: useNextRouter } = createNavigation(routing);
+
+export { Link, usePathname };
 
 export function useRouter() {
   const router = useNextRouter();

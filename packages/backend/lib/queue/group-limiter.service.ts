@@ -14,7 +14,6 @@ export const GROUP_LIMITER_MIN_TIME = Symbol('GROUP_LIMITER_MIN_TIME');
 // 'drop' drops the job entirely, 'queue' keeps the job in-memory in bottleneck's queue, 'delay' delays the job using BullMQ's moveToDelayed method
 export type OverflowBehavior = 'drop' | 'queue' | 'delay';
 
-export type GroupBusyError = Bottleneck.BottleneckError;
 export const isGroupBusyError = (error: unknown): boolean =>
   error instanceof Bottleneck.BottleneckError && /dropped/i.test(error.message);
 
