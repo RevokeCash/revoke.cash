@@ -11,6 +11,7 @@ import {
   SwitchChainHandledError,
 } from '@revoke.cash/core/utils/errors';
 import { getFeeDollarAmount } from 'components/allowances/controls/batch-revoke/fee';
+import { displayTransactionErrorToast } from 'components/common/TransactionErrorToast';
 import { useAddress } from 'lib/hooks/page-context/AddressIdentityContext';
 import analytics from 'lib/utils/analytics';
 import { getConnectorName } from 'lib/utils/wallet';
@@ -100,7 +101,7 @@ export const useRevokeBatch = (allowances: TokenAllowanceData[], onUpdate: OnUpd
         if (isChainMismatchError(error)) {
           toast.error(t('common.toasts.chain_mismatch', { chainName: getChainName(chainId) }));
         } else {
-          toast.error(getWalletErrorMessage(error));
+          displayTransactionErrorToast(chainId, error, getWalletErrorMessage(error));
         }
       }
       throw error;

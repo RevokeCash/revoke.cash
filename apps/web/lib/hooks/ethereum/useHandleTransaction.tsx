@@ -9,6 +9,7 @@ import {
   parseErrorMessage,
   SwitchChainHandledError,
 } from '@revoke.cash/core/utils/errors';
+import { displayTransactionErrorToast } from 'components/common/TransactionErrorToast';
 import { displayTransactionSubmittedToast } from 'components/common/TransactionSubmittedToast';
 import analytics from 'lib/utils/analytics';
 import { getConnectorName } from 'lib/utils/wallet';
@@ -66,10 +67,10 @@ export const useHandleTransaction = (chainId: number) => {
         return void toast.error(t('common.toasts.revoke_failed_revert', { message }));
       }
 
-      return void toast.error(t('common.toasts.revoke_failed', { message }));
+      return void displayTransactionErrorToast(chainId, e, t('common.toasts.revoke_failed', { message }));
     }
 
-    return void toast.error(t('common.toasts.transaction_failed', { message }));
+    return void displayTransactionErrorToast(chainId, e, t('common.toasts.transaction_failed', { message }));
   };
 
   const handleTransaction = async (transactionPromise: Promise<TransactionSubmitted>, type: TransactionType) => {

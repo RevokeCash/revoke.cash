@@ -46,7 +46,8 @@
     "update": "Actualizar",
     "updating": "Actualizando",
     "upgrade_to_premium": "Actualizar a Premium",
-    "upgrade_to_ultimate": "Actualizar a Ultimate"
+    "upgrade_to_ultimate": "Actualizar a Ultimate",
+    "use_recommended_rpc": "Usar RPC recomendado"
   },
   "chain_select": {
     "mainnets": "Redes Principales",
@@ -185,6 +186,9 @@
     "transaction_failed": "❌ Transacción fallida: {message}",
     "transaction_submitted": "✅ ¡Transacción enviada!",
     "transaction_submitted_safe": "✅ Transacción creada en tu Safe. Es posible que otros firmantes deban confirmarla allí.",
-    "update_failed": "❌ Este token no admite la actualización de aprobaciones, por favor revócala en su lugar."
+    "update_failed": "❌ Este token no admite la actualización de aprobaciones, por favor revócala en su lugar.",
+    "wallet_rpc_failed": "El error proviene del RPC de {chainName} en tu cartera. Cambia a nuestro RPC recomendado e inténtalo de nuevo.",
+    "wallet_rpc_update_failed": "❌ Tu cartera no pudo cambiar su RPC de {chainName}. Configura esta URL de RPC en los ajustes de tu cartera:",
+    "wallet_rpc_updated": "✅ Tu cartera aceptó la solicitud, inténtalo de nuevo. Si sigue fallando, configura esta URL de RPC de {chainName} en los ajustes de tu cartera:"
   }
 }

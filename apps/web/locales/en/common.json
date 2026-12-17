@@ -46,7 +46,8 @@
     "update": "Update",
     "updating": "Updating",
     "upgrade_to_premium": "Upgrade to Premium",
-    "upgrade_to_ultimate": "Upgrade to Ultimate"
+    "upgrade_to_ultimate": "Upgrade to Ultimate",
+    "use_recommended_rpc": "Use Recommended RPC"
   },
   "chain_select": {
     "mainnets": "Mainnets",
@@ -185,6 +186,9 @@
     "transaction_failed": "❌ Transaction failed: {message}",
     "transaction_submitted": "✅ Transaction submitted!",
     "transaction_submitted_safe": "✅ Transaction created in your Safe. Other signers may need to confirm it there.",
-    "update_failed": "❌ This token does not support updating approvals, please revoke instead."
+    "update_failed": "❌ This token does not support updating approvals, please revoke instead.",
+    "wallet_rpc_failed": "The error comes from the {chainName} RPC in your wallet. Switch to our recommended RPC and try again.",
+    "wallet_rpc_update_failed": "❌ Your wallet could not change its {chainName} RPC. Set this RPC URL in your wallet settings:",
+    "wallet_rpc_updated": "✅ Your wallet accepted the request, please try again. If it still fails, set this {chainName} RPC URL in your wallet settings:"
   }
 }

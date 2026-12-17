@@ -112,6 +112,33 @@ export const isWalletLockedError = (error?: string | any): boolean => {
   return error?.toLowerCase()?.includes('while the controller is locked'); // MetaMask KeyringController
 };
 
+// The RPC that is configured in the user's wallet returned an error or did not respond
+export const isWalletRpcError = (error?: string | any): boolean => {
+  if (!error) return false;
+
+  if (typeof error !== 'string') {
+    return isWalletRpcError(parseErrorMessage(error)) || isWalletRpcError(stringifyError(error));
+  }
+
+  if (isInternalJsonRpcMessage(error)) return true;
+
+  const lowercaseMessage = error?.toLowerCase();
+  if (lowercaseMessage?.includes('rpc endpoint')) return true; // MetaMask ("RPC endpoint not found or unavailable.")
+  if (lowercaseMessage?.includes('request is being rate limited')) return true; // MetaMask
+  if (lowercaseMessage?.endsWith('unauthorized.')) return true; // MetaMask
+  return false;
+};
+
+export const isInsufficientFundsError = (error?: string | any): boolean => {
+  if (!error) return false;
+
+  if (typeof error !== 'string') {
+    return isInsufficientFundsError(parseErrorMessage(error)) || isInsufficientFundsError(stringifyError(error));
+  }
+
+  return error?.toLowerCase()?.includes('insufficient funds');
+};
+
 export const isBatchSizeError = (error?: string | any): boolean => {
   if (!error) return false;
 
@@ -380,7 +407,28 @@ export const parseErrorMessage = (error: any): string => {
     return stringifyError(errorMessage);
   }
 
-  return String(errorMessage);
+  const message = String(errorMessage);
+  if (!isInternalJsonRpcMessage(message)) return message;
+
+  return getWalletRpcErrorReason(error) ?? message;
+};
+
+const isInternalJsonRpcMessage = (message: string): boolean => {
+  return message.toLowerCase().includes('internal json-rpc error');
+};
+
+// When a wallet's own RPC returns an error, the wallet only reports "Internal JSON-RPC error." and keeps the actual
+// reason in the error data
+const getWalletRpcErrorReason = (error: unknown): string | null => {
+  const errorWithReason =
+    error instanceof BaseError ? error.walk((cause) => readErrorDataMessage(cause) !== null) : error;
+  return readErrorDataMessage(errorWithReason);
+};
+
+const readErrorDataMessage = (error: unknown): string | null => {
+  const data = (error as { data?: any } | null)?.data;
+  const messages = [data?.message, data?.cause?.message, data?.originalError?.message];
+  return messages.find((message) => typeof message === 'string' && !isInternalJsonRpcMessage(message)) || null;
 };
 
 // Some nodes (e.g. Ethereum mainnet) leave the revert reason out of the error message, so it is taken from the

@@ -8,7 +8,7 @@ const ToastifyConfig = () => (
     toastClassName="flex items-center justify-center text-center border border-black bg-white text-zinc-900 dark:bg-black dark:border-white dark:text-zinc-100"
     progressClassName="bg-black! dark:bg-white!"
     closeButton={({ closeToast, ariaLabel }) => (
-      <div className="w-6">
+      <div className="w-6 shrink-0">
         <button
           type="button"
           onClick={(e) => {

@@ -6,6 +6,7 @@ import { getChainName } from '@revoke.cash/core/chains';
 import { TransactionType } from '@revoke.cash/core/types';
 import { isChainMismatchError, isUserRejectionError, parseErrorMessage } from '@revoke.cash/core/utils/errors';
 import { isZeroFeeDollarAmount } from 'components/allowances/controls/batch-revoke/fee';
+import { displayTransactionErrorToast } from 'components/common/TransactionErrorToast';
 import { revokeAllowance, trackRevokeTransaction } from 'lib/allowances';
 import { recordBatchRevoke, trackBatchRevoke } from 'lib/allowances/batch-revoke';
 import { useTranslations } from 'next-intl';
@@ -71,7 +72,8 @@ export const useRevokeBatchQueuedTransactions = (allowances: TokenAllowanceData[
           } else if (isChainMismatchError(error)) {
             toast.error(t('common.toasts.chain_mismatch', { chainName: getChainName(chainId) }));
           } else {
-            toast.error(t('common.toasts.fee_payment_failed', { message: parseErrorMessage(error) }));
+            const message = t('common.toasts.fee_payment_failed', { message: parseErrorMessage(error) });
+            displayTransactionErrorToast(chainId, error, message);
           }
 
           console.error(error);

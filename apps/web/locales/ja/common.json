@@ -46,7 +46,8 @@
     "update": "更新",
     "updating": "更新中",
     "upgrade_to_premium": "プレミアムにアップグレード",
-    "upgrade_to_ultimate": "Ultimateにアップグレード"
+    "upgrade_to_ultimate": "Ultimateにアップグレード",
+    "use_recommended_rpc": "推奨RPCを使用"
   },
   "chain_select": {
     "mainnets": "メインネット",
@@ -185,6 +186,9 @@
     "transaction_failed": "❌ トランザクションが失敗しました：{message}",
     "transaction_submitted": "✅ トランザクションを送信しました！",
     "transaction_submitted_safe": "✅ Safeでトランザクションを作成しました。他の署名者がSafeで承認する必要がある場合があります。",
-    "update_failed": "❌ このトークンは許可の更新をサポートしていません。代わりに取り消してください。"
+    "update_failed": "❌ このトークンは許可の更新をサポートしていません。代わりに取り消してください。",
+    "wallet_rpc_failed": "このエラーは、ウォレットに設定されている{chainName}のRPCから返されました。推奨RPCに切り替えてから、もう一度お試しください。",
+    "wallet_rpc_update_failed": "❌ ウォレットで{chainName}のRPCを変更できませんでした。ウォレットの設定でRPC URLを次のものに変更してください：",
+    "wallet_rpc_updated": "✅ ウォレットがリクエストを承認しました。もう一度お試しください。それでも失敗する場合は、ウォレットの設定で{chainName}のRPC URLを次のものに変更してください："
   }
 }

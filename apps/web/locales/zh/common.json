@@ -46,7 +46,8 @@
     "update": "更新",
     "updating": "更新中",
     "upgrade_to_premium": "升级至 Premium",
-    "upgrade_to_ultimate": "升级至 Ultimate"
+    "upgrade_to_ultimate": "升级至 Ultimate",
+    "use_recommended_rpc": "使用推荐的 RPC"
   },
   "chain_select": {
     "mainnets": "主网",
@@ -185,6 +186,9 @@
     "transaction_failed": "❌ 交易失败：{message}",
     "transaction_submitted": "✅ 交易已提交！",
     "transaction_submitted_safe": "✅ 已在您的 Safe 中创建交易。其他签名人可能需要在 Safe 中确认。",
-    "update_failed": "❌ 此代币不支持更新授权，请改为撤销。"
+    "update_failed": "❌ 此代币不支持更新授权，请改为撤销。",
+    "wallet_rpc_failed": "该错误来自您钱包中的{chainName} RPC。请切换到我们推荐的 RPC 后重试。",
+    "wallet_rpc_update_failed": "❌ 您的钱包无法更改{chainName} RPC。请在钱包设置中设置以下 RPC URL：",
+    "wallet_rpc_updated": "✅ 您的钱包已接受请求，请重试。如果仍然失败，请在钱包设置中为{chainName}设置以下 RPC URL："
   }
 }

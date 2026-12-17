@@ -46,7 +46,8 @@
     "update": "Обновить",
     "updating": "Обновление",
     "upgrade_to_premium": "Перейти на Premium",
-    "upgrade_to_ultimate": "Перейти на Ultimate"
+    "upgrade_to_ultimate": "Перейти на Ultimate",
+    "use_recommended_rpc": "Использовать рекомендуемый RPC"
   },
   "chain_select": {
     "mainnets": "Основные сети",
@@ -185,6 +186,9 @@
     "transaction_failed": "❌ Сбой транзакции: {message}",
     "transaction_submitted": "✅ Транзакция отправлена!",
     "transaction_submitted_safe": "✅ Транзакция создана в вашем Safe. Возможно, другим подписантам нужно подтвердить её там.",
-    "update_failed": "❌ Этот токен не поддерживает обновление доступов, вместо этого отзовите их."
+    "update_failed": "❌ Этот токен не поддерживает обновление доступов, вместо этого отзовите их.",
+    "wallet_rpc_failed": "Ошибка поступила от RPC сети {chainName} в вашем кошельке. Переключитесь на рекомендуемый нами RPC и попробуйте снова.",
+    "wallet_rpc_update_failed": "❌ Ваш кошелек не смог изменить RPC сети {chainName}. Укажите этот RPC URL в настройках кошелька:",
+    "wallet_rpc_updated": "✅ Ваш кошелек принял запрос, попробуйте снова. Если ошибка повторится, укажите этот RPC URL для сети {chainName} в настройках кошелька:"
   }
 }
