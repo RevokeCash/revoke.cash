@@ -6,11 +6,12 @@ import {
   getChainName,
   isBackendSupportedChain,
 } from '@revoke.cash/core/chains';
-import { getChainActivity, getEventPrerequisites } from '@revoke.cash/core/chains/events';
+import { ChainId } from '@revoke.cash/core/chains/ids';
 import { type DatabaseTransaction, type DatabaseWriter, getDb, getTransactionalDb } from '@revoke.cash/core/db/client';
 import { indexerApprovalEventsState, indexerEvents, indexerEventsState } from '@revoke.cash/core/db/schema/indexer';
 import { acquireAdvisoryLock, excluded } from '@revoke.cash/core/db/utils';
 import { ERC721_TRANSFER_TOPIC, type Filter, type Log } from '@revoke.cash/core/events';
+import { EventDataSourceOutOfSyncError } from '@revoke.cash/core/events/errors';
 import {
   DivideAndConquerLogsProvider,
   getRpcLogsProvider,
@@ -36,7 +37,7 @@ import {
   isViemRequestTimeoutError,
   parseErrorMessage,
 } from '../utils/errors';
-import { mapAsync, mapAsyncSequential } from '../utils/promises';
+import { mapAsync, mapAsyncSequential, withTimeout } from '../utils/promises';
 import { TooMuchActivityError } from './errors';
 
 // The busiest subscriber wallet had 82,347 transactions on one chain on 2026-10-02, while the Relay solver that a bug once
@@ -247,7 +248,7 @@ export const indexApprovalEvents = async (
   }
 
   const logsProvider = getScriptLogsProvider(chainId);
-  const { toBlock } = await getEventPrerequisites(chainId, logsProvider);
+  const toBlock = await getApprovalScanToBlock(chainId, logsProvider);
 
   // The log source can be a few blocks behind the block that an earlier scan reached
   if (!isNullish(approvalsCursor) && toBlock <= approvalsCursor) return approvalsCursor;
@@ -309,6 +310,64 @@ const getApprovalsCursor = async (
 
   const cursors = [eventsCursor, approvalEventsState?.lastToBlock].filter((cursor) => !isNullish(cursor));
   return cursors.length > 0 ? Math.max(...cursors) : null;
+};
+
+// The transaction count is only included where it decides the activity, so it is missing for PulseChain
+const getChainActivity = async (
+  chainId: DocumentedChainId,
+  address: Address,
+  publicClient?: PublicClient,
+): Promise<{ hasActivity: boolean; transactionCount?: number }> => {
+  if (chainId === ChainId.PulseChain) return { hasActivity: await hasPulseChainPostForkActivity(address) };
+
+  // If the address is an EOA and has no transactions, we can skip fetching events for efficiency. Note that all deployed contracts have a nonce of >= 1
+  // See https://eips.ethereum.org/EIPS/eip-161
+  const client = publicClient ?? createViemPublicClientForChain(chainId);
+  const transactionCount = await withTimeout(
+    client.getTransactionCount({ address }),
+    10 * SECOND,
+    'RPC is unresponsive',
+  );
+  return { hasActivity: transactionCount > 0, transactionCount };
+};
+
+// For pulsechain we want to check whether an account has transacted after the fork timestamp,
+// since otherwise everyone that used Ethereum before the fork would have to wait to get their events.
+// Note: this doesn't work 100% for smart contract addresses, but the trade-off is worth it.
+const hasPulseChainPostForkActivity = async (address: Address): Promise<boolean> => {
+  const PULSECHAIN_FORK_BLOCK = 17_233_000;
+  const publicClient = createViemPublicClientForChain(ChainId.PulseChain);
+
+  try {
+    const [nonce, forkNonce, addressCode] = await Promise.all([
+      publicClient.getTransactionCount({ address }),
+      publicClient.getTransactionCount({ address, blockNumber: BigInt(PULSECHAIN_FORK_BLOCK) }),
+      publicClient.getCode({ address }),
+    ]);
+
+    // If the address is a smart contract, we cannot determine if it has activity after the fork, so we assume it does.
+    if (!isNullish(addressCode) && addressCode !== '0x') return true;
+
+    return nonce > forkNonce;
+  } catch {
+    // If we somehow cannot determine if the address has activity, we assume it does to avoid blocking users.
+    return true;
+  }
+};
+
+const getApprovalScanToBlock = async (chainId: DocumentedChainId, logsProvider: LogsProvider): Promise<number> => {
+  const publicClient = createViemPublicClientForChain(chainId);
+
+  const [toBlock, rpcBlock] = await Promise.all([logsProvider.getLatestBlock(), publicClient.getBlockNumber()]);
+
+  if (rpcBlock > toBlock + 1000) {
+    console.log(
+      `${getChainName(chainId)}: Events data source is out of sync with the blockchain, please try again later.`,
+    );
+    throw new EventDataSourceOutOfSyncError(chainId);
+  }
+
+  return toBlock;
 };
 
 const isBusySmartContract = async (

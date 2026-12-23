@@ -72,10 +72,6 @@ export const RateLimiters = {
     points: 5,
     duration: 1,
   }),
-  LOGS: new RateLimiterMemory({
-    points: 200,
-    duration: 1,
-  }),
   PRICE: new RateLimiterMemory({
     points: 50,
     duration: 1,

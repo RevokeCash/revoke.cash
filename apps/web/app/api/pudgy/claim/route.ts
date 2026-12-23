@@ -1,7 +1,7 @@
-import { getAllowancesFromEvents, simulateRevokeAllowance } from '@revoke.cash/core/allowances';
+import { simulateRevokeAllowance } from '@revoke.cash/core/allowances';
 import { createViemPublicClientForChain } from '@revoke.cash/core/chains';
-import { getTokenEvents } from '@revoke.cash/core/chains/events';
-import { getScriptLogsProvider } from '@revoke.cash/core/events/providers';
+import { getAddressDataFromApprovalEvents } from '@revoke.cash/core/indexer/allowances-read';
+import { indexApprovalEvents } from '@revoke.cash/core/indexer/events';
 import { addressSchema } from '@revoke.cash/core/schemas';
 import { isNullish } from '@revoke.cash/core/utils';
 import { ApiError, parseErrorMessage } from '@revoke.cash/core/utils/errors';
@@ -41,18 +41,6 @@ export async function POST(req: NextRequest) {
     const chainId = 1;
     const { address } = body;
 
-    // Get the events and allowances for the user. We skip Transfer events and read allowances on-chain (like the
-    // frontend does), because some tokens (e.g. ERC6909-backed ZAMM coins) spend allowances without an ERC20 Transfer
-    const publicClient = createViemPublicClientForChain(chainId);
-    const logsProvider = getScriptLogsProvider(chainId);
-    const { events } = await getTokenEvents(chainId, address, logsProvider, { includeTransferFromEvents: false });
-    const allowances = await getAllowancesFromEvents(address, events, publicClient, chainId, {
-      transferEventsAvailable: false,
-    });
-    const revokableAllowances = await Promise.all(
-      allowances.map((allowance) => simulateRevokeAllowance(allowance, publicClient)),
-    );
-
     if (await alreadyOwnsSoulboundToken(address)) {
       throw new ApiError(400, 'User already owns the SBT', {
         status: 'already_claimed',
@@ -67,6 +55,17 @@ export async function POST(req: NextRequest) {
         message: 'User has no transactions and no ETH balance on Ethereum',
       });
     }
+
+    // Get the events and allowances for the user. We skip Transfer events and read allowances on-chain (like the
+    // frontend does), because some tokens (e.g. ERC6909-backed ZAMM coins) spend allowances without an ERC20 Transfer
+    const approvalsToBlock = await indexApprovalEvents(address, chainId);
+    const allowances = isNullish(approvalsToBlock)
+      ? []
+      : (await getAddressDataFromApprovalEvents(address, chainId, approvalsToBlock)).allowances;
+    const publicClient = createViemPublicClientForChain(chainId);
+    const revokableAllowances = await Promise.all(
+      allowances.map((allowance) => simulateRevokeAllowance(allowance, publicClient)),
+    );
 
     // Check if the user has active allowances that can be revoked
     const activeAllowances = revokableAllowances.filter((allowance) => isNullish(allowance.payload.revokeError));

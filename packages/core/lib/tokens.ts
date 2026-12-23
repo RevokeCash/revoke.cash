@@ -56,7 +56,7 @@ export const isSpamTokenSymbol = (symbol: string) => {
 };
 
 // The label that revoke.cash serves at /api/labels (public at /generated). It fails open: without a label the spam
-// checks run. The URL is absolute, because the Pudgy claim route runs this on the server (through getTokenEvents).
+// checks run.
 export const fetchTokenLabel = async (address: Address, chainId: number): Promise<PublicTokenLabel | undefined> => {
   try {
     const label = await ky
