@@ -1,6 +1,11 @@
-import { type AddressData, AllowanceType, type TokenAllowanceData } from '@revoke.cash/core/allowances';
+import {
+  type AddressData,
+  AllowanceType,
+  getAllowancesFromEvents,
+  type TokenAllowanceData,
+} from '@revoke.cash/core/allowances';
 import { getHistoryEventSpenderAddress } from '@revoke.cash/core/allowances/history';
-import type { DocumentedChainId } from '@revoke.cash/core/chains';
+import { createViemPublicClientForChain, type DocumentedChainId } from '@revoke.cash/core/chains';
 import { getDb } from '@revoke.cash/core/db/client';
 import { indexerEvents, indexerTransferDetails } from '@revoke.cash/core/db/schema/indexer';
 import {
@@ -77,6 +82,31 @@ export const getCachedAddressData = async (address: Address, chainId: Documented
     computedToBlock: allowanceState?.computedToBlock ?? null,
     ...(isApprovedTransfersSupportedChain(chainId) ? { pendingTransferClassifications } : {}),
   };
+
+  return { state, allowances, events };
+};
+
+// Addresses that are only scanned on demand have no Transfer events and no stored allowances. Their allowances are
+// derived from the approval events and read on-chain, like the free dashboard did in the browser.
+export const getAddressDataFromApprovalEvents = async (
+  address: Address,
+  chainId: DocumentedChainId,
+  toBlock: number,
+): Promise<AddressData> => {
+  const approvalEvents = cleanApprovalEvents(await fetchApprovalEventsFromCache(address, chainId, toBlock));
+  const uniqueTokens = deduplicateArray(approvalEvents.map((event) => event.token));
+  const metadataByToken = await getCompleteTokenMetadata(chainId, uniqueTokens);
+  const usableEvents = approvalEvents.filter((event) => isUsableTokenMetadata(metadataByToken.get(event.token)));
+
+  // Spender data is left out, because the dashboard looks it up itself for events and allowances without it
+  const events = serializeHistoryRelevantEvents(usableEvents, metadataByToken, new Map());
+
+  const publicClient = createViemPublicClientForChain(chainId);
+  const allowances = await getAllowancesFromEvents(address, events, publicClient, chainId, {
+    transferEventsAvailable: false,
+  });
+
+  const state = { checkedAt: new Date().toISOString(), computedToBlock: toBlock };
 
   return { state, allowances, events };
 };

@@ -96,11 +96,11 @@ export const useAddressPageContext = () => {
 };
 
 export const useAddressEvents = () => {
-  const context = useAddressPageContext();
-  return context.addressData.eventContext;
+  const { events, isLoading, error } = useAddressPageContext().addressData;
+  return { events, isLoading, error };
 };
 
 export const useAddressAllowances = () => {
-  const context = useAddressPageContext();
-  return context.addressData.allowanceContext;
+  const { allowances, isLoading, error, onUpdate } = useAddressPageContext().addressData;
+  return { allowances, isLoading, error, onUpdate };
 };

@@ -1,57 +1,69 @@
 'use client';
 
-import type { AddressData, OnUpdate, TokenAllowanceData } from '@revoke.cash/core/allowances';
-import type { EnrichedTokenEvent, TokenEvent } from '@revoke.cash/core/events';
+import {
+  type AddressData,
+  type AllowanceUpdateProperties,
+  applyRevokeToAllowances,
+  applyUpdateToAllowances,
+  type OnUpdate,
+  type TokenAllowanceData,
+} from '@revoke.cash/core/allowances';
 import { isNullish } from '@revoke.cash/core/utils';
-import { useMemo } from 'react';
+import { isTooMuchActivityError } from '@revoke.cash/core/utils/errors';
+import { useQuery } from '@tanstack/react-query';
+import { dtoKy } from 'lib/ky';
+import analytics from 'lib/utils/analytics';
+import { useCallback, useMemo } from 'react';
 import type { Address } from 'viem';
-import { useEvents } from './events/useEvents';
-import { useAllowances } from './useAllowances';
+import { queryClient } from '../QueryProvider';
+import { useEnrichAllowances } from './useEnrichAllowances';
 
-interface UseAddressDataResult {
-  data: AddressData | undefined;
-  events: EnrichedTokenEvent[] | undefined;
-  rawEvents: TokenEvent[] | undefined;
-  allowances: TokenAllowanceData[] | undefined;
-  isLoading: boolean;
-  error: Error | null;
-  onUpdate: OnUpdate;
-  eventContext: ReturnType<typeof useEvents>;
-  allowanceContext: ReturnType<typeof useAllowances>;
-}
+// Loads the approvals of an address on a single chain. The backend indexes the address on demand in this request
+export const useAddressData = (address: Address, chainId: number) => {
+  const { data, isLoading, error } = useQuery<AddressData, Error>({
+    queryKey: getAddressDataQueryKey(address, chainId),
+    queryFn: () => fetchAddressData(address, chainId),
+    // An address with too much activity fails in the same way again, so only other errors are tried once more
+    retry: (failureCount, error) => !isTooMuchActivityError(error) && failureCount < 1,
+    enabled: !isNullish(address) && !isNullish(chainId),
+  });
 
-export const useAddressData = (address: Address, chainId: number): UseAddressDataResult => {
-  const eventContext = useEvents(address, chainId);
-  const allowanceContext = useAllowances(address, eventContext.events, chainId);
+  const chainAllowances = useMemo(() => {
+    return [{ chainId, allowances: data?.allowances ?? [] }];
+  }, [chainId, data?.allowances]);
 
-  const error = allowanceContext.error || eventContext.error || null;
-  const isLoading =
-    (allowanceContext.isLoading || eventContext.isLoading || isNullish(allowanceContext.allowances)) && !error;
+  const [enrichedAllowances] = useEnrichAllowances({ owner: address, chainAllowances });
+  const allowances = data ? enrichedAllowances : undefined;
 
-  const data = useMemo<AddressData | undefined>(() => {
-    if (isNullish(eventContext.events) || isNullish(allowanceContext.allowances)) return undefined;
+  const onUpdate: OnUpdate = useCallback(
+    async (allowance: TokenAllowanceData, updatedProperties: AllowanceUpdateProperties = {}) => {
+      const queryKey = getAddressDataQueryKey(address, allowance.chainId);
 
-    return {
-      state: eventContext.state ?? { checkedAt: null, computedToBlock: null },
-      allowances: allowanceContext.allowances,
-      events: eventContext.events,
-    };
-  }, [allowanceContext.allowances, eventContext.events, eventContext.state]);
+      queryClient.setQueryData<AddressData | undefined>(queryKey, (addressData) => {
+        if (!addressData) return addressData;
 
-  return {
-    data,
-    events: data?.events,
-    rawEvents: eventContext.rawEvents,
-    allowances: data?.allowances,
-    isLoading,
-    error,
-    onUpdate: allowanceContext.onUpdate,
-    eventContext,
-    allowanceContext: {
-      ...allowanceContext,
-      allowances: allowanceContext.allowances,
-      isLoading,
-      error,
+        const updatedAllowances =
+          !updatedProperties.amount || updatedProperties.amount === 0n
+            ? applyRevokeToAllowances(addressData.allowances, allowance)
+            : applyUpdateToAllowances(addressData.allowances, allowance, updatedProperties);
+
+        return { ...addressData, allowances: updatedAllowances };
+      });
     },
-  };
+    [address],
+  );
+
+  return { allowances, events: data?.events, isLoading, error, onUpdate };
+};
+
+const getAddressDataQueryKey = (address: Address, chainId: number) => ['address-data', address, chainId] as const;
+
+const fetchAddressData = async (address: Address, chainId: number): Promise<AddressData> => {
+  const addressData = await dtoKy
+    .post(`/api/${chainId}/allowances/${address}`, { retry: { limit: 3, statusCodes: [429] } })
+    .json<AddressData>();
+
+  analytics.track('Fetched Allowances', { account: address, chainId });
+
+  return addressData;
 };

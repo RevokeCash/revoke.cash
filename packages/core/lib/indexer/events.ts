@@ -6,14 +6,15 @@ import {
   getChainName,
   isBackendSupportedChain,
 } from '@revoke.cash/core/chains';
-import { getChainActivity } from '@revoke.cash/core/chains/events';
+import { getChainActivity, getEventPrerequisites } from '@revoke.cash/core/chains/events';
 import { type DatabaseTransaction, type DatabaseWriter, getDb, getTransactionalDb } from '@revoke.cash/core/db/client';
-import { indexerEvents, indexerEventsState } from '@revoke.cash/core/db/schema/indexer';
+import { indexerApprovalEventsState, indexerEvents, indexerEventsState } from '@revoke.cash/core/db/schema/indexer';
 import { acquireAdvisoryLock, excluded } from '@revoke.cash/core/db/utils';
 import { ERC721_TRANSFER_TOPIC, type Filter, type Log } from '@revoke.cash/core/events';
 import {
   DivideAndConquerLogsProvider,
   getRpcLogsProvider,
+  getScriptLogsProvider,
   type LogsProvider,
   ScriptLogsProvider,
   ViemLogsProvider,
@@ -36,6 +37,7 @@ import {
   parseErrorMessage,
 } from '../utils/errors';
 import { mapAsync, mapAsyncSequential } from '../utils/promises';
+import { TooMuchActivityError } from './errors';
 
 // The busiest subscriber wallet had 82,347 transactions on one chain on 2026-10-02, while the Relay solver that a bug once
 // subscribed had over 1 million on 10 chains (17 million on Base)
@@ -219,6 +221,69 @@ export const indexEvents = async (address: Address, chainId: DocumentedChainId):
   }
 
   return result;
+};
+
+// Scans only the approval events of an address, for addresses that the scheduled indexer does not scan (no Premium).
+// It has its own scan state, because Transfer events are only complete up to the `lastToBlock` of the scheduled
+// indexer. Returns the block that the approval events are complete up to, or null if the address has no activity on
+// this chain.
+export const indexApprovalEvents = async (address: Address, chainId: DocumentedChainId): Promise<number | null> => {
+  const approvalsCursor = await getApprovalsCursor(address, chainId);
+
+  if (isNullish(approvalsCursor)) {
+    const { hasActivity, transactionCount } = await getChainActivity(chainId, address);
+    if (!hasActivity) return null;
+
+    if (!isNullish(transactionCount) && transactionCount >= MAX_TRANSACTION_COUNT) {
+      throw new TooMuchActivityError(chainId);
+    }
+  }
+
+  const logsProvider = getScriptLogsProvider(chainId);
+  const { toBlock } = await getEventPrerequisites(chainId, logsProvider);
+
+  // The log source can be a few blocks behind the block that an earlier scan reached
+  if (!isNullish(approvalsCursor) && toBlock <= approvalsCursor) return approvalsCursor;
+
+  const fromBlock = isNullish(approvalsCursor) ? 0 : Math.max(0, approvalsCursor - REORG_DEPTH + 1);
+  const filters = Object.values(
+    buildTokenEventFilters(address, fromBlock, toBlock, { includeTransferFromEvents: false }),
+  );
+  const fetchedFilterEvents = await fetchFilterEvents(chainId, logsProvider, filters, true);
+
+  await getTransactionalDb().transaction(async (trx) => {
+    await acquireEventsIndexingLock(trx, address, chainId);
+    await commitFetchedFilterEvents(trx, chainId, fetchedFilterEvents, addressToTopic(address));
+
+    await trx
+      .insert(indexerApprovalEventsState)
+      .values({ address, chainId, lastToBlock: toBlock })
+      .onConflictDoUpdate({
+        target: [indexerApprovalEventsState.address, indexerApprovalEventsState.chainId],
+        set: { lastToBlock: toBlock },
+      });
+  });
+
+  return toBlock;
+};
+
+// Scheduled scans fetch approval events too, so approval events are complete up to the highest of the two cursors
+const getApprovalsCursor = async (address: Address, chainId: DocumentedChainId): Promise<number | null> => {
+  const db = getDb();
+
+  const [eventsState, approvalEventsState] = await Promise.all([
+    db.query.indexerEventsState.findFirst({
+      where: and(eq(indexerEventsState.address, address), eq(indexerEventsState.chainId, chainId)),
+      columns: { lastToBlock: true },
+    }),
+    db.query.indexerApprovalEventsState.findFirst({
+      where: and(eq(indexerApprovalEventsState.address, address), eq(indexerApprovalEventsState.chainId, chainId)),
+      columns: { lastToBlock: true },
+    }),
+  ]);
+
+  const cursors = [eventsState?.lastToBlock, approvalEventsState?.lastToBlock].filter((cursor) => !isNullish(cursor));
+  return cursors.length > 0 ? Math.max(...cursors) : null;
 };
 
 const isBusySmartContract = async (

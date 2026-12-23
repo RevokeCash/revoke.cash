@@ -106,7 +106,7 @@ const hasPulseChainPostForkActivity = async (address: Address): Promise<boolean>
   }
 };
 
-const getEventPrerequisites = async (chainId: DocumentedChainId, logsProvider: LogsProvider) => {
+export const getEventPrerequisites = async (chainId: DocumentedChainId, logsProvider: LogsProvider) => {
   const publicClient = createViemPublicClientForChain(chainId);
 
   const [fromBlock, toBlock, rpcBlock] = await Promise.all([
