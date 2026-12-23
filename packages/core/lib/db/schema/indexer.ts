@@ -49,6 +49,22 @@ export const indexerEventsState = indexerSchema.table(
   ],
 );
 
+// Addresses without Premium are only scanned on demand, and only for approval events. Their scan state is kept apart
+// from events_state, so that the scheduled indexer and its queries only see the addresses that it scans itself.
+export const indexerApprovalEventsState = indexerSchema.table(
+  'approval_events_state',
+  {
+    address: lowercaseAddress('address').notNull(),
+    chainId: integer('chain_id').notNull(),
+    lastToBlock: bigint('last_to_block', { mode: 'number' }).notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [primaryKey({ name: 'approval_events_state_pkey', columns: [table.address, table.chainId] })],
+);
+
 export const indexerBlockTimestamps = indexerSchema.table(
   'block_timestamps',
   {
@@ -89,6 +105,7 @@ export const indexerEvents = indexerSchema.table(
       name: 'events_pkey',
       columns: [table.chainId, table.transactionHash, table.logIndex],
     }),
+    index('idx_events_address').on(table.chainId, table.address),
     index('idx_events_topic0').on(table.chainId, table.topic0),
     index('idx_events_topic1_block_number')
       .on(table.chainId, table.topic1, table.blockNumber)

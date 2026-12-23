@@ -110,7 +110,6 @@ export const usePremiumChainAllowanceData = ({
       if (isHistorical) return;
       const chainId = allowance.chainId;
 
-      await queryClient.invalidateQueries({ queryKey: ['blockNumber', chainId], refetchType: 'none' });
       await queryClient.invalidateQueries({
         queryKey: ['premium-address-data', address, chainId],
         refetchType: 'none',

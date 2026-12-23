@@ -1,8 +1,11 @@
 'use client';
 
+import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { getAllowanceKey, simulateRevokeAllowance, type TokenAllowanceData } from '@revoke.cash/core/allowances';
 import { isNullish } from '@revoke.cash/core/utils';
 import { useQuery } from '@tanstack/react-query';
+import EmptyState from 'components/common/EmptyState';
+import ErrorDisplay from 'components/common/ErrorDisplay';
 import Loader from 'components/common/Loader';
 import { useAddress } from 'lib/hooks/page-context/AddressIdentityContext';
 import { useAddressAllowances } from 'lib/hooks/page-context/AddressPageContext';
@@ -15,10 +18,14 @@ import { alreadyOwnsSoulboundToken, canMint } from './utils';
 
 const PudgyChecker = () => {
   const { address } = useAddress();
-  const { allowances, isLoading } = useAddressAllowances();
+  const { allowances, isLoading, error } = useAddressAllowances();
   const config = useConfig();
 
-  const { data: status, isLoading: isLoadingStatus } = useQuery({
+  const {
+    data: status,
+    isLoading: isLoadingStatus,
+    error: statusError,
+  } = useQuery({
     queryKey: ['pudgy-checker', allowances?.map(getAllowanceKey)],
     queryFn: async () => {
       const status = await getPudgyCheckerStatus(address, allowances!, config);
@@ -30,9 +37,19 @@ const PudgyChecker = () => {
 
   if (!address) return null;
 
+  const displayError = error || statusError;
+
   return (
     <Loader isLoading={isLoading || isLoadingStatus}>
-      <PudgyCheckerStatus address={address} status={status ?? 'has_allowances'} />
+      {displayError ? (
+        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800">
+          <EmptyState icon={ExclamationTriangleIcon} iconClassName="text-red-500 dark:text-red-400">
+            <ErrorDisplay error={displayError} withIcon={false} className="whitespace-normal" />
+          </EmptyState>
+        </div>
+      ) : (
+        <PudgyCheckerStatus address={address} status={status ?? 'has_allowances'} />
+      )}
     </Loader>
   );
 };

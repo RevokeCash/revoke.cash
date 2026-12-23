@@ -6,14 +6,16 @@ import {
   getChainName,
   isBackendSupportedChain,
 } from '@revoke.cash/core/chains';
-import { getChainActivity } from '@revoke.cash/core/chains/events';
+import { ChainId } from '@revoke.cash/core/chains/ids';
 import { type DatabaseTransaction, type DatabaseWriter, getDb, getTransactionalDb } from '@revoke.cash/core/db/client';
-import { indexerEvents, indexerEventsState } from '@revoke.cash/core/db/schema/indexer';
+import { indexerApprovalEventsState, indexerEvents, indexerEventsState } from '@revoke.cash/core/db/schema/indexer';
 import { acquireAdvisoryLock, excluded } from '@revoke.cash/core/db/utils';
 import { ERC721_TRANSFER_TOPIC, type Filter, type Log } from '@revoke.cash/core/events';
+import { EventDataSourceOutOfSyncError } from '@revoke.cash/core/events/errors';
 import {
   DivideAndConquerLogsProvider,
   getRpcLogsProvider,
+  getScriptLogsProvider,
   type LogsProvider,
   ScriptLogsProvider,
   ViemLogsProvider,
@@ -35,7 +37,8 @@ import {
   isViemRequestTimeoutError,
   parseErrorMessage,
 } from '../utils/errors';
-import { mapAsync, mapAsyncSequential } from '../utils/promises';
+import { mapAsync, mapAsyncSequential, withTimeout } from '../utils/promises';
+import { TooMuchActivityError } from './errors';
 
 // The busiest subscriber wallet had 82,347 transactions on one chain on 2026-10-02, while the Relay solver that a bug once
 // subscribed had over 1 million on 10 chains (17 million on Base)
@@ -63,6 +66,9 @@ const FALLBACK_MAX_BLOCK_RANGE = 10_000_000;
 // and if a filter returns less than 50 logs, this is an indication that the scan size can safely increase.
 const MAX_LOGS_PER_FILTER = 50_000;
 const MIN_LOGS_PER_FILTER = 50;
+
+// Higher log volumes hammer downstream RPCs during on-demand allowance derivation and bloat indexer.events
+const MAX_ON_DEMAND_LOGS = 20_000;
 
 // Postgres caps a single statement at 65_535 bind parameters. indexerEvents rows have 11 columns,
 // so a naive `INSERT … VALUES (…), (…), …` blows up around ~5_950 rows — easy to hit on initial
@@ -219,6 +225,149 @@ export const indexEvents = async (address: Address, chainId: DocumentedChainId):
   }
 
   return result;
+};
+
+// Scans only the approval events of an address, for addresses that the scheduled indexer does not scan (no Premium).
+// It has its own scan state, because Transfer events are only complete up to the `lastToBlock` of the scheduled
+// indexer. Returns the block that the approval events are complete up to, or null if the address has no activity on
+// this chain.
+export const indexApprovalEvents = async (
+  address: Address,
+  chainId: DocumentedChainId,
+  eventsCursor?: number | null,
+): Promise<number | null> => {
+  const approvalsCursor = await getApprovalsCursor(address, chainId, { eventsCursor });
+
+  if (isNullish(approvalsCursor)) {
+    const { hasActivity, transactionCount } = await getChainActivity(chainId, address);
+    if (!hasActivity) return null;
+
+    if (!isNullish(transactionCount) && transactionCount >= MAX_TRANSACTION_COUNT) {
+      throw new TooMuchActivityError(chainId);
+    }
+  }
+
+  const logsProvider = getScriptLogsProvider(chainId);
+  const toBlock = await getApprovalScanToBlock(chainId, logsProvider);
+
+  // The log source can be a few blocks behind the block that an earlier scan reached
+  if (!isNullish(approvalsCursor) && toBlock <= approvalsCursor) return approvalsCursor;
+
+  const fromBlock = isNullish(approvalsCursor) ? 0 : Math.max(0, approvalsCursor - REORG_DEPTH + 1);
+  const filters = Object.values(
+    buildTokenEventFilters(address, fromBlock, toBlock, { includeTransferFromEvents: false }),
+  );
+  const fetchedFilterEvents = await fetchFilterEvents(chainId, logsProvider, filters, true);
+
+  const totalLogsFetched = fetchedFilterEvents.reduce((sum, result) => sum + result.logsFetched, 0);
+  if (totalLogsFetched > MAX_ON_DEMAND_LOGS) {
+    throw new TooMuchActivityError(chainId, MAX_ON_DEMAND_LOGS);
+  }
+
+  return getTransactionalDb().transaction(async (trx) => {
+    await acquireEventsIndexingLock(trx, address, chainId);
+
+    const currentCursor = await getApprovalsCursor(address, chainId, { reader: trx });
+    if (!isNullish(currentCursor) && currentCursor >= toBlock) {
+      return currentCursor;
+    }
+
+    await commitFetchedFilterEvents(trx, chainId, fetchedFilterEvents, addressToTopic(address));
+
+    await trx
+      .insert(indexerApprovalEventsState)
+      .values({ address, chainId, lastToBlock: toBlock })
+      .onConflictDoUpdate({
+        target: [indexerApprovalEventsState.address, indexerApprovalEventsState.chainId],
+        set: { lastToBlock: toBlock },
+      });
+
+    return toBlock;
+  });
+};
+
+// Scheduled scans fetch approval events too, so approval events are complete up to the highest of the two cursors
+const getApprovalsCursor = async (
+  address: Address,
+  chainId: DocumentedChainId,
+  options: { reader?: DatabaseWriter; eventsCursor?: number | null } = {},
+): Promise<number | null> => {
+  const reader = options.reader ?? getDb();
+  const [eventsCursor, approvalEventsState] = await Promise.all([
+    options.eventsCursor !== undefined
+      ? options.eventsCursor
+      : reader.query.indexerEventsState
+          .findFirst({
+            where: and(eq(indexerEventsState.address, address), eq(indexerEventsState.chainId, chainId)),
+            columns: { lastToBlock: true },
+          })
+          .then((row) => row?.lastToBlock ?? null),
+    reader.query.indexerApprovalEventsState.findFirst({
+      where: and(eq(indexerApprovalEventsState.address, address), eq(indexerApprovalEventsState.chainId, chainId)),
+      columns: { lastToBlock: true },
+    }),
+  ]);
+
+  const cursors = [eventsCursor, approvalEventsState?.lastToBlock].filter((cursor) => !isNullish(cursor));
+  return cursors.length > 0 ? Math.max(...cursors) : null;
+};
+
+// The transaction count is only included where it decides the activity, so it is missing for PulseChain
+const getChainActivity = async (
+  chainId: DocumentedChainId,
+  address: Address,
+  publicClient?: PublicClient,
+): Promise<{ hasActivity: boolean; transactionCount?: number }> => {
+  if (chainId === ChainId.PulseChain) return { hasActivity: await hasPulseChainPostForkActivity(address) };
+
+  // If the address is an EOA and has no transactions, we can skip fetching events for efficiency. Note that all deployed contracts have a nonce of >= 1
+  // See https://eips.ethereum.org/EIPS/eip-161
+  const client = publicClient ?? createViemPublicClientForChain(chainId);
+  const transactionCount = await withTimeout(
+    client.getTransactionCount({ address }),
+    10 * SECOND,
+    'RPC is unresponsive',
+  );
+  return { hasActivity: transactionCount > 0, transactionCount };
+};
+
+// For pulsechain we want to check whether an account has transacted after the fork timestamp,
+// since otherwise everyone that used Ethereum before the fork would have to wait to get their events.
+// Note: this doesn't work 100% for smart contract addresses, but the trade-off is worth it.
+const hasPulseChainPostForkActivity = async (address: Address): Promise<boolean> => {
+  const PULSECHAIN_FORK_BLOCK = 17_233_000;
+  const publicClient = createViemPublicClientForChain(ChainId.PulseChain);
+
+  try {
+    const [nonce, forkNonce, addressCode] = await Promise.all([
+      publicClient.getTransactionCount({ address }),
+      publicClient.getTransactionCount({ address, blockNumber: BigInt(PULSECHAIN_FORK_BLOCK) }),
+      publicClient.getCode({ address }),
+    ]);
+
+    // If the address is a smart contract, we cannot determine if it has activity after the fork, so we assume it does.
+    if (!isNullish(addressCode) && addressCode !== '0x') return true;
+
+    return nonce > forkNonce;
+  } catch {
+    // If we somehow cannot determine if the address has activity, we assume it does to avoid blocking users.
+    return true;
+  }
+};
+
+const getApprovalScanToBlock = async (chainId: DocumentedChainId, logsProvider: LogsProvider): Promise<number> => {
+  const publicClient = createViemPublicClientForChain(chainId);
+
+  const [toBlock, rpcBlock] = await Promise.all([logsProvider.getLatestBlock(), publicClient.getBlockNumber()]);
+
+  if (rpcBlock > toBlock + 1000) {
+    console.log(
+      `${getChainName(chainId)}: Events data source is out of sync with the blockchain, please try again later.`,
+    );
+    throw new EventDataSourceOutOfSyncError(chainId);
+  }
+
+  return toBlock;
 };
 
 const isBusySmartContract = async (

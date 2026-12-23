@@ -12,10 +12,10 @@ export { ViemLogsProvider } from './ViemLogsProvider';
 
 export const getScriptLogsProvider = (chainId: number): LogsProvider => {
   if (isBackendSupportedChain(chainId)) {
-    return new DivideAndConquerLogsProvider(new ScriptLogsProvider(chainId));
+    return new DivideAndConquerLogsProvider(new ScriptLogsProvider(chainId), { splitOnRequestSize: true });
   }
 
-  return getRpcLogsProvider(chainId);
+  return getRpcLogsProvider(chainId, { splitOnRequestSize: true });
 };
 
 export const getRpcLogsProvider = (

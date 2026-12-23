@@ -1,6 +1,11 @@
-import { type AddressData, AllowanceType, type TokenAllowanceData } from '@revoke.cash/core/allowances';
+import {
+  type AddressData,
+  AllowanceType,
+  getAllowancesFromEvents,
+  type TokenAllowanceData,
+} from '@revoke.cash/core/allowances';
 import { getHistoryEventSpenderAddress } from '@revoke.cash/core/allowances/history';
-import type { DocumentedChainId } from '@revoke.cash/core/chains';
+import { createViemPublicClientForChain, type DocumentedChainId } from '@revoke.cash/core/chains';
 import { getDb } from '@revoke.cash/core/db/client';
 import { indexerEvents, indexerTransferDetails } from '@revoke.cash/core/db/schema/indexer';
 import {
@@ -10,7 +15,6 @@ import {
   type Filter,
   isApprovalTokenEvent,
   isTransferTokenEvent,
-  type Log,
   parseLog,
   type TokenEvent,
   type TransferTokenEvent,
@@ -81,6 +85,27 @@ export const getCachedAddressData = async (address: Address, chainId: Documented
   return { state, allowances, events };
 };
 
+// Addresses that are only scanned on demand have no Transfer events and no stored allowances. Their allowances are
+// derived from the approval events and read on-chain, like the free dashboard did in the browser.
+export const getAddressDataFromApprovalEvents = async (
+  address: Address,
+  chainId: DocumentedChainId,
+  toBlock: number,
+): Promise<AddressData> => {
+  const approvalEvents = cleanApprovalEvents(await fetchApprovalEventsFromCache(address, chainId, toBlock));
+  // Spender data is left out, because the dashboard looks it up itself for events and allowances without it
+  const events = await enrichHistoryEvents(chainId, approvalEvents, { includeSpenders: false });
+
+  const publicClient = createViemPublicClientForChain(chainId);
+  const allowances = await getAllowancesFromEvents(address, events, publicClient, chainId, {
+    transferEventsAvailable: false,
+  });
+
+  const state = { checkedAt: new Date().toISOString(), computedToBlock: toBlock };
+
+  return { state, allowances, events };
+};
+
 export const loadEnrichedAddressAllowances = async (
   address: Address,
   chainId: DocumentedChainId,
@@ -124,19 +149,8 @@ const loadEnrichedHistoryEvents = async (
     fetchApprovedTransferEvents(address, chainId),
   ]);
 
-  // Metadata enrichment covers all parsed tokens; display filtering below narrows to usable metadata.
   const parsedEvents = [...cleanApprovalEvents(approvals), ...approvedTransfers.events];
-  const uniqueTokens = deduplicateArray(parsedEvents.map((event) => event.token));
-  const metadataByToken = await getCompleteTokenMetadata(chainId, uniqueTokens);
-
-  const usableEvents = parsedEvents.filter((event) => isUsableTokenMetadata(metadataByToken.get(event.token)));
-
-  const spenderMetadataByAddress = await getCompleteSpenderMetadata(
-    chainId,
-    deduplicateArray(usableEvents.map(getHistoryEventSpenderAddress).filter((spender) => !isNullish(spender))),
-  );
-
-  const events = serializeHistoryRelevantEvents(usableEvents, metadataByToken, spenderMetadataByAddress);
+  const events = await enrichHistoryEvents(chainId, parsedEvents, { includeSpenders: true });
 
   return {
     events,
@@ -144,8 +158,30 @@ const loadEnrichedHistoryEvents = async (
   };
 };
 
-// Pull approval events for this user from the events cache up to `toBlock`. Timestamps are guaranteed
-// attached afterwards: timestamp resolution either covers every requested block or fails the request.
+const enrichHistoryEvents = async (
+  chainId: DocumentedChainId,
+  events: TokenEvent[],
+  options: { includeSpenders: boolean },
+): Promise<EnrichedTokenEvent[]> => {
+  const uniqueTokens = deduplicateArray(events.map((event) => event.token));
+  const metadataByToken = await getCompleteTokenMetadata(chainId, uniqueTokens);
+  const usableEvents = events.filter((event) => isUsableTokenMetadata(metadataByToken.get(event.token)));
+
+  const [timestampedEvents, spenderMetadataByAddress] = await Promise.all([
+    attachMissingEventTimestamps(chainId, usableEvents),
+    options.includeSpenders
+      ? getCompleteSpenderMetadata(
+          chainId,
+          deduplicateArray(usableEvents.map(getHistoryEventSpenderAddress).filter((spender) => !isNullish(spender))),
+        )
+      : new Map(),
+  ]);
+
+  return serializeHistoryRelevantEvents(timestampedEvents, metadataByToken, spenderMetadataByAddress);
+};
+
+// Pull approval events for this user from the events cache up to `toBlock`. Missing timestamps are resolved later,
+// after lone revokes and spam tokens have been filtered out.
 const fetchApprovalEventsFromCache = async (
   address: Address,
   chainId: DocumentedChainId,
@@ -157,9 +193,11 @@ const fetchApprovalEventsFromCache = async (
   );
 
   const logsByFilter = await Promise.all(filters.map((filter) => logsProvider.getLogs(filter)));
-  const rawLogs = await attachMissingTimestamps(chainId, logsByFilter.flat());
 
-  return rawLogs.map((log) => parseLog(log, chainId, address)).filter((event) => !isNullish(event));
+  return logsByFilter
+    .flat()
+    .map((log) => parseLog(log, chainId, address))
+    .filter((event) => !isNullish(event));
 };
 
 const fetchApprovedTransferEvents = async (
@@ -201,9 +239,8 @@ const fetchApprovedTransferEvents = async (
   );
 
   const rawLogs = rows.map(({ event }) => formatDatabaseLog(event));
-  const logs = await attachMissingTimestamps(chainId, rawLogs);
 
-  const events = logs
+  const events = rawLogs
     .map((log) => {
       const event = parseLog(log, chainId, address);
       if (isNullish(event) || !isTransferTokenEvent(event)) return null;
@@ -217,14 +254,19 @@ const fetchApprovedTransferEvents = async (
   return { events, pendingTransferClassifications: pendingRows[0]?.count ?? 0 };
 };
 
-const attachMissingTimestamps = async (chainId: DocumentedChainId, logs: Log[]): Promise<Log[]> => {
-  const missingTimestampBlocks = logs.filter((log) => isNullish(log.timestamp)).map((log) => log.blockNumber);
-  if (missingTimestampBlocks.length === 0) return logs;
+const attachMissingEventTimestamps = async (
+  chainId: DocumentedChainId,
+  events: TokenEvent[],
+): Promise<TokenEvent[]> => {
+  const missingTimestampBlocks = events
+    .filter((event) => isNullish(event.time.timestamp))
+    .map((event) => event.time.blockNumber);
+  if (missingTimestampBlocks.length === 0) return events;
 
   const timestampsByBlock = await resolveAndPersistTimestampsForBlocks(chainId, missingTimestampBlocks);
-  return logs.map((log) => {
-    if (!isNullish(log.timestamp)) return log;
-    return { ...log, timestamp: timestampsByBlock.get(log.blockNumber) };
+  return events.map((event) => {
+    if (!isNullish(event.time.timestamp)) return event;
+    return { ...event, time: { ...event.time, timestamp: timestampsByBlock.get(event.time.blockNumber) } };
   });
 };
 
