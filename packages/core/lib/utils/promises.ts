@@ -1,5 +1,5 @@
 import PQueue from 'p-queue';
-import { delay, timeout } from '.';
+import { delay } from '.';
 
 export const withFallback = async <T>(promise: Promise<T>, fallback: T): Promise<T> => {
   try {
@@ -52,7 +52,16 @@ export const mapAsyncBounded = async <T, U>(
 };
 
 export const withTimeout = async <T>(promise: Promise<T>, ms: number, timeoutMessage: string): Promise<T> => {
-  return await Promise.race([promise, timeout(ms, timeoutMessage)]);
+  const timeoutHandle: { id?: ReturnType<typeof setTimeout> } = {};
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutHandle.id = setTimeout(() => reject(new Error(timeoutMessage)), ms);
+  });
+
+  try {
+    return await Promise.race([promise, timeoutPromise]);
+  } finally {
+    clearTimeout(timeoutHandle.id);
+  }
 };
 
 export const withRetry = async <T>(

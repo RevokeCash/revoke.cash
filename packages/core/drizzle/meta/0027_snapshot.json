@@ -1,5 +1,5 @@
 {
-  "id": "30e5f16b-dc20-4523-b264-ce17f70172fa",
+  "id": "949a2b10-95e2-4383-b74b-7025eb323e23",
   "prevId": "ff95ffef-2c94-4005-a905-663c0a07baeb",
   "version": "7",
   "dialect": "postgresql",
@@ -1440,6 +1440,27 @@
         }
       },
       "indexes": {
+        "idx_events_address": {
+          "name": "idx_events_address",
+          "columns": [
+            {
+              "expression": "chain_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "address",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "idx_events_topic0": {
           "name": "idx_events_topic0",
           "columns": [

@@ -66,6 +66,9 @@ const FALLBACK_MAX_BLOCK_RANGE = 10_000_000;
 const MAX_LOGS_PER_FILTER = 50_000;
 const MIN_LOGS_PER_FILTER = 50;
 
+// Higher log volumes hammer downstream RPCs during on-demand allowance derivation and bloat indexer.events
+const MAX_ON_DEMAND_LOGS = 20_000;
+
 // Postgres caps a single statement at 65_535 bind parameters. indexerEvents rows have 11 columns,
 // so a naive `INSERT … VALUES (…), (…), …` blows up around ~5_950 rows — easy to hit on initial
 // genesis→head scans of busy wallets. 1_000 leaves comfortable headroom if a column is added later.
@@ -227,8 +230,12 @@ export const indexEvents = async (address: Address, chainId: DocumentedChainId):
 // It has its own scan state, because Transfer events are only complete up to the `lastToBlock` of the scheduled
 // indexer. Returns the block that the approval events are complete up to, or null if the address has no activity on
 // this chain.
-export const indexApprovalEvents = async (address: Address, chainId: DocumentedChainId): Promise<number | null> => {
-  const approvalsCursor = await getApprovalsCursor(address, chainId);
+export const indexApprovalEvents = async (
+  address: Address,
+  chainId: DocumentedChainId,
+  eventsCursor?: number | null,
+): Promise<number | null> => {
+  const approvalsCursor = await getApprovalsCursor(address, chainId, { eventsCursor });
 
   if (isNullish(approvalsCursor)) {
     const { hasActivity, transactionCount } = await getChainActivity(chainId, address);
@@ -251,8 +258,19 @@ export const indexApprovalEvents = async (address: Address, chainId: DocumentedC
   );
   const fetchedFilterEvents = await fetchFilterEvents(chainId, logsProvider, filters, true);
 
-  await getTransactionalDb().transaction(async (trx) => {
+  const totalLogsFetched = fetchedFilterEvents.reduce((sum, result) => sum + result.logsFetched, 0);
+  if (totalLogsFetched > MAX_ON_DEMAND_LOGS) {
+    throw new TooMuchActivityError(chainId, MAX_ON_DEMAND_LOGS);
+  }
+
+  return getTransactionalDb().transaction(async (trx) => {
     await acquireEventsIndexingLock(trx, address, chainId);
+
+    const currentCursor = await getApprovalsCursor(address, chainId, { reader: trx });
+    if (!isNullish(currentCursor) && currentCursor >= toBlock) {
+      return currentCursor;
+    }
+
     await commitFetchedFilterEvents(trx, chainId, fetchedFilterEvents, addressToTopic(address));
 
     await trx
@@ -262,27 +280,34 @@ export const indexApprovalEvents = async (address: Address, chainId: DocumentedC
         target: [indexerApprovalEventsState.address, indexerApprovalEventsState.chainId],
         set: { lastToBlock: toBlock },
       });
-  });
 
-  return toBlock;
+    return toBlock;
+  });
 };
 
 // Scheduled scans fetch approval events too, so approval events are complete up to the highest of the two cursors
-const getApprovalsCursor = async (address: Address, chainId: DocumentedChainId): Promise<number | null> => {
-  const db = getDb();
-
-  const [eventsState, approvalEventsState] = await Promise.all([
-    db.query.indexerEventsState.findFirst({
-      where: and(eq(indexerEventsState.address, address), eq(indexerEventsState.chainId, chainId)),
-      columns: { lastToBlock: true },
-    }),
-    db.query.indexerApprovalEventsState.findFirst({
+const getApprovalsCursor = async (
+  address: Address,
+  chainId: DocumentedChainId,
+  options: { reader?: DatabaseWriter; eventsCursor?: number | null } = {},
+): Promise<number | null> => {
+  const reader = options.reader ?? getDb();
+  const [eventsCursor, approvalEventsState] = await Promise.all([
+    options.eventsCursor !== undefined
+      ? options.eventsCursor
+      : reader.query.indexerEventsState
+          .findFirst({
+            where: and(eq(indexerEventsState.address, address), eq(indexerEventsState.chainId, chainId)),
+            columns: { lastToBlock: true },
+          })
+          .then((row) => row?.lastToBlock ?? null),
+    reader.query.indexerApprovalEventsState.findFirst({
       where: and(eq(indexerApprovalEventsState.address, address), eq(indexerApprovalEventsState.chainId, chainId)),
       columns: { lastToBlock: true },
     }),
   ]);
 
-  const cursors = [eventsState?.lastToBlock, approvalEventsState?.lastToBlock].filter((cursor) => !isNullish(cursor));
+  const cursors = [eventsCursor, approvalEventsState?.lastToBlock].filter((cursor) => !isNullish(cursor));
   return cursors.length > 0 ? Math.max(...cursors) : null;
 };
 

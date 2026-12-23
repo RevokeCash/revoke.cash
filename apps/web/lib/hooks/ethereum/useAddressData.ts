@@ -9,7 +9,7 @@ import {
   type TokenAllowanceData,
 } from '@revoke.cash/core/allowances';
 import { isNullish } from '@revoke.cash/core/utils';
-import { isTooMuchActivityError } from '@revoke.cash/core/utils/errors';
+import { isSmartContractError, isTokenContractError, isTooMuchActivityError } from '@revoke.cash/core/utils/errors';
 import { useQuery } from '@tanstack/react-query';
 import { dtoKy } from 'lib/ky';
 import analytics from 'lib/utils/analytics';
@@ -23,8 +23,8 @@ export const useAddressData = (address: Address, chainId: number) => {
   const { data, isLoading, error } = useQuery<AddressData, Error>({
     queryKey: getAddressDataQueryKey(address, chainId),
     queryFn: () => fetchAddressData(address, chainId),
-    // An address with too much activity fails in the same way again, so only other errors are tried once more
-    retry: (failureCount, error) => !isTooMuchActivityError(error) && failureCount < 1,
+    // Permanent address errors fail in the same way again, so only other errors are tried once more
+    retry: (failureCount, error) => !isNonRetryableError(error) && failureCount < 1,
     enabled: !isNullish(address) && !isNullish(chainId),
   });
 
@@ -58,9 +58,13 @@ export const useAddressData = (address: Address, chainId: number) => {
 
 const getAddressDataQueryKey = (address: Address, chainId: number) => ['address-data', address, chainId] as const;
 
+const isNonRetryableError = (error: Error): boolean => {
+  return isTooMuchActivityError(error) || isTokenContractError(error) || isSmartContractError(error);
+};
+
 const fetchAddressData = async (address: Address, chainId: number): Promise<AddressData> => {
   const addressData = await dtoKy
-    .post(`/api/${chainId}/allowances/${address}`, { retry: { limit: 3, statusCodes: [429] } })
+    .post(`/api/${chainId}/allowances/${address}?mode=on-demand`, { retry: { limit: 3, statusCodes: [429] } })
     .json<AddressData>();
 
   analytics.track('Fetched Allowances', { account: address, chainId });
