@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { ERC20_ABI } from '@revoke.cash/core/abis';
 import { createViemPublicClientForChain } from '@revoke.cash/core/chains';
 import { ChainId } from '@revoke.cash/core/chains/ids';
-import { DUMMY_ADDRESS } from '@revoke.cash/core/constants';
+import { DUMMY_ADDRESS, RPC_BATCH_SIZE } from '@revoke.cash/core/constants';
 import { getRateLimitKey } from '@revoke.cash/core/utils/rate-limit';
 import { type Env, handleRequest } from './index';
 import { MAX_BODY_SIZE, MAX_ETH_CALL_DATA_LENGTH } from './json-rpc';
@@ -37,6 +37,32 @@ const createRequest = ({
 
 const mockUpstream = () => {
   return mock.method(globalThis, 'fetch', async () => Response.json(UPSTREAM_RESULT));
+};
+
+// Captures the raw HTTP bodies viem sends for concurrent no-arg reads
+const captureViemRequestBodies = async (readCount: number, blockNumber?: bigint): Promise<string[]> => {
+  const requestBodies: string[] = [];
+  mock.method(globalThis, 'fetch', async (_url: unknown, init?: RequestInit) => {
+    requestBodies.push(String(init?.body));
+    return Response.json(UPSTREAM_RESULT);
+  });
+
+  const viemClient = createViemPublicClientForChain(ChainId.Ethereum, 'https://revoke.cash/rpc/1', blockNumber, {
+    retryCount: 0,
+  });
+  await Promise.allSettled(
+    Array.from({ length: readCount }, (_, index) =>
+      viemClient.readContract({
+        address: `0x${(index + 1).toString(16).padStart(40, '0')}`,
+        abi: ERC20_ABI,
+        functionName: 'symbol',
+      }),
+    ),
+  );
+
+  mock.restoreAll();
+  mock.method(console, 'log', () => {});
+  return requestBodies;
 };
 
 describe('rpc-proxy', () => {
@@ -111,6 +137,24 @@ describe('rpc-proxy', () => {
       params: [{ to: DUMMY_ADDRESS, data: `0x${'00'.repeat(MAX_BODY_SIZE)}` }],
     });
     const response = await handleRequest(createRequest({ body: oversizedBody }), createEnv());
+
+    assert.equal(response.status, 413);
+    assert.equal(upstream.mock.callCount(), 0);
+  });
+
+  it('stops reading a request body without a Content-Length header at MAX_BODY_SIZE', async () => {
+    const upstream = mockUpstream();
+    const endlessBody = new ReadableStream<Uint8Array>({
+      pull: (controller) => controller.enqueue(new TextEncoder().encode('0'.repeat(65_536))),
+    });
+    // Node requires duplex for stream bodies, which Workers types omit
+    const request = new Request(`https://revoke.cash/rpc/${ChainId.Ethereum}`, {
+      method: 'POST',
+      headers: { Origin: 'https://revoke.cash', 'CF-Connecting-IP': '203.0.113.7' },
+      body: endlessBody,
+      duplex: 'half',
+    } as RequestInit);
+    const response = await handleRequest(request, createEnv());
 
     assert.equal(response.status, 413);
     assert.equal(upstream.mock.callCount(), 0);
@@ -198,36 +242,47 @@ describe('rpc-proxy', () => {
     assert.equal(error.code, -32602);
     assert.equal(upstream.mock.callCount(), 0);
 
-    // Capture a real deployless Multicall3 call from our viem client (blockNumber 1 triggers deployless mode on Ethereum)
-    let capturedBody: string | undefined;
-    mock.method(globalThis, 'fetch', async (_url: unknown, init?: RequestInit) => {
-      capturedBody = String(init?.body);
-      return Response.json(UPSTREAM_RESULT);
-    });
-    const viemClient = createViemPublicClientForChain(ChainId.Ethereum, 'https://revoke.cash/rpc/1', 1n, {
-      retryCount: 0,
-    });
-    await Promise.allSettled([
-      viemClient.readContract({
-        address: DUMMY_ADDRESS,
-        abi: ERC20_ABI,
-        functionName: 'symbol',
-      }),
-      viemClient.readContract({
-        address: '0x0000000000000000000000000000000000000002',
-        abi: ERC20_ABI,
-        functionName: 'symbol',
-      }),
-    ]);
+    // Block 1 triggers deployless Multicall3 on Ethereum
+    const [capturedBody] = await captureViemRequestBodies(2, 1n);
 
     assert.ok(capturedBody);
-    mock.restoreAll();
-    mock.method(console, 'log', () => {});
     const allowedUpstream = mockUpstream();
     const allowedResponse = await handleRequest(createRequest({ body: capturedBody }), createEnv());
 
     assert.equal(allowedResponse.status, 200);
     assert.equal(allowedUpstream.mock.callCount(), 1);
+  });
+
+  it('accepts a full batch of the largest multicall chunks that viem makes', async () => {
+    // Viem chunks multicall at 1,024 bytes of calldata (256 no-arg reads); block 1 triggers deployless mode
+    const cases = [
+      { blockNumber: undefined, largestEthCallDataLength: 98_442 },
+      { blockNumber: 1n, largestEthCallDataLength: 110_750 },
+    ];
+
+    for (const { blockNumber, largestEthCallDataLength } of cases) {
+      const [requestBody, ...otherRequestBodies] = await captureViemRequestBodies(256, blockNumber);
+      const [largestCall] = [JSON.parse(requestBody)].flat() as Array<{ params: [{ data: string }] }>;
+      const fullBatch = Array.from({ length: RPC_BATCH_SIZE }, (_, index) => ({ ...largestCall, id: index }));
+
+      const upstream = mockUpstream();
+      const response = await handleRequest(createRequest({ body: fullBatch }), createEnv());
+
+      assert.equal(otherRequestBodies.length, 0);
+      assert.equal(largestCall.params[0].data.length, largestEthCallDataLength);
+      assert.equal(response.status, 200);
+      assert.equal(upstream.mock.callCount(), 1);
+    }
+  });
+
+  it('refuses eth_estimateGas without a target address', async () => {
+    const upstream = mockUpstream();
+    const body = { jsonrpc: '2.0', id: 1, method: 'eth_estimateGas', params: [{ data: '0x6080604052600080fd' }] };
+    const response = await handleRequest(createRequest({ body, clientIp: '203.0.113.28' }), createEnv());
+    const { error } = (await response.json()) as { error: { code: number } };
+
+    assert.equal(error.code, -32602);
+    assert.equal(upstream.mock.callCount(), 0);
   });
 
   it('answers static chain ID calls locally without calling upstream or consuming rate limit', async () => {

@@ -32,16 +32,13 @@ const FULL_BLOCK_RATE_LIMIT_WEIGHT = 10;
 
 const STATIC_CHAIN_ID_METHODS = new Set(['eth_chainId', 'net_version']);
 
-// Caps JSON payload size before JSON.parse; a worst-case 10-call deployless Multicall3 batch from viem is ~140 KB
-export const MAX_BODY_SIZE = 256_000;
+// Largest viem Multicall3 chunk is 256 no-arg reads (98,442 chars, or 110,750 deployless)
+export const MAX_ETH_CALL_DATA_LENGTH = 131_072;
 
-// Caps single eth_call data (hex string length) to block packing hundreds of calls into one Multicall3 request;
-// viem chunks multicall at 1,024 bytes (~14 to 18 KB hex with deployless Multicall3 bytecode)
-export const MAX_ETH_CALL_DATA_LENGTH = 32_768;
+// Full batch of max-sized eth_call payloads plus JSON framing
+export const MAX_BODY_SIZE = RPC_BATCH_SIZE * (MAX_ETH_CALL_DATA_LENGTH + 1_024);
 
-// Exact constant prefix of viem's deployless Multicall3 eth_call (deploylessCallViaBytecodeBytecode + ABI header +
-// padded multicall3Bytecode, ending right before the aggregate3 calldata length word). Verified by unit test against
-// viem's real deployless multicall output.
+// Constant prefix of viem's deployless Multicall3 eth_call (verified against viem in index.test.ts)
 const DEPLOYLESS_MULTICALL3_PREFIX_LENGTH = 12_190;
 const DEPLOYLESS_MULTICALL3_PREFIX_SHA256 = '5af1c57421c416e08a81e83552e91be176e99e066e6519f05d7343eda317ba6f';
 
@@ -196,13 +193,31 @@ const validateEthCall = async (call: JsonRpcCall): Promise<DisallowedCallError |
 };
 
 const validateEthEstimateGas = (call: JsonRpcCall): DisallowedCallError | undefined => {
-  if (!Array.isArray(call.params) || !hasStateOverrideParams(call.params)) return undefined;
+  if (!Array.isArray(call.params) || call.params.length === 0) return undefined;
 
-  return {
-    code: -32602,
-    message: 'State overrides in eth_estimateGas are not allowed by the revoke.cash RPC proxy',
-    label: 'eth_estimateGas(stateOverride)',
-  };
+  if (hasStateOverrideParams(call.params)) {
+    return {
+      code: -32602,
+      message: 'State overrides in eth_estimateGas are not allowed by the revoke.cash RPC proxy',
+      label: 'eth_estimateGas(stateOverride)',
+    };
+  }
+
+  const transaction = call.params[0];
+  if (typeof transaction !== 'object' || transaction === null) return undefined;
+
+  // Without a target address the node runs the data as contract creation code
+  const { to } = transaction as { to?: unknown };
+  const hasTargetAddress = typeof to === 'string' && to.length > 0;
+  if (!hasTargetAddress) {
+    return {
+      code: -32602,
+      message: 'Contract creation in eth_estimateGas is not allowed by the revoke.cash RPC proxy',
+      label: 'eth_estimateGas(deployless)',
+    };
+  }
+
+  return undefined;
 };
 
 const hasStateOverrideParams = (params: unknown[]): boolean => {

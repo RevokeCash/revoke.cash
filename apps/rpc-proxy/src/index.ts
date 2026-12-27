@@ -92,12 +92,18 @@ const parseChainId = (pathname: string): number | undefined => {
   return match ? Number(match[1]) : undefined;
 };
 
+// Stream and stop at MAX_BODY_SIZE so chunked requests without Content-Length cannot OOM the Worker
 const readRequestBody = async (request: Request): Promise<string | undefined> => {
-  const contentLength = Number(request.headers.get('Content-Length'));
-  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_SIZE) return undefined;
+  if (Number(request.headers.get('Content-Length')) > MAX_BODY_SIZE) return undefined;
+  if (!request.body) return '';
 
-  const body = await request.text();
-  return body.length > MAX_BODY_SIZE ? undefined : body;
+  let body = '';
+  for await (const chunk of request.body.pipeThrough(new TextDecoderStream())) {
+    body += chunk;
+    if (body.length > MAX_BODY_SIZE) return undefined;
+  }
+
+  return body;
 };
 
 const getCorsHeaders = (origin: string): Record<string, string> => ({
