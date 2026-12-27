@@ -16,6 +16,7 @@ ENV NEON_USE_WEBSOCKET=true
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/auto-revoke-executor/package.json ./apps/auto-revoke-executor/
 COPY apps/indexer/package.json ./apps/indexer/
+COPY apps/rpc-proxy/package.json ./apps/rpc-proxy/
 COPY apps/video/package.json ./apps/video/
 COPY apps/web/package.json ./apps/web/
 COPY packages/backend/package.json ./packages/backend/

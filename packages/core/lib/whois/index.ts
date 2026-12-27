@@ -3,7 +3,6 @@ import { createViemPublicClientForChain } from '@revoke.cash/core/chains';
 import { ChainId } from '@revoke.cash/core/chains/ids';
 import {
   ADDRESS_ZERO,
-  ALCHEMY_API_KEY,
   GWEI_DOMAINS_ADDRESS,
   UNSTOPPABLE_DOMAINS_ETH_ADDRESS,
   UNSTOPPABLE_DOMAINS_POLYGON_ADDRESS,
@@ -25,18 +24,8 @@ export interface SpenderData {
 const NAME_SERVICE_HTTP_OPTIONS = { timeout: 5 * SECOND, retryCount: 1 };
 
 const GlobalClients = {
-  ETHEREUM: createViemPublicClientForChain(
-    ChainId.Ethereum,
-    `https://eth-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
-    undefined,
-    NAME_SERVICE_HTTP_OPTIONS,
-  )!,
-  POLYGON: createViemPublicClientForChain(
-    ChainId.Polygon,
-    `https://polygon-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
-    undefined,
-    NAME_SERVICE_HTTP_OPTIONS,
-  )!,
+  ETHEREUM: createViemPublicClientForChain(ChainId.Ethereum, undefined, undefined, NAME_SERVICE_HTTP_OPTIONS)!,
+  POLYGON: createViemPublicClientForChain(ChainId.Polygon, undefined, undefined, NAME_SERVICE_HTTP_OPTIONS)!,
 } as const;
 
 // No catch: a failed request (a 403 without an API session, a 5xx) reaches React Query as an error, so it is not cached

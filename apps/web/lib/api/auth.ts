@@ -2,6 +2,7 @@ import { hasActivePremiumEntitlement, hasActiveUltimateEntitlement } from '@revo
 import type { Nullable } from '@revoke.cash/core/types';
 import { isNullish } from '@revoke.cash/core/utils';
 import { ApiError } from '@revoke.cash/core/utils/errors';
+import { getRateLimitKey } from '@revoke.cash/core/utils/rate-limit';
 import { DAY, HOUR, SECOND } from '@revoke.cash/core/utils/time';
 import { getIronSession, type SessionOptions, unsealData } from 'iron-session';
 import { type AuthSession, UNAUTHENTICATED_AUTH_SESSION } from 'lib/auth/session';
@@ -84,6 +85,16 @@ export const RateLimiters = {
     points: 5,
     duration: 1,
   }),
+  // An on-demand scan can take up to a minute of RPC calls, and the dashboard sends one per selected network
+  ALLOWANCES_ON_DEMAND: new RateLimiterMemory({
+    points: 60,
+    duration: 1 * 60,
+  }),
+  // The Premium dashboard refreshes all networks (80+) at once
+  ALLOWANCES_REFRESH: new RateLimiterMemory({
+    points: 500,
+    duration: 1 * 60,
+  }),
   BATCH_REVOKE: new RateLimiterMemory({
     points: 10,
     duration: 1 * 60,
@@ -99,10 +110,10 @@ export const RateLimiters = {
 };
 
 export const checkRateLimitAllowed = async (req: NextRequest, rateLimiter: RateLimiterMemory) => {
-  const ip = getClientIpFromHeaders(req.headers);
+  const rateLimitKey = getRateLimitKey(getClientIpFromHeaders(req.headers));
 
   try {
-    await rateLimiter.consume(ip);
+    await rateLimiter.consume(rateLimitKey);
     return true;
   } catch {
     return false;

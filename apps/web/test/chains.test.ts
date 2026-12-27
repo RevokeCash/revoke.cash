@@ -22,7 +22,7 @@ import {
 } from '@revoke.cash/core/chains';
 import { SupportType } from '@revoke.cash/core/chains/Chain';
 import { ChainId } from '@revoke.cash/core/chains/ids';
-import { ALCHEMY_API_KEY, DRPC_API_KEY } from '@revoke.cash/core/constants';
+import { ALCHEMY_API_KEY, DRPC_API_KEY, RPC_PROXY_URL } from '@revoke.cash/core/constants';
 import { getScriptLogsProvider } from '@revoke.cash/core/events/providers';
 import { addressToTopic } from '@revoke.cash/core/events/utils';
 import { expect } from 'chai';
@@ -128,7 +128,8 @@ describe(extended ? 'Chain Support (Extended)' : 'Chain Support', () => {
         });
       }
 
-      it('should not expose API keys in the free RPC URL', () => {
+      it('should not expose API keys or the RPC proxy in the free RPC URL', () => {
+        expect(getChainFreeRpcUrl(chainId)).to.not.include(RPC_PROXY_URL);
         ALCHEMY_API_KEY && expect(getChainFreeRpcUrl(chainId)).to.not.include(ALCHEMY_API_KEY);
         DRPC_API_KEY && expect(getChainFreeRpcUrl(chainId)).to.not.include(DRPC_API_KEY);
       });

@@ -1,6 +1,7 @@
 import { Chain, type DeployedContracts, type NativeCurrency, SupportType } from '@revoke.cash/core/chains/Chain';
 import { ChainId } from '@revoke.cash/core/chains/ids';
-import { ALCHEMY_API_KEY, DRPC_API_KEY, MULTICALL_ADDRESS } from '@revoke.cash/core/constants';
+import { alchemyRpc, drpcRpc } from '@revoke.cash/core/chains/provider-rpc';
+import { MULTICALL_ADDRESS } from '@revoke.cash/core/constants';
 import type { EtherscanPlatform, RateLimit } from '@revoke.cash/core/types';
 import type { AddEthereumChainParameter, PublicClient, Chain as ViemChain } from 'viem';
 
@@ -114,7 +115,7 @@ export const CHAINS = {
     explorerUrl: 'https://explorer.anime.xyz',
     infoUrl: 'https://www.anime.xyz',
     rpc: {
-      main: `https://anime-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('anime-mainnet'),
       free: 'https://rpc-animechain-39xf6m45e3.t.conduit.xyz',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 23482 } },
@@ -131,7 +132,7 @@ export const CHAINS = {
     explorerUrl: 'https://apechain.blockscout.com',
     infoUrl: 'https://apechain.com',
     rpc: {
-      main: `https://apechain-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('apechain-mainnet'),
       free: 'https://apechain.calderachain.xyz/http',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 20889 } },
@@ -147,7 +148,7 @@ export const CHAINS = {
     infoUrl: 'https://arbitrum.io',
     explorerUrl: 'https://arbiscan.io',
     rpc: {
-      main: `https://arb-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('arb-mainnet'),
       free: 'https://arb1.arbitrum.io/rpc',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 7654707 } },
@@ -162,7 +163,7 @@ export const CHAINS = {
     infoUrl: 'https://arbitrum.io',
     explorerUrl: 'https://arbitrum-nova.blockscout.com',
     rpc: {
-      main: `https://lb.drpc.live/arbitrum-nova/${DRPC_API_KEY}`,
+      main: drpcRpc('arbitrum-nova'),
       free: 'https://nova.arbitrum.io/rpc',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 1746963 } },
@@ -176,7 +177,7 @@ export const CHAINS = {
     infoUrl: 'https://arbitrum.io',
     explorerUrl: 'https://sepolia.arbiscan.io',
     rpc: {
-      main: `https://arb-sepolia.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('arb-sepolia'),
       free: 'https://sepolia-rollup.arbitrum.io/rpc',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 81930 } },
@@ -195,7 +196,7 @@ export const CHAINS = {
     infoUrl: 'https://www.arc.io',
     explorerUrl: 'https://arc.etherscan.io',
     rpc: {
-      main: `https://arc-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('arc-mainnet'),
       free: 'https://rpc.mainnet.arc.io',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -211,7 +212,7 @@ export const CHAINS = {
     infoUrl: 'https://astar.network/',
     explorerUrl: 'https://astar.blockscout.com',
     rpc: {
-      main: `https://astar-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('astar-mainnet'),
       free: 'https://rpc.astar.network',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 761794 } },
@@ -243,7 +244,7 @@ export const CHAINS = {
     infoUrl: 'https://www.avax.network/',
     explorerUrl: 'https://snowscan.xyz',
     rpc: {
-      main: `https://avax-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('avax-mainnet'),
       free: 'https://api.avax.network/ext/bc/C/rpc',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 11907934 } },
@@ -259,7 +260,7 @@ export const CHAINS = {
     explorerUrl: 'https://basescan.org',
     infoUrl: 'https://base.org',
     rpc: {
-      main: `https://base-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('base-mainnet'),
       free: 'https://mainnet.base.org/',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 5022 } },
@@ -274,7 +275,7 @@ export const CHAINS = {
     explorerUrl: 'https://sepolia.basescan.org',
     infoUrl: 'https://base.org',
     rpc: {
-      main: `https://base-sepolia.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('base-sepolia'),
       free: 'https://sepolia.base.org',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 1059647 } },
@@ -311,7 +312,7 @@ export const CHAINS = {
     infoUrl: 'https://www.berachain.com',
     explorerUrl: 'https://berascan.com',
     rpc: {
-      main: `https://berachain-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('berachain-mainnet'),
       free: 'https://rpc.berachain.com',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -342,7 +343,7 @@ export const CHAINS = {
     explorerUrl: 'https://bscscan.com',
     infoUrl: 'https://www.bnbchain.org/en',
     rpc: {
-      main: `https://bnb-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('bnb-mainnet'),
       free: 'https://bsc-dataseed1.bnbchain.org',
     },
     deployedContracts: {
@@ -359,7 +360,7 @@ export const CHAINS = {
     explorerUrl: 'https://testnet.bscscan.com',
     infoUrl: 'https://www.bnbchain.org/en',
     rpc: {
-      main: `https://bnb-testnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('bnb-testnet'),
       free: 'https://bsc-testnet-rpc.publicnode.com',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 17422483 } },
@@ -391,7 +392,7 @@ export const CHAINS = {
     explorerUrl: 'https://blockscout.boba.network',
     infoUrl: 'https://boba.network',
     rpc: {
-      main: `https://boba-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('boba-mainnet'),
       free: 'https://mainnet.boba.network',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 446859 } },
@@ -408,7 +409,7 @@ export const CHAINS = {
     explorerUrl: 'https://celoscan.io',
     infoUrl: 'https://celo.org/',
     rpc: {
-      main: `https://celo-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('celo-mainnet'),
       free: 'https://forno.celo.org',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 13112599 } },
@@ -440,7 +441,7 @@ export const CHAINS = {
     explorerUrl: 'https://explorer.mainnet.citrea.xyz',
     etherscanCompatibleApiUrl: 'https://explorer-api.mainnet.citrea.xyz/api',
     rpc: {
-      main: `https://citrea-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('citrea-mainnet'),
       free: 'https://rpc.mainnet.citrea.xyz',
     },
     deployedContracts: {
@@ -458,7 +459,7 @@ export const CHAINS = {
     explorerUrl: 'https://scan.coredao.org',
     infoUrl: 'https://www.coredao.org',
     rpc: {
-      main: `https://lb.drpc.live/core/${DRPC_API_KEY}`,
+      main: drpcRpc('core'),
       free: 'https://rpc.coredao.org',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 11907934 } },
@@ -488,7 +489,7 @@ export const CHAINS = {
     infoUrl: 'https://doma.xyz',
     etherscanCompatibleApiUrl: 'https://explorer.doma.xyz/api',
     rpc: {
-      main: `https://lb.drpc.live/doma/${DRPC_API_KEY}`,
+      main: drpcRpc('doma'),
       free: 'https://rpc.doma.xyz',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -506,7 +507,7 @@ export const CHAINS = {
     infoUrl: 'https://elysium.kinetiq.xyz',
     rpc: {
       main: 'https://rpc.elysium.kinetiq.xyz',
-      traces: `https://elysium-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      traces: alchemyRpc('elysium-mainnet'),
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 1343 } },
   }),
@@ -521,7 +522,7 @@ export const CHAINS = {
     explorerUrl: 'https://etherscan.io',
     infoUrl: 'https://ethereum.org',
     rpc: {
-      main: `https://eth-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('eth-mainnet'),
       free: 'https://eth.drpc.org',
     },
     deployedContracts: {
@@ -538,7 +539,7 @@ export const CHAINS = {
     explorerUrl: 'https://sepolia.etherscan.io',
     infoUrl: 'https://ethereum.org',
     rpc: {
-      main: `https://eth-sepolia.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('eth-sepolia'),
       free: 'https://ethereum-sepolia-rpc.publicnode.com',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 751532 } },
@@ -556,7 +557,7 @@ export const CHAINS = {
     explorerUrl: 'https://explorer.etherlink.com',
     infoUrl: 'https://etherlink.com',
     rpc: {
-      main: `https://lb.drpc.live/etherlink/${DRPC_API_KEY}`,
+      main: drpcRpc('etherlink'),
       free: 'https://node.mainnet.etherlink.com',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 33899 } },
@@ -587,7 +588,7 @@ export const CHAINS = {
     infoUrl: 'https://flare.network',
     etherscanCompatibleApiUrl: 'https://flare-explorer.flare.network/api',
     rpc: {
-      main: `https://lb.drpc.live/flare/${DRPC_API_KEY}`,
+      main: drpcRpc('flare'),
       free: 'https://flare-api.flare.network/ext/C/rpc',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 3002461 } },
@@ -603,7 +604,7 @@ export const CHAINS = {
     explorerUrl: 'https://evm.flow.com',
     infoUrl: 'https://developers.flow.com/evm/about',
     rpc: {
-      main: `https://flow-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('flow-mainnet'),
       free: 'https://mainnet.evm.nodes.onflow.org',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 6205 } },
@@ -619,7 +620,7 @@ export const CHAINS = {
     explorerUrl: 'https://fraxscan.com',
     infoUrl: 'https://frax.com',
     rpc: {
-      main: `https://frax-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('frax-mainnet'),
       free: 'https://rpc.frax.com',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -636,7 +637,7 @@ export const CHAINS = {
     infoUrl: 'https://fuse.io/',
     explorerUrl: 'https://explorer.fuse.io',
     rpc: {
-      main: `https://lb.drpc.live/fuse/${DRPC_API_KEY}`,
+      main: drpcRpc('fuse'),
       free: 'https://rpc.fuse.io',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 16146628 } },
@@ -653,7 +654,7 @@ export const CHAINS = {
     explorerUrl: 'https://gnosisscan.io',
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 21022491 } },
     rpc: {
-      main: `https://gnosis-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('gnosis-mainnet'),
       free: 'https://rpc.gnosischain.com',
     },
   }),
@@ -707,7 +708,7 @@ export const CHAINS = {
     infoUrl: 'https://hemi.xyz',
     etherscanCompatibleApiUrl: 'https://explorer.hemi.xyz/api',
     rpc: {
-      main: `https://lb.drpc.live/hemi/${DRPC_API_KEY}`,
+      main: drpcRpc('hemi'),
       free: 'https://rpc.hemi.network/rpc',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -724,7 +725,7 @@ export const CHAINS = {
     infoUrl: 'https://hyperfoundation.org/',
     logoUrl: '/assets/images/vendor/chains/hyperliquid.svg',
     rpc: {
-      main: `https://hyperliquid-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('hyperliquid-mainnet'),
       free: 'https://rpc.hyperliquid.xyz/evm',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 13051 } },
@@ -758,7 +759,7 @@ export const CHAINS = {
     explorerUrl: 'https://explorer.immutable.com',
     infoUrl: 'https://www.immutable.com',
     rpc: {
-      main: `https://lb.drpc.live/immutable-zkevm/${DRPC_API_KEY}`,
+      main: drpcRpc('immutable-zkevm'),
       free: 'https://rpc.immutable.com',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 4335972 } },
@@ -774,7 +775,7 @@ export const CHAINS = {
     infoUrl: 'https://injective.com',
     explorerUrl: 'https://blockscout.injective.network',
     rpc: {
-      main: `https://injective-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('injective-mainnet'),
       free: 'https://sentry.evm-rpc.injective.network',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 127255206 } },
@@ -789,7 +790,7 @@ export const CHAINS = {
     explorerUrl: 'https://explorer.inkonchain.com',
     infoUrl: 'https://inkonchain.com',
     rpc: {
-      main: `https://ink-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('ink-mainnet'),
       free: 'https://rpc-gel.inkonchain.com',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -848,7 +849,7 @@ export const CHAINS = {
     infoUrl: 'https://katana.network',
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
     rpc: {
-      main: `https://katana-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('katana-mainnet'),
       free: 'https://rpc.katana.network',
     },
   }),
@@ -863,7 +864,7 @@ export const CHAINS = {
     infoUrl: 'https://lens.xyz',
     explorerUrl: 'https://explorer.lens.xyz',
     rpc: {
-      main: `https://lens-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('lens-mainnet'),
       free: 'https://rpc.lens.xyz',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 1724216 } },
@@ -878,7 +879,7 @@ export const CHAINS = {
     infoUrl: 'https://linea.build',
     explorerUrl: 'https://lineascan.build',
     rpc: {
-      main: `https://linea-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('linea-mainnet'),
       free: 'https://rpc.linea.build',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 42 } },
@@ -893,7 +894,7 @@ export const CHAINS = {
     explorerUrl: 'https://pacific-explorer.manta.network',
     infoUrl: 'https://manta.network',
     rpc: {
-      main: `https://lb.drpc.live/manta-pacific/${DRPC_API_KEY}`,
+      main: drpcRpc('manta-pacific'),
       free: 'https://pacific-rpc.manta.network/http',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 332890 } },
@@ -909,7 +910,7 @@ export const CHAINS = {
     explorerUrl: 'https://mantlescan.xyz',
     infoUrl: 'https://mantle.xyz',
     rpc: {
-      main: `https://mantle-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('mantle-mainnet'),
       free: 'https://rpc.mantle.xyz',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 304717 } },
@@ -924,7 +925,7 @@ export const CHAINS = {
     infoUrl: 'https://megaeth.com',
     explorerUrl: 'https://mega.etherscan.io',
     rpc: {
-      main: `https://megaeth-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('megaeth-mainnet'),
       free: 'https://mainnet.megaeth.com/rpc',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -942,7 +943,7 @@ export const CHAINS = {
     infoUrl: 'https://www.metis.io',
     etherscanCompatibleApiUrl: 'https://andromeda-explorer.metis.io/api',
     rpc: {
-      main: `https://metis-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('metis-mainnet'),
       free: 'https://andromeda.metis.io/?owner=1088',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 2338552 } },
@@ -957,7 +958,7 @@ export const CHAINS = {
     explorerUrl: 'https://explorer.mode.network',
     infoUrl: 'https://docs.mode.network/',
     rpc: {
-      main: `https://mode-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('mode-mainnet'),
       free: 'https://mainnet.mode.network',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 2465882 } },
@@ -974,7 +975,7 @@ export const CHAINS = {
     infoUrl: 'https://monad.xyz',
     explorerUrl: 'https://monadscan.com',
     rpc: {
-      main: `https://monad-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('monad-mainnet'),
       traces: 'https://rpc.monad.xyz', // Alchemy's Monad transaction-hash index only covers the last few days
       free: 'https://rpc.monad.xyz',
     },
@@ -1019,7 +1020,7 @@ export const CHAINS = {
     infoUrl: 'https://morphl2.io',
     etherscanCompatibleApiUrl: 'https://explorer-api.morphl2.io/api',
     rpc: {
-      main: `https://lb.drpc.live/morph/${DRPC_API_KEY}`,
+      main: drpcRpc('morph'),
       free: 'https://rpc.morphl2.io',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 3654913 } },
@@ -1035,7 +1036,7 @@ export const CHAINS = {
     explorerUrl: 'https://mythos-mainnet.explorer.alchemy.com',
     etherscanCompatibleApiUrl: 'https://mythos-mainnet.explorer.alchemy.com/api',
     rpc: {
-      main: `https://mythos-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('mythos-mainnet'),
       free: 'https://mythos-mainnet.g.alchemy.com/public',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -1067,7 +1068,7 @@ export const CHAINS = {
     explorerUrl: 'https://opbnbscan.com',
     infoUrl: 'https://opbnb.bnbchain.org/en',
     rpc: {
-      main: `https://opbnb-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('opbnb-mainnet'),
       free: 'https://opbnb-mainnet-rpc.bnbchain.org',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 512881 } },
@@ -1084,7 +1085,7 @@ export const CHAINS = {
     explorerUrl: 'https://optimistic.etherscan.io',
     infoUrl: 'https://optimism.io',
     rpc: {
-      main: `https://opt-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('opt-mainnet'),
       free: 'https://mainnet.optimism.io',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 4286263 } },
@@ -1099,7 +1100,7 @@ export const CHAINS = {
     explorerUrl: 'https://sepolia-optimism.etherscan.io',
     infoUrl: 'https://optimism.io',
     rpc: {
-      main: `https://opt-sepolia.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('opt-sepolia'),
       free: 'https://sepolia.optimism.io',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 1620204 } },
@@ -1118,7 +1119,7 @@ export const CHAINS = {
     nativeTokenCoingeckoId: 'plasma',
     coingeckoNetworkId: 'plasma',
     rpc: {
-      main: `https://plasma-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('plasma-mainnet'),
       free: 'https://rpc.plasma.to',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -1150,7 +1151,7 @@ export const CHAINS = {
     explorerUrl: 'https://polygonscan.com',
     infoUrl: 'https://polygon.technology/',
     rpc: {
-      main: `https://polygon-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('polygon-mainnet'),
       free: 'https://polygon.drpc.org',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 25770160 } },
@@ -1165,7 +1166,7 @@ export const CHAINS = {
     explorerUrl: 'https://amoy.polygonscan.com',
     infoUrl: 'https://polygon.technology/',
     rpc: {
-      main: `https://polygon-amoy.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('polygon-amoy'),
       free: 'https://polygon-amoy.drpc.org',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 3127388 } },
@@ -1212,7 +1213,7 @@ export const CHAINS = {
     etherscanCompatibleApiUrl: 'https://explorer.risechain.com/api',
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
     rpc: {
-      main: `https://rise-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('rise-mainnet'),
       free: 'https://rpc.risechain.com/',
     },
   }),
@@ -1227,7 +1228,7 @@ export const CHAINS = {
     explorerUrl: 'https://robin.etherscan.io',
     infoUrl: 'https://docs.robinhood.com/chain',
     rpc: {
-      main: `https://robinhood-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('robinhood-mainnet'),
       free: 'https://rpc.mainnet.chain.robinhood.com',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -1259,7 +1260,7 @@ export const CHAINS = {
     explorerUrl: 'https://explorer.roninchain.com',
     infoUrl: 'https://roninchain.com',
     rpc: {
-      main: `https://ronin-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('ronin-mainnet'),
       free: 'https://api.roninchain.com/rpc',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 26023535 } },
@@ -1275,7 +1276,7 @@ export const CHAINS = {
     infoUrl: 'https://rootstock.io',
     explorerUrl: 'https://rootstock.blockscout.com',
     rpc: {
-      main: `https://rootstock-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('rootstock-mainnet'),
       free: 'https://public-node.rsk.co',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 4249540 } },
@@ -1290,7 +1291,7 @@ export const CHAINS = {
     infoUrl: 'https://scroll.io',
     explorerUrl: 'https://scrollscan.com',
     rpc: {
-      main: `https://scroll-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('scroll-mainnet'),
       free: 'https://rpc.scroll.io',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 14 } },
@@ -1306,7 +1307,7 @@ export const CHAINS = {
     infoUrl: 'https://www.sei.io',
     explorerUrl: 'https://seiscan.io',
     rpc: {
-      main: `https://sei-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('sei-mainnet'),
       free: 'https://evm-rpc.sei-apis.com',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 79351444 } },
@@ -1321,7 +1322,7 @@ export const CHAINS = {
     explorerUrl: 'https://shapescan.xyz',
     infoUrl: 'https://shape.network',
     rpc: {
-      main: `https://shape-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('shape-mainnet'),
       free: 'https://mainnet.shape.network',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 1 } },
@@ -1366,7 +1367,7 @@ export const CHAINS = {
     infoUrl: 'https://soneium.org',
     explorerUrl: 'https://soneium.blockscout.com',
     rpc: {
-      main: `https://soneium-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('soneium-mainnet'),
       free: 'https://rpc.soneium.org',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 1 } },
@@ -1400,7 +1401,7 @@ export const CHAINS = {
     infoUrl: 'https://soniclabs.com',
     explorerUrl: 'https://sonicscan.org',
     rpc: {
-      main: `https://sonic-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('sonic-mainnet'),
       free: 'https://rpc.soniclabs.com',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 60 } },
@@ -1415,7 +1416,7 @@ export const CHAINS = {
     infoUrl: 'https://stable.xyz',
     explorerUrl: 'https://stablescan.xyz',
     rpc: {
-      main: `https://stable-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('stable-mainnet'),
       free: 'https://rpc.stable.xyz',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 2423647 } },
@@ -1431,7 +1432,7 @@ export const CHAINS = {
     infoUrl: 'https://tac.build/',
     explorerUrl: 'https://explorer.tac.build',
     rpc: {
-      main: `https://lb.drpc.live/tac/${DRPC_API_KEY}`,
+      main: drpcRpc('tac'),
       free: 'https://rpc.tac.build',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -1477,7 +1478,7 @@ export const CHAINS = {
     explorerUrl: 'https://explore.tempo.xyz',
     infoUrl: 'https://tempo.xyz',
     rpc: {
-      main: `https://tempo-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('tempo-mainnet'),
       free: 'https://rpc.mainnet.tempo.xyz',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -1492,7 +1493,7 @@ export const CHAINS = {
     infoUrl: 'https://unichain.org',
     explorerUrl: 'https://uniscan.xyz',
     rpc: {
-      main: `https://unichain-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('unichain-mainnet'),
       free: 'https://mainnet.unichain.org',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -1524,7 +1525,7 @@ export const CHAINS = {
     infoUrl: 'https://viction.xyz',
     explorerUrl: 'https://www.vicscan.xyz',
     rpc: {
-      main: `https://lb.drpc.live/viction/${DRPC_API_KEY}`,
+      main: drpcRpc('viction'),
       free: 'https://rpc.viction.xyz',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 87169904 } },
@@ -1539,7 +1540,7 @@ export const CHAINS = {
     infoUrl: 'https://world.org/world-chain',
     explorerUrl: 'https://worldscan.org',
     rpc: {
-      main: `https://worldchain-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('worldchain-mainnet'),
       free: 'https://worldchain-mainnet.g.alchemy.com/public',
     },
     deployedContracts: { multicall3: { address: MULTICALL_ADDRESS, blockCreated: 0 } },
@@ -1556,7 +1557,7 @@ export const CHAINS = {
     explorerUrl: 'https://xdcscan.com',
     infoUrl: 'https://xinfin.org',
     rpc: {
-      main: `https://lb.drpc.live/xdc/${DRPC_API_KEY}`,
+      main: drpcRpc('xdc'),
       free: 'https://rpc.ankr.com/xdc',
     },
   }),
@@ -1570,7 +1571,7 @@ export const CHAINS = {
     infoUrl: 'https://zksync.io/',
     explorerUrl: 'https://explorer.zksync.io',
     rpc: {
-      main: `https://zksync-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      main: alchemyRpc('zksync-mainnet'),
       free: 'https://mainnet.era.zksync.io',
     },
     deployedContracts: {
