@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "revoke-cash-rpc-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // packages/core reads process.env when it loads
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  // Mounted same-origin on revoke.cash so production traffic avoids CORS preflights and shares Cloudflare clearance cookies
+  "routes": [{ "pattern": "revoke.cash/rpc/*", "zone_name": "revoke.cash" }],
+  "observability": { "enabled": true },
+  "vars": {
+    // "log" only logs clients over the limit, "enforce" also answers them with 429
+    "RATE_LIMIT_MODE": "log"
+  },
+  // Counts weighted JSON-RPC calls per IP (IPv6 per /64) in each Cloudflare location. Measured in December 2026: the
+  // dashboard of a wallet with 101 approvals sends 114 calls, and its Delegations tab sends 341.
+  "ratelimits": [
+    {
+      "name": "IP_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 1500, "period": 60 }
+    }
+  ]
+  // Secrets (set with `wrangler secret put`): ALCHEMY_API_KEY, DRPC_API_KEY
+}

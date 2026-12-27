@@ -23,8 +23,9 @@ An `.example.env` file is provided that needs to be copied into a `.env` file an
 
 Some of these variables are integral to the functioning of Revoke.cash:
 
-- `NEXT_PUBLIC_ALCHEMY_API_KEY` is used for reading data from Ethereum, Polygon, Optimism and many other chains.
+- `ALCHEMY_API_KEY` and `DRPC_API_KEY` are used on the server for reading data from Ethereum, Polygon, Optimism and many other chains.
   - Alchemy is also used for ENS and UNS name resolutions - if omitted those resolutions will not work.
+  - The browser does not get these keys. It sends its calls for these chains through the RPC proxy in `apps/rpc-proxy` (`NEXT_PUBLIC_RPC_PROXY_URL`, default `https://revoke.cash/rpc`).
 - `COVALENT_API_KEY` and `COVALENT_RATE_LIMIT` is used for certain chains such as Ronin.
 - `ETHERSCAN_API_KEYS` and `ETHERSCAN_RATE_LIMITS` are used for many of the other chains such as BNB Chain or Avalanche.
 - `NODE_URLS` / `NEXT_PUBLIC_NODE_URLS` are used to override RPC URLs. Use `NODE_URLS` for server-side services and `NEXT_PUBLIC_NODE_URLS` for the frontend.

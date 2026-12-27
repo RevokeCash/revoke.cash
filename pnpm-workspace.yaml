@@ -14,3 +14,4 @@ allowBuilds:
   msgpackr-extract: false
   node-hid: false
   usb: false
+  workerd: false

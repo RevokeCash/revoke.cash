@@ -18,7 +18,7 @@ import { isNullish } from '@revoke.cash/core/utils';
 import { ApiError, ExportableError, parseErrorMessage } from '@revoke.cash/core/utils/errors';
 import { withTimeout } from '@revoke.cash/core/utils/promises';
 import { SECOND } from '@revoke.cash/core/utils/time';
-import { authorizeRequest, RateLimiters, requirePremiumEntitlement } from 'lib/api/auth';
+import { authorizeRequest, RateLimiters, requirePremiumEntitlement, requireRateLimit } from 'lib/api/auth';
 import { handleApiRouteError } from 'lib/api/errors';
 import { parseRequest } from 'lib/api/validation';
 import { dtoJsonResponse } from 'lib/dto';
@@ -59,6 +59,8 @@ export async function POST(req: NextRequest, props: Props) {
   try {
     const { params, query } = await parseAndAuthorizeRequest(req, props);
     const useOnDemand = query.mode === 'on-demand' || !(await hasActivePremiumEntitlement(params.address));
+    await requireRateLimit(req, useOnDemand ? RateLimiters.ALLOWANCES_ON_DEMAND : RateLimiters.ALLOWANCES_REFRESH);
+
     const refreshAddressData = useOnDemand ? refreshAddressDataOnDemand : refreshIndexedAddressData;
     const result = await refreshAddressData(params.address, params.chainId);
     return dtoJsonResponse(result);

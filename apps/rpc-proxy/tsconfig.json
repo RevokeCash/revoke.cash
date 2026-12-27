@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "lib": ["es2022"],
+    // node: packages/core reads process.env, which the nodejs_compat flag provides in the Worker
+    "types": ["@cloudflare/workers-types", "node"],
+    "paths": {
+      "@revoke.cash/core/*": ["../../packages/core/lib/*"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

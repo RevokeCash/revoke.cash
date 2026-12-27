@@ -1,5 +1,15 @@
 import { ChainId } from '@revoke.cash/core/chains/ids';
-import { ETHERSCAN_API_KEYS, ETHERSCAN_RATE_LIMITS, RPC_OVERRIDES, SITE_URL } from '@revoke.cash/core/constants';
+import { buildProviderRpcUrl, type ProviderRpc, type RpcProviderApiKeys } from '@revoke.cash/core/chains/provider-rpc';
+import {
+  ALCHEMY_API_KEY,
+  DRPC_API_KEY,
+  ETHERSCAN_API_KEYS,
+  ETHERSCAN_RATE_LIMITS,
+  RPC_BATCH_SIZE,
+  RPC_OVERRIDES,
+  RPC_PROXY_URL,
+  SITE_URL,
+} from '@revoke.cash/core/constants';
 import type { EtherscanPlatform, RateLimit } from '@revoke.cash/core/types';
 import { isNullish } from '@revoke.cash/core/utils';
 import { SECOND } from '@revoke.cash/core/utils/time';
@@ -27,9 +37,9 @@ export interface ChainOptions {
   explorerUrl: string;
   etherscanCompatibleApiUrl?: string;
   rpc: {
-    main: string;
-    logs?: string;
-    traces?: string;
+    main: RpcEndpoint;
+    logs?: RpcEndpoint;
+    traces?: RpcEndpoint;
     free?: string;
   };
   deployedContracts?: DeployedContracts;
@@ -46,6 +56,8 @@ export interface NativeCurrency {
 }
 
 export type DeployedContracts = Record<string, ChainContract>;
+
+export type RpcEndpoint = string | ProviderRpc;
 
 export enum SupportType {
   PROVIDER = 'PROVIDER',
@@ -111,15 +123,32 @@ export class Chain {
   }
 
   getRpcUrl(): string {
-    return RPC_OVERRIDES[this.chainId] ?? this.options.rpc.main;
+    return RPC_OVERRIDES[this.chainId] ?? this.resolveRpcEndpoint(this.options.rpc.main);
   }
 
   getLogsRpcUrl(): string {
-    return this.options.rpc.logs ?? this.getRpcUrl();
+    const { logs } = this.options.rpc;
+    return logs ? this.resolveRpcEndpoint(logs) : this.getRpcUrl();
   }
 
   getTracesRpcUrl(): string {
-    return this.options.rpc.traces ?? this.getRpcUrl();
+    const { traces } = this.options.rpc;
+    return traces ? this.resolveRpcEndpoint(traces) : this.getRpcUrl();
+  }
+
+  // The upstream URL that the RPC proxy forwards to. Undefined when the main RPC needs no key (no proxy needed).
+  getProviderRpcUrl(apiKeys: RpcProviderApiKeys): string | undefined {
+    const { main } = this.options.rpc;
+    return typeof main === 'string' ? undefined : buildProviderRpcUrl(main, apiKeys);
+  }
+
+  // Note that the RPC proxy only forwards to the main RPC, so keyed logs or traces endpoints only work on servers
+  private resolveRpcEndpoint(endpoint: RpcEndpoint): string {
+    if (typeof endpoint === 'string') return endpoint;
+    return (
+      buildProviderRpcUrl(endpoint, { alchemy: ALCHEMY_API_KEY, drpc: DRPC_API_KEY }) ??
+      `${RPC_PROXY_URL}/${this.chainId}`
+    );
   }
 
   getFreeRpcUrl(): string {
@@ -269,14 +298,15 @@ export class Chain {
 
     const multicallConfig = shouldUseDeployless() ? { deployless: true } : true;
     const transportOptions = {
-      ...(transportOverrides[this.chainId] ?? { batch: { wait: 10, batchSize: 10 } }),
+      ...(transportOverrides[this.chainId] ?? { batch: { wait: 10, batchSize: RPC_BATCH_SIZE } }),
       ...httpOptions,
     };
 
+    const rpcUrl = overrideUrl ?? this.getRpcUrl();
     return createPublicClient({
       pollingInterval: 4 * SECOND,
       chain: this.getViemChainConfig(),
-      transport: http(overrideUrl ?? this.getRpcUrl(), transportOptions),
+      transport: http(rpcUrl, transportOptions),
       batch: { multicall: multicallOverrides[this.chainId] ?? multicallConfig },
     });
   }

@@ -31,8 +31,11 @@ export const ETHERSCAN_RATE_LIMITS = JSON.parse(process.env.ETHERSCAN_RATE_LIMIT
 
 export const RPC_OVERRIDES = JSON.parse(process.env.NODE_URLS ?? process.env.NEXT_PUBLIC_NODE_URLS ?? '{}');
 
-export const ALCHEMY_API_KEY = process.env.ALCHEMY_API_KEY ?? process.env.NEXT_PUBLIC_ALCHEMY_API_KEY;
-export const DRPC_API_KEY = process.env.DRPC_API_KEY ?? process.env.NEXT_PUBLIC_DRPC_API_KEY;
+// Server-only on purpose: the browser has no RPC provider keys and uses the RPC proxy (apps/rpc-proxy) instead
+export const ALCHEMY_API_KEY = process.env.ALCHEMY_API_KEY;
+export const DRPC_API_KEY = process.env.DRPC_API_KEY;
+export const RPC_PROXY_URL = process.env.NEXT_PUBLIC_RPC_PROXY_URL ?? 'https://revoke.cash/rpc';
+export const RPC_BATCH_SIZE = 10;
 
 export const WEBACY_API_KEY = process.env.WEBACY_API_KEY ?? process.env.NEXT_PUBLIC_WEBACY_API_KEY;
 export const FAIRSIDE_API_KEY = process.env.FAIRSIDE_API_KEY ?? process.env.NEXT_PUBLIC_FAIRSIDE_API_KEY;

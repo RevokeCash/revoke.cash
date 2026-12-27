@@ -9,6 +9,9 @@ node_modules
 .next/
 out/
 
+# wrangler (apps/rpc-proxy)
+.wrangler/
+
 # production
 build
 
