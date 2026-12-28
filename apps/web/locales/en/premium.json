@@ -48,6 +48,16 @@
   },
   "checkout": {
     "balance": "Balance: {amount} {token}",
+    "bridge": {
+      "below": "This example falls short of the amount you need.",
+      "estimate": "You need {needed} more USDC. The estimated minimum is {minimum} USDC, including a {fee} USDC Bitpont fee.",
+      "loading": "Checking the bridge quote…",
+      "preview": "Preview bridging {amount} USDC from Solana to {chainName} via Bitpont",
+      "refresh": "Check USDC balance again",
+      "review": "Review bridge on Bitpont.com ↗",
+      "unavailable": "Quote unavailable. Try again or choose another payment method.",
+      "warning": "Gas costs are extra. Check the recipient and live quote on Bitpont. Only fund your own secure wallet on {chainName}. Return here to pay separately."
+    },
     "buttons": {
       "confirming": "Confirming payment",
       "creating": "Creating payment",

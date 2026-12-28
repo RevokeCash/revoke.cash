@@ -48,6 +48,16 @@
   },
   "checkout": {
     "balance": "余额：{amount} {token}",
+    "bridge": {
+      "below": "该示例的到账金额不足以完成付款。",
+      "estimate": "还需 {needed} USDC。预计最低到账 {minimum} USDC，已计入 Bitpont 收取的 {fee} USDC 手续费。",
+      "loading": "正在获取跨链报价…",
+      "preview": "通过 Bitpont 预览从 Solana 跨链转入 {amount} USDC 至 {chainName} 的报价",
+      "refresh": "重新查询 USDC 余额",
+      "review": "在 Bitpont.com 上查看跨链详情 ↗",
+      "unavailable": "暂无报价。请重试或选择其他付款方式。",
+      "warning": "网络费另计。请在 Bitpont 上核对收款人及实时报价，仅向您在 {chainName} 上的安全钱包转账。随后请返回此处单独付款。"
+    },
     "buttons": {
       "confirming": "正在确认付款",
       "creating": "正在创建付款",

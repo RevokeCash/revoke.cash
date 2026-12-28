@@ -10,6 +10,7 @@ import Href from 'components/common/Href';
 import NoticeBanner from 'components/common/NoticeBanner';
 import ChainSelect from 'components/common/select/ChainSelect';
 import ConnectButton from 'components/header/ConnectButton';
+import BridgeFunding from 'components/premium/checkout/BridgeFunding';
 import PaymentHelpNote from 'components/premium/checkout/PaymentHelpNote';
 import PaymentTokenSelect from 'components/premium/checkout/PaymentTokenSelect';
 import UltimateWalletNotice from 'components/premium/checkout/UltimateWalletNotice';
@@ -53,6 +54,7 @@ const CheckoutForm = ({
     paymentTokens,
     selectedBalance,
     hasSufficientBalance,
+    fundingExample,
     choosePaymentChainId,
     choosePaymentTokenSymbol,
   } = paymentOptions;
@@ -130,6 +132,14 @@ const CheckoutForm = ({
             chainName: getChainName(selectedPaymentChainId),
           })}
         </NoticeBanner>
+      )}
+
+      {account && fundingExample && !isPaying && !showPaymentHelp && !errorMessage && !noticeMessage && (
+        <BridgeFunding
+          key={`${account}:${selectedPaymentChainId}:${fundingExample.shortfall}`}
+          account={account}
+          example={fundingExample}
+        />
       )}
 
       {isUltimatePlan(plan) && account && <UltimateWalletNotice />}

@@ -48,6 +48,16 @@
   },
   "checkout": {
     "balance": "残高: {amount} {token}",
+    "bridge": {
+      "below": "この見積もりでは必要額に届きません。",
+      "estimate": "あと {needed} USDC が必要です。最低受取見込み額は {minimum} USDC で、Bitpont の手数料 {fee} USDC が反映されています。",
+      "loading": "見積もりを取得中…",
+      "preview": "Bitpont で Solana から {chainName} へ {amount} USDC をブリッジする見積もりを確認",
+      "refresh": "USDC の残高を再確認",
+      "review": "Bitpont.com でブリッジを確認 ↗",
+      "unavailable": "見積もりを取得できません。再試行するか、別の支払い方法を選んでください。",
+      "warning": "ガス代は別途かかります。Bitpont で受取先と最新の見積もりを確認し、{chainName} 上のご自身の安全なウォレットにのみ送金してください。支払いはこの画面に戻って別途行います。"
+    },
     "buttons": {
       "confirming": "支払いを確認中",
       "creating": "支払いを作成中",

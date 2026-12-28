@@ -48,6 +48,16 @@
   },
   "checkout": {
     "balance": "Saldo: {amount} {token}",
+    "bridge": {
+      "below": "Este ejemplo no cubre el importe que te falta.",
+      "estimate": "Te faltan {needed} USDC. El mínimo estimado es de {minimum} USDC e incluye la comisión de {fee} USDC de Bitpont.",
+      "loading": "Consultando la cotización…",
+      "preview": "Consultar el envío de {amount} USDC desde Solana a {chainName} con Bitpont",
+      "refresh": "Volver a consultar el saldo de USDC",
+      "review": "Revisar el puente en Bitpont.com ↗",
+      "unavailable": "Cotización no disponible. Inténtalo de nuevo o elige otro método de pago.",
+      "warning": "El gas se cobra aparte. Comprueba el destinatario y la cotización en Bitpont. Envía fondos solo a tu propia cartera segura en {chainName}. Vuelve aquí para pagar por separado."
+    },
     "buttons": {
       "confirming": "Confirmando pago",
       "creating": "Creando pago",

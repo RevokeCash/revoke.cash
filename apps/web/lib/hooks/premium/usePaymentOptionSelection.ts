@@ -9,6 +9,7 @@ import {
 } from '@revoke.cash/core/premium/payment-config';
 import type { PaymentTokenSymbol, PremiumPlan } from '@revoke.cash/core/premium/types';
 import { type PaymentTokenBalance, usePaymentTokenBalances } from 'lib/hooks/premium/usePaymentTokenBalances';
+import { getFundingExample } from 'lib/premium/bridgeFunding';
 import { useState } from 'react';
 import type { Address } from 'viem';
 import { useConnection } from 'wagmi';
@@ -25,7 +26,7 @@ export const usePaymentOptionSelection = (
   selectedPlan: PremiumPlan | null,
   account: Address | undefined,
 ) => {
-  const { chainId: walletChainId } = useConnection();
+  const { chainId: walletChainId, address: connectedAddress } = useConnection();
   const { balances, findBalance } = usePaymentTokenBalances(account, open);
 
   const [chosenOption, setChosenOption] = useState<PaymentOption | null>(null);
@@ -44,6 +45,15 @@ export const usePaymentOptionSelection = (
 
   const hasSufficientBalance = getHasSufficientBalance(selectedBalance, selectedPaymentToken, selectedPlan);
 
+  const fundingExample =
+    account &&
+    account === connectedAddress &&
+    selectedPlan &&
+    selectedPaymentTokenSymbol === 'USDC' &&
+    !hasSufficientBalance
+      ? getFundingExample(selectedPaymentChainId, selectedPlan.priceUsdCents, balances)
+      : null;
+
   // Choosing either half locks in the other half as well, so the automatic default stops applying
   const choosePaymentChainId = (chainId: number) => {
     setChosenOption({ chainId, tokenSymbol: selectedPaymentTokenSymbol });
@@ -60,6 +70,7 @@ export const usePaymentOptionSelection = (
     paymentTokens,
     selectedBalance,
     hasSufficientBalance,
+    fundingExample,
     choosePaymentChainId,
     choosePaymentTokenSymbol,
   };
