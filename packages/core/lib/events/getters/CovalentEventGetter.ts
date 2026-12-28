@@ -1,6 +1,7 @@
 import { splitBlockRangeInChunks } from '@revoke.cash/core/blocks';
 import type { Filter, Log } from '@revoke.cash/core/events';
 import { EventLogsUnavailableError, LatestBlockUnavailableError } from '@revoke.cash/core/events/errors';
+import { getFilterTopic0s } from '@revoke.cash/core/events/utils';
 import ky from '@revoke.cash/core/ky';
 import { RequestQueue } from '@revoke.cash/core/request-queue';
 import { isNullish } from '@revoke.cash/core/utils';
@@ -57,10 +58,11 @@ export class CovalentEventGetter implements EventGetter {
     chainId: number,
     fromBlock: number,
     toBlock: number,
-    topics: Array<string | null>,
+    topics: Filter['topics'],
   ): Promise<Log[]> {
     const [mainTopic, ...secondaryTopics] = topics.filter((topic) => !isNullish(topic));
-    const apiUrl = `https://api.covalenthq.com/v1/${chainId}/events/topics/${mainTopic}/`;
+    // Covalent takes a comma-separated list of topics in the URL path, so a list of topic0s is passed through
+    const apiUrl = `https://api.covalenthq.com/v1/${chainId}/events/topics/${[mainTopic].flat().join(',')}/`;
 
     const searchParams = {
       'starting-block': fromBlock === 0 ? 'earliest' : fromBlock,
@@ -106,18 +108,18 @@ const formatCovalentEvent = (covalentLog: any) => ({
 
 const filterLogs = (logs: Log[], filter: Filter): Log[] => {
   const { address, fromBlock, toBlock } = filter;
-  const topics = filter.topics.map((topic) => topic?.toLowerCase());
+  const topic0s = getFilterTopic0s(filter).map((topic0) => topic0.toLowerCase());
+  const [, ...otherTopics] = filter.topics;
+  const [topic1, topic2, topic3] = otherTopics.map((topic) => topic?.toLowerCase());
 
   const filteredLogs = logs.filter((event) => {
     if (fromBlock && event.blockNumber < fromBlock) return false;
     if (toBlock && event.blockNumber > toBlock) return false;
     if (address && event.address !== address) return false;
-    if (topics) {
-      if (topics[0] && event.topics[0] !== topics[0]) return false;
-      if (topics[1] && event.topics[1] !== topics[1]) return false;
-      if (topics[2] && event.topics[2] !== topics[2]) return false;
-      if (topics[3] && event.topics[3] !== topics[3]) return false;
-    }
+    if (topic0s.length > 0 && !topic0s.includes(event.topics[0])) return false;
+    if (topic1 && event.topics[1] !== topic1) return false;
+    if (topic2 && event.topics[2] !== topic2) return false;
+    if (topic3 && event.topics[3] !== topic3) return false;
     return true;
   });
 

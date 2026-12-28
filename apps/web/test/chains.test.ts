@@ -23,6 +23,7 @@ import {
 import { SupportType } from '@revoke.cash/core/chains/Chain';
 import { ChainId } from '@revoke.cash/core/chains/ids';
 import { ALCHEMY_API_KEY, DRPC_API_KEY, RPC_PROXY_URL } from '@revoke.cash/core/constants';
+import type { Filter } from '@revoke.cash/core/events';
 import { getScriptLogsProvider } from '@revoke.cash/core/events/providers';
 import { addressToTopic } from '@revoke.cash/core/events/utils';
 import { expect } from 'chai';
@@ -143,7 +144,7 @@ describe(extended ? 'Chain Support (Extended)' : 'Chain Support', () => {
       itExtended('can retrieve approval event logs for full blockchain history', async () => {
         const fixtureAddress = TEST_ADDRESSES[chainId];
         const blockHeight = await logsProvider.getLatestBlock();
-        const filter = {
+        const filter: Filter = {
           fromBlock: 0,
           toBlock: blockHeight,
           topics: [toEventSelector(getAbiItem({ abi: ERC20_ABI, name: 'Approval' })), addressToTopic(fixtureAddress)],

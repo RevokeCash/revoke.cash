@@ -19,15 +19,16 @@ import {
   type LogsProvider,
   ScriptLogsProvider,
   ViemLogsProvider,
+  withSingleTopic0Requests,
 } from '@revoke.cash/core/events/providers';
-import { addressToTopic } from '@revoke.cash/core/events/utils';
+import { addressToTopic, getFilterTopic0s } from '@revoke.cash/core/events/utils';
 import { disableIndexingForAddress } from '@revoke.cash/core/indexer/register';
 import { throwIfNotErc20, throwIfNotErc721 } from '@revoke.cash/core/tokens';
 import { HOUR, MINUTE, SECOND } from '@revoke.cash/core/utils/time';
 import { getAccountType } from '@revoke.cash/core/wallet';
-import { and, count, eq, gte, isNull, lte } from 'drizzle-orm';
+import { and, count, eq, gte, inArray, isNull, lte } from 'drizzle-orm';
 import type { Address, Hex, PublicClient } from 'viem';
-import { buildTokenEventFilters } from '../events/filters';
+import { buildTokenEventsFilter } from '../events/filters';
 import { chunkArray, deduplicateArray, isNullish } from '../utils';
 import {
   isEventGetterTimeoutError,
@@ -37,7 +38,7 @@ import {
   isViemRequestTimeoutError,
   parseErrorMessage,
 } from '../utils/errors';
-import { mapAsync, mapAsyncSequential, withTimeout } from '../utils/promises';
+import { mapAsync, withTimeout } from '../utils/promises';
 import { TooMuchActivityError } from './errors';
 
 // The busiest subscriber wallet had 82,347 transactions on one chain on 2026-10-02, while the Relay solver that a bug once
@@ -62,10 +63,11 @@ const MIN_BLOCK_RANGE = 1_000;
 const MAX_BLOCK_RANGE = 1_000_000_000;
 const FALLBACK_MAX_BLOCK_RANGE = 10_000_000;
 
-// If a filter returns more than 50k logs, this is an indication that the scan size is too large,
-// and if a filter returns less than 50 logs, this is an indication that the scan size can safely increase.
-const MAX_LOGS_PER_FILTER = 50_000;
-const MIN_LOGS_PER_FILTER = 50;
+// If a scan returns more than 50k logs, this is an indication that the scan size is too large,
+// and if a scan returns less than 50 logs, this is an indication that the scan size can safely increase.
+// A scan uses one filter for all event types, so these limits apply to the total number of logs of a scan.
+const MAX_LOGS_PER_SCAN = 50_000;
+const MIN_LOGS_PER_SCAN = 50;
 
 // Higher log volumes hammer downstream RPCs during on-demand allowance derivation and bloat indexer.events
 const MAX_ON_DEMAND_LOGS = 20_000;
@@ -170,8 +172,8 @@ export const indexEvents = async (address: Address, chainId: DocumentedChainId):
   const result = await runWithRangeReduction(fromBlock, toBlock, async (currentToBlock, rangeReductions) => {
     const isNarrow = currentToBlock - fromBlock <= NARROW_RANGE_THRESHOLD;
     const logsProvider = getScanLogsProvider(chainId, isNarrow);
-    const filters = Object.values(buildTokenEventFilters(address, fromBlock, currentToBlock));
-    const fetchedFilterEvents = await fetchFilterEvents(chainId, logsProvider, filters, isNarrow);
+    const filter = buildTokenEventsFilter(address, fromBlock, currentToBlock);
+    const fetchedFilterEvents = await fetchFilterEvents(chainId, logsProvider, filter);
     const latestEventAt = await resolveLatestEventAt(publicClient, fetchedFilterEvents);
 
     const committedFilterEvents = await getTransactionalDb().transaction(async (trx) => {
@@ -187,7 +189,7 @@ export const indexEvents = async (address: Address, chainId: DocumentedChainId):
         return null;
       }
 
-      const results = await commitFetchedFilterEvents(trx, chainId, fetchedFilterEvents, addressTopic);
+      const committed = await commitFetchedFilterEvents(trx, chainId, fetchedFilterEvents, addressTopic);
 
       await commitEventsState(trx, address, chainId, currentState, {
         fromBlock,
@@ -195,19 +197,19 @@ export const indexEvents = async (address: Address, chainId: DocumentedChainId):
         headBlock,
         isCapped,
         rangeReductions,
-        committedFilterEvents: results,
+        committedFilterEvents: committed,
         latestEventAt,
       });
-      return results;
+      return committed;
     });
 
     return buildIndexEventsResult({
       fromBlock,
       toBlock: currentToBlock,
       path: isNarrow ? 'narrow' : 'wide',
-      logsFetched: fetchedFilterEvents.reduce((acc, r) => acc + r.logsFetched, 0),
-      logsWritten: committedFilterEvents?.reduce((acc, r) => acc + r.logsWritten, 0) ?? 0,
-      logsReorgedMarked: committedFilterEvents?.reduce((acc, r) => acc + r.logsReorgedMarked, 0) ?? 0,
+      logsFetched: fetchedFilterEvents.logsFetched,
+      logsWritten: committedFilterEvents?.logsWritten ?? 0,
+      logsReorgedMarked: committedFilterEvents?.logsReorgedMarked ?? 0,
       isCapped: isCapped || rangeReductions > 0,
       rangeReductions,
       durationMs: Date.now() - start,
@@ -254,13 +256,10 @@ export const indexApprovalEvents = async (
   if (!isNullish(approvalsCursor) && toBlock <= approvalsCursor) return approvalsCursor;
 
   const fromBlock = isNullish(approvalsCursor) ? 0 : Math.max(0, approvalsCursor - REORG_DEPTH + 1);
-  const filters = Object.values(
-    buildTokenEventFilters(address, fromBlock, toBlock, { includeTransferFromEvents: false }),
-  );
-  const fetchedFilterEvents = await fetchFilterEvents(chainId, logsProvider, filters, true);
+  const filter = buildTokenEventsFilter(address, fromBlock, toBlock, { includeTransferFromEvents: false });
+  const fetchedFilterEvents = await fetchFilterEvents(chainId, logsProvider, filter);
 
-  const totalLogsFetched = fetchedFilterEvents.reduce((sum, result) => sum + result.logsFetched, 0);
-  if (totalLogsFetched > MAX_ON_DEMAND_LOGS) {
+  if (fetchedFilterEvents.logsFetched > MAX_ON_DEMAND_LOGS) {
     throw new TooMuchActivityError(chainId, MAX_ON_DEMAND_LOGS);
   }
 
@@ -414,7 +413,12 @@ const getScanLogsProvider = (chainId: number, isNarrow: boolean): LogsProvider =
   const viemLogsProvider = new ViemLogsProvider(chainId, getChainLogsRpcUrl(chainId), scanOptions);
 
   if (!isNarrow) {
-    if (isBackendSupportedChain(chainId)) return new ScriptLogsProvider(chainId);
+    if (isBackendSupportedChain(chainId)) {
+      // Wide scans rely on outer range reduction rather than DivideAndConquer, so sequential topic0 calls fail fast on
+      // Transfer overflow without sending the remaining 5 explorer requests for a range that will be halved anyway.
+      return withSingleTopic0Requests(new ScriptLogsProvider(chainId), { sequential: true });
+    }
+
     return viemLogsProvider;
   }
 
@@ -592,9 +596,6 @@ const markFilterEventsAsReorged = async (
   filter: Filter,
   addressTopic: Hex,
 ): Promise<number> => {
-  const topic0 = filter.topics[0] as Hex;
-  const addressColumn = filter.topics[1] === addressTopic ? indexerEvents.topic1 : indexerEvents.topic2;
-
   const result = await trx
     .update(indexerEvents)
     .set({ reorged: true })
@@ -603,8 +604,8 @@ const markFilterEventsAsReorged = async (
         eq(indexerEvents.chainId, chainId),
         gte(indexerEvents.blockNumber, filter.fromBlock),
         lte(indexerEvents.blockNumber, filter.toBlock),
-        eq(indexerEvents.topic0, topic0),
-        eq(addressColumn, addressTopic),
+        inArray(indexerEvents.topic0, getFilterTopic0s(filter)),
+        eq(indexerEvents.topic1, addressTopic),
       ),
     );
 
@@ -660,20 +661,12 @@ interface FetchedFilterEvents {
 const fetchFilterEvents = async (
   chainId: number,
   logsProvider: LogsProvider,
-  filters: readonly Filter[],
-  parallelFetch: boolean,
-): Promise<FetchedFilterEvents[]> => {
-  const logsByFilter = parallelFetch
-    ? await Promise.all(filters.map((filter) => logsProvider.getLogs(filter)))
-    : await mapAsyncSequential(filters, (filter) => logsProvider.getLogs(filter));
+  filter: Filter,
+): Promise<FetchedFilterEvents> => {
+  const fetchedLogs = await logsProvider.getLogs(filter);
 
-  const filterWithLogs = filters.map((filter, i) => ({ filter, logs: logsByFilter[i] }));
-  return filterWithLogs.map(({ filter, logs }) => buildFetchedFilterEvents(chainId, filter, logs));
-};
-
-const buildFetchedFilterEvents = (chainId: number, filter: Filter, fetchedLogs: Log[]): FetchedFilterEvents => {
-  // For Transfer filters, drop zero-value ERC20 Transfers, since this is spam and carries no information.
-  const meaningfulLogs = filter.topics[0] === ERC721_TRANSFER_TOPIC ? fetchedLogs.filter(isMeaningfulLog) : fetchedLogs;
+  // Drop zero-value ERC20 Transfers, since this is spam and carries no information.
+  const meaningfulLogs = fetchedLogs.filter(isMeaningfulLog);
   const rows = meaningfulLogs.map((log) => toEventsCacheRow(chainId, log));
 
   return {
@@ -687,22 +680,23 @@ const buildFetchedFilterEvents = (chainId: number, filter: Filter, fetchedLogs: 
 const commitFetchedFilterEvents = async (
   trx: DatabaseTransaction,
   chainId: number,
-  fetchedFilterEvents: FetchedFilterEvents[],
+  fetchedFilterEvents: FetchedFilterEvents,
   addressTopic: Hex,
-): Promise<CommittedFilterEvents[]> =>
-  mapAsyncSequential(fetchedFilterEvents, async (result) => {
-    const logsReorgedMarked = await markFilterEventsAsReorged(trx, chainId, result.filter, addressTopic);
-    const logsWritten = await insertEventRowsChunked(trx, result.rows);
+): Promise<CommittedFilterEvents> => {
+  const logsReorgedMarked = await markFilterEventsAsReorged(trx, chainId, fetchedFilterEvents.filter, addressTopic);
+  const logsWritten = await insertEventRowsChunked(trx, fetchedFilterEvents.rows);
 
-    return {
-      logsFetched: result.logsFetched,
-      logsWritten,
-      logsReorgedMarked,
-      latestLog: result.latestLog,
-    };
-  });
+  return {
+    logsFetched: fetchedFilterEvents.logsFetched,
+    logsWritten,
+    logsReorgedMarked,
+    latestLog: fetchedFilterEvents.latestLog,
+  };
+};
 
 const isMeaningfulLog = (log: Log): boolean => {
+  // Only Transfer events can be spam here. A zero-value Approval is a revoke, so it is always kept.
+  if (log.topics[0] !== ERC721_TRANSFER_TOPIC) return true;
   // ERC721 Transfer has 4 topics (signature + from + to + tokenId) and empty `data`. Always keep.
   if (log.topics.length !== 3) return true;
   // ERC20 Transfer has 3 topics; data is the value. Drop pure-zero-value spam.
@@ -724,7 +718,7 @@ interface CommitEventsStateParams {
   headBlock: number;
   isCapped: boolean;
   rangeReductions: number;
-  committedFilterEvents: CommittedFilterEvents[];
+  committedFilterEvents: CommittedFilterEvents;
   latestEventAt: Date | null;
 }
 
@@ -759,9 +753,9 @@ const computeNewMaxBlockRange = (
   const range = params.currentToBlock - params.fromBlock;
   if (params.rangeReductions > 0) return range;
 
-  const maxFilterLogs = Math.max(0, ...params.committedFilterEvents.map((r) => r.logsFetched));
-  if (maxFilterLogs > MAX_LOGS_PER_FILTER) return Math.max(MIN_BLOCK_RANGE, Math.floor(range / 2));
-  if (!isNullish(existing) && maxFilterLogs < MIN_LOGS_PER_FILTER) {
+  const { logsFetched } = params.committedFilterEvents;
+  if (logsFetched > MAX_LOGS_PER_SCAN) return Math.max(MIN_BLOCK_RANGE, Math.floor(range / 2));
+  if (!isNullish(existing) && logsFetched < MIN_LOGS_PER_SCAN) {
     const next = existing * 2;
     return next > MAX_BLOCK_RANGE ? null : next;
   }
@@ -771,12 +765,11 @@ const computeNewMaxBlockRange = (
 
 const resolveLatestEventAt = async (
   publicClient: PublicClient,
-  fetchedFilterEvents: FetchedFilterEvents[],
+  fetchedFilterEvents: FetchedFilterEvents,
 ): Promise<Date | null> => {
-  const latestLog = latestLogByBlock(fetchedFilterEvents.map((r) => r.latestLog));
-  if (!latestLog) return null;
+  if (!fetchedFilterEvents.latestLog) return null;
 
-  const timestampSeconds = await blocksCache.getLogTimestamp(publicClient, latestLog);
+  const timestampSeconds = await blocksCache.getLogTimestamp(publicClient, fetchedFilterEvents.latestLog);
   return new Date(timestampSeconds * SECOND);
 };
 

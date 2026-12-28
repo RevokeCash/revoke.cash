@@ -96,12 +96,13 @@ export const recomputeAllowances = async (
     }
 
     const publicClient = createViemPublicClientForChain(chainId);
-    const perTokenRawEvents = await mapAsyncBounded(affectedTokens, 10, (token) =>
-      fetchRawEventsForToken(address, chainId, token, newCursor),
-    );
+    const [perTokenRawEvents, lockdownEvents] = await Promise.all([
+      mapAsyncBounded(affectedTokens, 10, (token) => fetchRawEventsForToken(address, chainId, token, newCursor)),
+      fetchPermit2LockdownEvents(address, chainId, affectedTokens, newCursor),
+    ]);
 
     const scopedEvents = await attachTimestampsAndPlaceholderMetadata(
-      sortTokenEventsChronologically(perTokenRawEvents.flat()).reverse(),
+      sortTokenEventsChronologically([...perTokenRawEvents.flat(), ...lockdownEvents]).reverse(),
       publicClient,
     );
 
@@ -222,7 +223,7 @@ const fetchRawEventsForToken = async (
   tokenAddress: Address,
   toBlock: number,
 ): Promise<TokenEvent[]> => {
-  const provider = new DatabaseLogsProvider(chainId);
+  const provider = new DatabaseLogsProvider(chainId, { applyApprovedTokensFilter: false });
   const userTopic = addressToTopic(address);
   const tokenTopic = addressToTopic(tokenAddress);
 
@@ -231,15 +232,9 @@ const fetchRawEventsForToken = async (
 
   const logsByFilter = await Promise.all([
     // Token-emitted: emitter = the token contract, user owns at topic1.
-    ...TOKEN_EMITTED_TOPICS.map((topic0) =>
-      provider.getLogs({ address: tokenAddress, topics: [topic0, userTopic], fromBlock: 0, toBlock }),
-    ),
+    provider.getLogs({ address: tokenAddress, topics: [TOKEN_EMITTED_TOPICS, userTopic], fromBlock: 0, toBlock }),
     // Permit2-emitted: user at topic1, token at topic2. Emitters that are not a known Permit2 deployment are dropped in parseLog.
-    ...PERMIT2_INDEXED_TOPICS.map((topic0) =>
-      provider.getLogs({ topics: [topic0, userTopic, tokenTopic], fromBlock: 0, toBlock }),
-    ),
-    // Permit2 Lockdown — read user-wide, filter to this token after the JS decode below.
-    provider.getLogs({ topics: [PERMIT2_LOCKDOWN_TOPIC, userTopic], fromBlock: 0, toBlock }),
+    provider.getLogs({ topics: [PERMIT2_INDEXED_TOPICS, userTopic, tokenTopic], fromBlock: 0, toBlock }),
   ]);
 
   return logsByFilter
@@ -247,6 +242,26 @@ const fetchRawEventsForToken = async (
     .map((log) => parseLog(log, chainId, address))
     .filter((event) => !isNullish(event))
     .filter((event) => event.token === tokenAddress);
+};
+
+// Permit2 Lockdown only indexes `owner`, so fetch it once for the wallet and filter to affected tokens after decode.
+const fetchPermit2LockdownEvents = async (
+  address: Address,
+  chainId: DocumentedChainId,
+  affectedTokens: Address[],
+  toBlock: number,
+): Promise<TokenEvent[]> => {
+  const provider = new DatabaseLogsProvider(chainId);
+  const logs = await provider.getLogs({
+    topics: [PERMIT2_LOCKDOWN_TOPIC, addressToTopic(address)],
+    fromBlock: 0,
+    toBlock,
+  });
+
+  return logs
+    .map((log) => parseLog(log, chainId, address))
+    .filter((event) => !isNullish(event))
+    .filter((event) => affectedTokens.includes(event.token));
 };
 
 const buildAllowanceRows = (

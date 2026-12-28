@@ -300,6 +300,10 @@ export const isLogRequestSizeError = (error?: string | any): boolean => {
   if (lowercaseMessage?.includes('maximum [from, to] blocks distance')) return true; // Stable ("maximum [from, to] blocks distance: 500")
   if (lowercaseMessage?.includes('maximum block range size')) return true; // Lightlink
   if (lowercaseMessage?.includes('cannot request logs over more than')) return true; // Etherlink
+  if (lowercaseMessage?.includes('block range is too wide')) return true; // Astar ("block range is too wide (maximum 1024)")
+  if (lowercaseMessage?.includes('exceeded maximum block range')) return true; // Immutable zkEVM ("exceeded maximum block range: 5000")
+  if (lowercaseMessage?.includes('cannot query more than')) return true; // Rootstock ("Cannot query more than 5000 blocks at once")
+  if (lowercaseMessage?.includes('requested too many blocks')) return true; // Beam, Songbird ("requested too many blocks from 1 to 9000, maximum is set to 5000")
   return false;
 };
 

@@ -8,6 +8,7 @@ import {
   type Filter,
   type Log,
 } from '@revoke.cash/core/events';
+import { getFilterTopic0s } from '@revoke.cash/core/events/utils';
 import { TooMuchActivityError } from '@revoke.cash/core/indexer/errors';
 import { isNullish } from '@revoke.cash/core/utils';
 import { and, eq, gte, inArray, lte, type SQL } from 'drizzle-orm';
@@ -48,13 +49,15 @@ export class DatabaseLogsProvider implements LogsProvider {
     if (!includeReorged) conditions.push(eq(indexerEvents.reorged, false));
 
     if (filter.address) conditions.push(eq(indexerEvents.address, filter.address));
-    if (filter.topics[0]) conditions.push(eq(indexerEvents.topic0, filter.topics[0]));
+    const topic0s = getFilterTopic0s(filter);
+    if (topic0s.length > 0) conditions.push(inArray(indexerEvents.topic0, topic0s));
     if (filter.topics[1]) conditions.push(eq(indexerEvents.topic1, filter.topics[1]));
     if (filter.topics[2]) conditions.push(eq(indexerEvents.topic2, filter.topics[2]));
     if (filter.topics[3]) conditions.push(eq(indexerEvents.topic3, filter.topics[3]));
 
     // Transfer events get the approved-tokens-only treatment. The subquery returns *token contract addresses*
-    // where the user has at least one Approval/ApprovalForAll event for.
+    // where the user has at least one Approval/ApprovalForAll event for. This only applies to a filter for Transfer
+    // events alone: a list of topic0s that includes Transfer returns the Transfer events of all tokens.
     const userAddressTopic = extractUserAddressTopic(filter);
     if (applyApprovedTokensFilter && filter.topics[0] === ERC721_TRANSFER_TOPIC && userAddressTopic) {
       conditions.push(

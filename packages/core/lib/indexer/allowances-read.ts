@@ -12,14 +12,13 @@ import {
   type ApprovalTokenEvent,
   type EnrichedTokenEvent,
   ERC721_TRANSFER_TOPIC,
-  type Filter,
   isApprovalTokenEvent,
   isTransferTokenEvent,
   parseLog,
   type TokenEvent,
   type TransferTokenEvent,
 } from '@revoke.cash/core/events';
-import { buildTokenEventFilters } from '@revoke.cash/core/events/filters';
+import { buildTokenEventsFilter } from '@revoke.cash/core/events/filters';
 import { processErc721ApprovalEvents, removeLoneRevokeEvents } from '@revoke.cash/core/events/processing';
 import { DatabaseLogsProvider } from '@revoke.cash/core/events/providers';
 import { formatDatabaseLog } from '@revoke.cash/core/events/providers/DatabaseLogsProvider';
@@ -188,16 +187,10 @@ const fetchApprovalEventsFromCache = async (
   toBlock: number,
 ): Promise<TokenEvent[]> => {
   const logsProvider = new DatabaseLogsProvider(chainId);
-  const filters: Filter[] = Object.values(
-    buildTokenEventFilters(address, 0, toBlock, { includeTransferFromEvents: false }),
-  );
+  const filter = buildTokenEventsFilter(address, 0, toBlock, { includeTransferFromEvents: false });
+  const logs = await logsProvider.getLogs(filter);
 
-  const logsByFilter = await Promise.all(filters.map((filter) => logsProvider.getLogs(filter)));
-
-  return logsByFilter
-    .flat()
-    .map((log) => parseLog(log, chainId, address))
-    .filter((event) => !isNullish(event));
+  return logs.map((log) => parseLog(log, chainId, address)).filter((event) => !isNullish(event));
 };
 
 const fetchApprovedTransferEvents = async (

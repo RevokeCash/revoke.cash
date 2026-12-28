@@ -40,7 +40,7 @@ export type ResolvedEventTimeLog = EventTimeLog & { timestamp: number };
 
 export interface Filter {
   address?: Address;
-  topics: Array<Hex | null>;
+  topics: [topic0: Hex | Hex[] | null, ...otherTopics: Array<Hex | null>];
   fromBlock: number;
   toBlock: number;
 }

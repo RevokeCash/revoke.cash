@@ -14,28 +14,25 @@ export interface TokenEventFilterOptions {
   includeTransferFromEvents?: boolean;
 }
 
-export const buildTokenEventFilters = (
+const APPROVAL_EVENT_TOPICS = [
+  ERC721_APPROVAL_TOPIC,
+  ERC721_APPROVAL_FOR_ALL_TOPIC,
+  PERMIT2_APPROVAL_TOPIC,
+  PERMIT2_PERMIT_TOPIC,
+  PERMIT2_LOCKDOWN_TOPIC,
+];
+
+export const buildTokenEventsFilter = (
   address: Address,
   fromBlock: number,
   toBlock: number,
   options: TokenEventFilterOptions = {},
-): Record<string, Filter> => {
+): Filter => {
   const { includeTransferFromEvents = true } = options;
 
-  const addressTopic = addressToTopic(address);
+  const eventTopics = includeTransferFromEvents
+    ? [ERC721_TRANSFER_TOPIC, ...APPROVAL_EVENT_TOPICS]
+    : APPROVAL_EVENT_TOPICS;
 
-  const approvalFilters = {
-    Approval: { topics: [ERC721_APPROVAL_TOPIC, addressTopic], fromBlock, toBlock },
-    ApprovalForAll: { topics: [ERC721_APPROVAL_FOR_ALL_TOPIC, addressTopic], fromBlock, toBlock },
-    'Permit2 Approval': { topics: [PERMIT2_APPROVAL_TOPIC, addressTopic], fromBlock, toBlock },
-    'Permit2 Permit': { topics: [PERMIT2_PERMIT_TOPIC, addressTopic], fromBlock, toBlock },
-    'Permit2 Lockdown': { topics: [PERMIT2_LOCKDOWN_TOPIC, addressTopic], fromBlock, toBlock },
-  };
-
-  if (!includeTransferFromEvents) return approvalFilters;
-
-  return {
-    'Transfer (from)': { topics: [ERC721_TRANSFER_TOPIC, addressTopic], fromBlock, toBlock },
-    ...approvalFilters,
-  };
+  return { topics: [eventTopics, addressToTopic(address)], fromBlock, toBlock };
 };

@@ -41,7 +41,7 @@ export class HyperSyncEventGetter implements EventGetter {
         logs: [
           {
             address: filter.address ? [filter.address] : undefined,
-            topics: filter.topics.map((topic) => (topic ? [topic] : [])),
+            topics: filter.topics.map((topic) => (isNullish(topic) ? [] : [topic].flat())),
           },
         ],
         fieldSelection: {

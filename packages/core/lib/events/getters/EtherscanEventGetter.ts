@@ -67,6 +67,11 @@ export class EtherscanEventGetter implements EventGetter {
   }
 
   async getEvents(chainId: number, filter: Filter): Promise<Log[]> {
+    // Some explorer APIs ignore a list of topic0s or return no logs for it, without an error
+    if (Array.isArray(filter.topics[0])) {
+      throw new Error('Explorer APIs cannot take a list of topic0s, use the SingleTopic0LogsProvider');
+    }
+
     const apiUrl = getChainApiUrl(chainId)!;
     const apiKey = getChainApiKey(chainId);
     const platform = getChainEtherscanCompatiblePlatformNames(chainId);

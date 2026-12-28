@@ -1,9 +1,19 @@
-import type { EventTimeLog, Log, LogPosition } from '@revoke.cash/core/events';
+import type { EventTimeLog, Filter, Log, LogPosition } from '@revoke.cash/core/events';
 import { deduplicateArray, isNullish } from '@revoke.cash/core/utils';
 import { type Address, getAddress, type Hex, pad, slice } from 'viem';
 
 export const topicToAddress = (topic: Hex) => getAddress(slice(topic, 12));
 export const addressToTopic = (address: Address) => pad(address, { size: 32 }).toLowerCase() as Hex;
+
+// The topic0 of a filter can be a single topic0, a list or empty, so this returns it as a list in all cases
+export const getFilterTopic0s = (filter: Filter): Hex[] => [filter.topics[0] ?? []].flat();
+
+// For log sources that cannot take a list of topic0s: one filter per topic0, which together match the same logs
+export const splitFilterByTopic0 = (filter: Filter): Filter[] => {
+  const [topic0, ...otherTopics] = filter.topics;
+  if (!Array.isArray(topic0)) return [filter];
+  return topic0.map((singleTopic0) => ({ ...filter, topics: [singleTopic0, ...otherTopics] }));
+};
 
 export const selectorOf = (input: Hex | undefined): Hex | undefined => {
   if (isNullish(input) || input.length < 10) return undefined;
