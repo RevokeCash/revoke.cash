@@ -21,7 +21,6 @@ export const APPROVED_TRANSFERS_UNSUPPORTED_CHAINS: number[] = [
   ChainId.Aurora,
   ChainId.Metis,
   ChainId.Scroll,
-  ChainId.TAC,
   ChainId.Viction,
 ];
 

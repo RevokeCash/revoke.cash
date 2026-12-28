@@ -70,7 +70,6 @@
     "soneium": "Soneium 是建立在以太坊和 Optimism 超级链之上的第 2 层（Layer 2）区块链，使用 Optimism 的开源 OP Stack 构建而成，因此与 Optimism 一样采用了 Optimistic Rollup 技术。它由索尼创立，希望能够创建一个被主流大众广泛采用的网络。",
     "sonic": "Sonic 是第 1 层（Layer 1）区块链，由 Fantom 背后的团队创建，继承了 Fantom 的精神，兼具高吞吐量和低费用两大特点，同时也采用一系列措施以便激励开发人员建设网络。",
     "stable": "Stable 是专注于稳定币支付和结算的第 1 层（Layer 1）区块链。它使用 USDT0 作为其原生 Gas 代币，提供零手续费的稳定币转账，并为以稳定币计价的应用提供 Gas 抽象。",
-    "tac": "TAC 是兼容 EVM 的第 1 层（Layer 1）区块链，为 TON（The Open Network）生态系统带来以太坊智能合约兼容性。它允许开发人员部署现有的 Solidity 合约，同时触达 TON 用户。",
     "taiko": "Taiko 是以太坊的第 2 层（Layer 2）扩展解决方案，正在使用创新的 zkEVM 技术进行构建。与许多其他 L2 解决方案（如 Optimistic Rollups）相比，zkEVM 技术以更低的成本提供更高的吞吐量，同时保证了强大的安全性。",
     "telos-evm": "Telos EVM 是 Telos L1 区块链之上的 EVM 兼容层，让开发人员可以将现有的以太坊智能合约无缝集成到 Telos 生态系统中。",
     "tempo": "Tempo 是由 Stripe 和 Paradigm 孵化、专注于支付的第 1 层（Layer 1）区块链，专为稳定币支付而打造。它兼容 EVM，并针对高吞吐量和亚秒级交易终结进行了优化。Tempo 允许用户使用稳定币而非价格波动较大的原生 Gas 代币支付交易费用，非常适合商户收款、工资发放和跨境汇款等用例。",

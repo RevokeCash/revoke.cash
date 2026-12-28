@@ -1,5 +1,9 @@
 <p align="center">
-  <img width="400" src="public/assets/images/revoke-wordmark-black.svg">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/assets/images/revoke-wordmark-white.svg">
+    <source media="(prefers-color-scheme: light)" srcset="apps/web/public/assets/images/revoke-wordmark-black.svg">
+    <img alt="Revoke.cash" width="400" src="apps/web/public/assets/images/revoke-wordmark-black.svg">
+  </picture>
 </p>
 
 > _Do you want to swap 10 DAI for ETH? Sure thing, we'll just need your approval to spend a BAJILLION DOLLARS!_

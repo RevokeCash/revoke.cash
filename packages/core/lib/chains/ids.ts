@@ -21,7 +21,6 @@ export enum ChainId {
   MantaPacific = 169,
   OpBNB = 204,
   Lens = 232,
-  TAC = 239,
   Oasys = 248,
   Fantom = 250,
   Fraxtal = 252,

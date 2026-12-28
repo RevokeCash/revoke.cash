@@ -229,17 +229,6 @@
       "decimals": 18
     }
   },
-  "239": {
-    "name": "TAC Mainnet",
-    "explorerUrl": "https://explorer.tac.build",
-    "rpcUrl": "https://rpc.tac.build",
-    "infoUrl": "https://tac.build/",
-    "nativeCurrency": {
-      "name": "TAC",
-      "symbol": "TAC",
-      "decimals": 18
-    }
-  },
   "248": {
     "name": "Oasys Mainnet",
     "explorerUrl": "https://explorer.oasys.games",

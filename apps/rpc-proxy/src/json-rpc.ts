@@ -22,7 +22,6 @@ const ALLOWED_METHODS = new Set([
 
 // High-CU or crawler-targeted methods that the web app rarely calls count for more units in the rate limiter
 const METHOD_RATE_LIMIT_WEIGHTS: Record<string, number> = {
-  eth_estimateGas: 3,
   eth_getBalance: 5,
   eth_getTransactionByHash: 5,
   eth_getTransactionCount: 5,

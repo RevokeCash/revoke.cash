@@ -380,8 +380,8 @@ describe('rpc-proxy', () => {
     const response = await handleRequest(createRequest({ body }), createEnv({ IP_RATE_LIMITER: { limit } }));
 
     assert.equal(response.status, 200);
-    // 1 (eth_call) + 3 (eth_estimateGas) + 5 (eth_getBalance) + 5 (eth_getTransactionByHash) + 5 (eth_getTransactionCount)
-    assert.deepEqual(limit.mock.calls[0].arguments[0], { key: '203.0.113.7', delta: 19 });
+    // 1 (eth_call) + 1 (eth_estimateGas) + 5 (eth_getBalance) + 5 (eth_getTransactionByHash) + 5 (eth_getTransactionCount)
+    assert.deepEqual(limit.mock.calls[0].arguments[0], { key: '203.0.113.7', delta: 17 });
   });
 
   it('logs the network and country of the client', async () => {
