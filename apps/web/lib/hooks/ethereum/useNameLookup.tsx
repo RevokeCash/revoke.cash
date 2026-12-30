@@ -1,6 +1,6 @@
 import { isNullish } from '@revoke.cash/core/utils';
 import { HOUR } from '@revoke.cash/core/utils/time';
-import { lookupEnsName, lookupGweiName, lookupUnsName, lookupWeiName } from '@revoke.cash/core/whois';
+import { lookupAsiName, lookupEnsName, lookupGweiName, lookupUnsName, lookupWeiName } from '@revoke.cash/core/whois';
 import { useQuery } from '@tanstack/react-query';
 import type { Address } from 'viem';
 
@@ -33,7 +33,14 @@ export const useNameLookup = (address?: Address) => {
     staleTime: 12 * HOUR,
   });
 
-  const domainName = ensName || unsName || weiName || gweiName;
+  const { data: asiName } = useQuery({
+    queryKey: ['asiName', address, { persist: true }],
+    queryFn: () => lookupAsiName(address),
+    enabled: !isNullish(address),
+    staleTime: 12 * HOUR,
+  });
 
-  return { ensName, unsName, weiName, gweiName, domainName };
+  const domainName = ensName || unsName || weiName || gweiName || asiName;
+
+  return { ensName, unsName, weiName, gweiName, asiName, domainName };
 };
