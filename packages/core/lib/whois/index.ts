@@ -3,6 +3,7 @@ import { createViemPublicClientForChain } from '@revoke.cash/core/chains';
 import { ChainId } from '@revoke.cash/core/chains/ids';
 import {
   ADDRESS_ZERO,
+  ASI_NAMES_UNIVERSAL_RESOLVER_ADDRESS,
   GWEI_DOMAINS_ADDRESS,
   UNSTOPPABLE_DOMAINS_ETH_ADDRESS,
   UNSTOPPABLE_DOMAINS_POLYGON_ADDRESS,
@@ -164,14 +165,49 @@ const resolveWeiDomainsName = async (contractAddress: Address, name?: string): P
   }
 };
 
+// ASI Names (.asi) is a fork of the ENS v1 contracts with its own registry on Ethereum, so only the universal resolver
+// differs from ENS
+export const lookupAsiName = async (address?: Address): Promise<Nullable<string>> => {
+  if (!address) return null;
+
+  try {
+    const name = await GlobalClients.ETHEREUM.getEnsName({
+      address,
+      universalResolverAddress: ASI_NAMES_UNIVERSAL_RESOLVER_ADDRESS,
+    });
+
+    return name ?? null;
+  } catch {
+    return null;
+  }
+};
+
+export const resolveAsiName = async (asiName?: string): Promise<Address | null> => {
+  if (!asiName) return null;
+
+  try {
+    const address = await GlobalClients.ETHEREUM.getEnsAddress({
+      name: normalize(asiName),
+      universalResolverAddress: ASI_NAMES_UNIVERSAL_RESOLVER_ADDRESS,
+    });
+
+    return address ?? null;
+  } catch {
+    return null;
+  }
+};
+
 // Note that we don't wait for the UNS name to resolve before returning the ENS name
 export const lookupDomainName = async (address: Address) => {
   try {
     const unsNamePromise = lookupUnsName(address);
     const weiNamePromise = lookupWeiName(address);
     const gweiNamePromise = lookupGweiName(address);
+    const asiNamePromise = lookupAsiName(address);
     const ensName = await lookupEnsName(address);
-    return ensName ?? (await unsNamePromise) ?? (await weiNamePromise) ?? (await gweiNamePromise);
+    return (
+      ensName ?? (await unsNamePromise) ?? (await weiNamePromise) ?? (await gweiNamePromise) ?? (await asiNamePromise)
+    );
   } catch {
     return null;
   }
@@ -187,6 +223,8 @@ export const parseInputAddress = async (inputAddressOrName: string): Promise<Add
     if (tld === 'wei') return resolveWeiName(sanitisedInput);
     // Gwei Name Service
     if (tld === 'gwei') return resolveGweiName(sanitisedInput);
+    // ASI Names
+    if (tld === 'asi') return resolveAsiName(sanitisedInput);
     // Unstoppable Domains
     if (UNSTOPPABLE_TLDS.includes(tld)) return resolveUnsName(sanitisedInput);
     // Treat anything else as a potential ENS name, which include .eth and all DNS domains

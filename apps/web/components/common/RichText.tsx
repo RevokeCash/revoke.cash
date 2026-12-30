@@ -66,6 +66,11 @@ const tags = {
       {children}
     </Href>
   ),
+  'asi-link': (children: ReactNode) => (
+    <Href href="https://asinames.xyz" className="font-medium" underline="hover" html external>
+      {children}
+    </Href>
+  ),
   'faq-link': (children: ReactNode) => (
     <Href href="/learn/faq" className="font-medium" html underline="hover" router>
       {children}
