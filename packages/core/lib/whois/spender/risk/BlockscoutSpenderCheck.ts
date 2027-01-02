@@ -19,7 +19,9 @@ interface BlockscoutMetadata {
 // not use the name tags: many are contract names ("MagpieRouterV2") and some are wrong.
 // No curated safe spender (775 in our labels) has one of these generic tags. We do not use "blocked" and the sanctions
 // tags: they are also on the 1inch CHI token, and Webacy already reports sanctions.
-const BLOCKLIST_SLUGS = ['phish--hack', 'phish--hack-chainpatrol', 'attacker'];
+const BLOCKLIST_SLUGS = ['phish--hack', 'attacker'];
+// ChainPatrol reports this tag and Blockscout only passes it on, so its risk factor names ChainPatrol as the source
+const CHAINPATROL_BLOCKLIST_SLUG = 'phish--hack-chainpatrol';
 const EXPLOIT_SLUGS = ['exploit'];
 
 export class BlockscoutSpenderCheck {
@@ -42,6 +44,7 @@ export class BlockscoutSpenderCheck {
       const riskFactors: RiskFactor[] = tags.flatMap((tag) => {
         if (tag.tagType !== 'generic') return [];
         if (BLOCKLIST_SLUGS.includes(tag.slug)) return [{ type: 'blocklist', source: 'blockscout' }];
+        if (tag.slug === CHAINPATROL_BLOCKLIST_SLUG) return [{ type: 'blocklist', source: 'chainpatrol' }];
         if (EXPLOIT_SLUGS.includes(tag.slug)) return [{ type: 'exploit', source: 'blockscout' }];
         return [];
       });

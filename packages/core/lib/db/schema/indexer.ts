@@ -153,6 +153,9 @@ export const indexerTransferDetails = indexerSchema.table(
       name: 'transfer_details_pkey',
       columns: [table.chainId, table.transactionHash, table.logIndex],
     }),
+    index('idx_transfer_details_resweep')
+      .on(table.chainId, table.updatedAt)
+      .where(sql`${table.classification} = 'unknown' AND ${table.error} LIKE 'trace failed: %'`),
   ],
 );
 
@@ -171,7 +174,12 @@ export const indexerAllowanceState = indexerSchema.table(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (table) => [primaryKey({ name: 'allowance_state_pkey', columns: [table.address, table.chainId] })],
+  (table) => [
+    primaryKey({ name: 'allowance_state_pkey', columns: [table.address, table.chainId] }),
+    index('idx_allowance_state_pending_eval')
+      .on(table.chainId, table.computedAt)
+      .where(sql`${table.computedAt} IS NOT NULL`),
+  ],
 );
 
 export const indexerTokenStandardEnum = indexerSchema.enum('token_standard', ['erc20', 'erc721']);
@@ -194,6 +202,7 @@ export const indexerTokenMetadata = indexerSchema.table(
     totalSupply: numeric('total_supply', { mode: 'bigint' }),
     spamReason: indexerSpamReasonEnum('spam_reason'),
     enrichmentError: text('enrichment_error'),
+    failedAttempts: integer('failed_attempts').notNull().default(0),
     enrichedAt: timestamp('enriched_at', { withTimezone: true }),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
@@ -222,13 +231,22 @@ export const indexerSpenderChecks = indexerSchema.table(
     name: text('name'),
     riskFactors: jsonb('risk_factors').notNull().$type<RiskFactor[]>().default([]),
     enrichmentError: text('enrichment_error'),
+    // True when observed in an indexed wallet's events; public-route lookups stay false so the hourly
+    // scheduler does not re-check arbitrary addresses forever.
+    observed: boolean('observed').notNull().default(false),
     enrichedAt: timestamp('enriched_at', { withTimezone: true }),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (table) => [primaryKey({ name: 'spender_checks_pkey', columns: [table.chainId, table.spenderAddress] })],
+  (table) => [
+    primaryKey({ name: 'spender_checks_pkey', columns: [table.chainId, table.spenderAddress] }),
+    index('idx_spender_checks_enriched_at').on(table.chainId, table.enrichedAt).where(sql`${table.observed} = true`),
+    index('idx_spender_checks_unenriched')
+      .on(table.chainId, table.spenderAddress)
+      .where(sql`${table.observed} = true AND ${table.enrichedAt} IS NULL`),
+  ],
 );
 
 export const indexerAllowances = indexerSchema.table(

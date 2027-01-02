@@ -9,7 +9,9 @@ import {
 } from '@revoke.cash/backend/indexer/queues/events';
 import { getDb } from '@revoke.cash/core/db/client';
 import { disableIndexingForRemovedChains } from '@revoke.cash/core/indexer/register';
+import { chunkArray } from '@revoke.cash/core/utils';
 import { parseErrorMessage } from '@revoke.cash/core/utils/errors';
+import { mapAsyncSequential } from '@revoke.cash/core/utils/promises';
 import { MINUTE } from '@revoke.cash/core/utils/time';
 import type { Queue } from 'bullmq';
 import type { Address } from 'viem';
@@ -66,7 +68,7 @@ export class EventsSchedulerService implements OnApplicationBootstrap {
     const lagSeconds = Math.max(0, (Date.now() - candidates[0].nextRunAt.getTime()) / 1000);
 
     await this.removeOrphanedJobs(candidates);
-    await Promise.all(candidates.map(({ address, chainId }) => this.enqueueEvents(chainId, address)));
+    await this.enqueueEventsBulk(candidates);
 
     this.logger.log({
       event: 'events_scheduler_tick_completed',
@@ -110,13 +112,20 @@ export class EventsSchedulerService implements OnApplicationBootstrap {
   }
 
   // Adding a job whose jobId is already queued is a no-op in BullMQ, so pairs that are still
-  // pending from a previous tick are deduplicated without a separate existence check
-  private async enqueueEvents(chainId: number, address: Address): Promise<void> {
-    const eventsScanId = randomUUID();
-    await this.queue.add(
-      'events',
-      { eventsScanId, address, chainId, reason: 'scheduled', scheduledAt: Date.now() },
-      { jobId: scheduledEventsJobId(chainId, address) },
+  // pending from a previous tick are deduplicated without a separate existence check.
+  // addBulk pipelines the Redis commands in chunks instead of firing 2,000 individual round trips.
+  private async enqueueEventsBulk(candidates: EventsCandidate[]): Promise<void> {
+    const scheduledAt = Date.now();
+    const BULK_CHUNK_SIZE = 500;
+
+    await mapAsyncSequential(chunkArray(candidates, BULK_CHUNK_SIZE), (chunk) =>
+      this.queue.addBulk(
+        chunk.map(({ chainId, address }) => ({
+          name: 'events',
+          data: { eventsScanId: randomUUID(), address, chainId, reason: 'scheduled' as const, scheduledAt },
+          opts: { jobId: scheduledEventsJobId(chainId, address) },
+        })),
+      ),
     );
   }
 }

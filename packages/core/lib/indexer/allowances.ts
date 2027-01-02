@@ -25,7 +25,7 @@ import { addressToTopic, sortTokenEventsChronologically } from '@revoke.cash/cor
 import type { MergedSpenderMetadata } from '@revoke.cash/core/labels/merge';
 import { parseErrorMessage } from '@revoke.cash/core/utils/errors';
 import { mapAsyncBounded } from '@revoke.cash/core/utils/promises';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 import type { Address, PublicClient } from 'viem';
 import { isNullish } from '../utils';
 import { findAffectedTokens } from './affected-tokens';
@@ -43,94 +43,140 @@ export interface RecomputeAllowancesResult {
 
 // Triggered after successful new event insertions or reorg-induced removals. Only recomputes
 // allowances for tokens whose events landed (or got reorged) in the recompute window since the
-// last successful compute. Per-token reads keep every query bounded — no wallet-wide event
-// fetch — so the recompute survives heavy wallets where total event volume exceeds Postgres's
-// 100k-row protocol cap on the libpq response.
+// last successful compute. Reads and on-chain RPC calls run outside the commit transaction so
+// slow RPCs never pin a Postgres pool connection or hold an advisory lock.
 export const recomputeAllowances = async (
   address: Address,
   chainId: DocumentedChainId,
 ): Promise<RecomputeAllowancesResult> => {
   const start = Date.now();
+  const firstAttempt = await attemptRecomputeAllowances(address, chainId, start);
+  if (firstAttempt !== 'conflict') return firstAttempt;
+
+  const retryAttempt = await attemptRecomputeAllowances(address, chainId, start);
+  if (retryAttempt !== 'conflict') return retryAttempt;
+
+  throw new Error(`Allowance recompute cursor conflict for ${address} on chain ${chainId}`);
+};
+
+const attemptRecomputeAllowances = async (
+  address: Address,
+  chainId: DocumentedChainId,
+  start: number,
+): Promise<RecomputeAllowancesResult | 'conflict'> => {
+  const db = getDb();
+
+  const [allowanceState, eventsState] = await Promise.all([
+    db.query.indexerAllowanceState.findFirst({
+      where: and(eq(indexerAllowanceState.address, address), eq(indexerAllowanceState.chainId, chainId)),
+      columns: { computedToBlock: true },
+    }),
+    db.query.indexerEventsState.findFirst({
+      where: and(eq(indexerEventsState.address, address), eq(indexerEventsState.chainId, chainId)),
+      columns: { lastScanAt: true, lastToBlock: true, consecutiveFailures: true, lastError: true },
+    }),
+  ]);
+
+  const oldCursor = allowanceState?.computedToBlock ?? null;
+  const newCursor = eventsState?.lastToBlock;
+  const consecutiveFailures = eventsState?.consecutiveFailures ?? 0;
+
+  // If an events_state exists without a cursor, then this address has nonce 0 on this chain.
+  // Treat it as a clean empty recompute and clear any stale recompute failures.
+  if (isNullish(newCursor)) {
+    if (consecutiveFailures > 3 && !isNullish(eventsState?.lastError)) {
+      throw new ChainUnresponsiveError(chainId, eventsState?.lastError);
+    }
+
+    return { skipped: true, computedCount: 0, affectedTokenCount: 0, durationMs: Date.now() - start };
+  }
+
+  if (!isNullish(oldCursor) && oldCursor > newCursor) {
+    return { skipped: true, computedCount: 0, affectedTokenCount: 0, durationMs: Date.now() - start };
+  }
+
+  // take reorg depth into account when reading new logs
+  const recomputeFromBlock = Math.max((oldCursor ?? 0) - REORG_DEPTH, -1);
+  const affectedTokens = await findAffectedTokens(address, chainId, recomputeFromBlock + 1, newCursor);
+
+  if (affectedTokens.length === 0) {
+    // No allowance-relevant events (fresh or reorged) in the recompute window. Advance the cursor
+    // anyway so the recompute window does not keep growing on subsequent scans.
+    const outcome = await commitAllowanceRecompute(address, chainId, oldCursor, newCursor, [], []);
+    if (outcome === 'conflict') return 'conflict';
+    return { skipped: true, computedCount: 0, affectedTokenCount: 0, durationMs: Date.now() - start };
+  }
+
+  const publicClient = createViemPublicClientForChain(chainId);
+  const [perTokenRawEvents, lockdownEvents] = await Promise.all([
+    mapAsyncBounded(affectedTokens, 10, (token) => fetchRawEventsForToken(address, chainId, token, newCursor)),
+    fetchPermit2LockdownEvents(address, chainId, affectedTokens, newCursor),
+  ]);
+
+  const sortedEvents = sortTokenEventsChronologically([...perTokenRawEvents.flat(), ...lockdownEvents]).reverse();
+  const scopedEvents = attachPlaceholderMetadata(sortedEvents);
+
+  const allowances = await getAllowancesFromEvents(address, scopedEvents, publicClient, chainId);
+  const timestampedAllowances = await resolveSurvivingAllowanceTimestamps(allowances, publicClient);
+  const rows = buildAllowanceRows(address, chainId, timestampedAllowances);
+
+  const outcome = await commitAllowanceRecompute(address, chainId, oldCursor, newCursor, affectedTokens, rows);
+  if (outcome === 'conflict') return 'conflict';
+  if (outcome === 'superseded') {
+    return { skipped: true, computedCount: 0, affectedTokenCount: 0, durationMs: Date.now() - start };
+  }
+
+  return {
+    skipped: false,
+    computedCount: rows.length,
+    affectedTokenCount: affectedTokens.length,
+    durationMs: Date.now() - start,
+  };
+};
+
+type CommitAllowanceOutcome = 'committed' | 'superseded' | 'conflict';
+
+// Serialize delete+insert recomputes per wallet/chain. If another recompute already reached newCursor,
+// skip cleanly; if it stopped at an earlier block, report a conflict so BullMQ retries with a fresh read.
+const commitAllowanceRecompute = async (
+  address: Address,
+  chainId: DocumentedChainId,
+  expectedCursor: number | null,
+  newCursor: number,
+  affectedTokens: Address[],
+  rows: Array<typeof indexerAllowances.$inferInsert>,
+): Promise<CommitAllowanceOutcome> => {
   return getTransactionalDb().transaction(async (trx) => {
-    // Serialize delete+insert recomputes per wallet/chain while still allowing same-cursor reorg recomputes.
     await acquireAllowanceRecomputeLock(trx, address, chainId);
 
-    const allowanceState = await trx.query.indexerAllowanceState.findFirst({
+    const currentState = await trx.query.indexerAllowanceState.findFirst({
       where: and(eq(indexerAllowanceState.address, address), eq(indexerAllowanceState.chainId, chainId)),
       columns: { computedToBlock: true },
     });
 
-    const eventsState = await trx.query.indexerEventsState.findFirst({
-      where: and(eq(indexerEventsState.address, address), eq(indexerEventsState.chainId, chainId)),
-      columns: { lastScanAt: true, lastToBlock: true, consecutiveFailures: true, lastError: true },
-    });
-
-    const oldCursor = allowanceState?.computedToBlock ?? null;
-    const newCursor = eventsState?.lastToBlock;
-    const consecutiveFailures = eventsState?.consecutiveFailures ?? 0;
-
-    // If an events_state exists without a cursor, then this address has nonce 0 on this chain.
-    // Treat it as a clean empty recompute and clear any stale recompute failures.
-    if (isNullish(newCursor)) {
-      if (consecutiveFailures > 3 && !isNullish(eventsState?.lastError)) {
-        throw new ChainUnresponsiveError(chainId, eventsState?.lastError);
-      }
-
-      return { skipped: true, computedCount: 0, affectedTokenCount: 0, durationMs: Date.now() - start };
+    const currentCursor = currentState?.computedToBlock ?? null;
+    if (currentCursor !== expectedCursor) {
+      return !isNullish(currentCursor) && currentCursor >= newCursor ? 'superseded' : 'conflict';
     }
 
-    if (!isNullish(oldCursor) && oldCursor > newCursor) {
-      return { skipped: true, computedCount: 0, affectedTokenCount: 0, durationMs: Date.now() - start };
+    if (affectedTokens.length > 0) {
+      await trx
+        .delete(indexerAllowances)
+        .where(
+          and(
+            eq(indexerAllowances.address, address),
+            eq(indexerAllowances.chainId, chainId),
+            inArray(indexerAllowances.tokenAddress, affectedTokens),
+          ),
+        );
     }
-
-    // take reorg depth into account when reading new logs
-    const recomputeFromBlock = Math.max((oldCursor ?? 0) - REORG_DEPTH, -1);
-
-    const affectedTokens = await findAffectedTokens(address, chainId, recomputeFromBlock + 1, newCursor);
-
-    if (affectedTokens.length === 0) {
-      // No allowance-relevant events (fresh or reorged) in the recompute window. Advance the cursor
-      // anyway — otherwise the recompute window keeps growing on every subsequent scan with no payoff.
-      await upsertAllowanceState(trx, address, chainId, newCursor);
-      return { skipped: true, computedCount: 0, affectedTokenCount: 0, durationMs: Date.now() - start };
-    }
-
-    const publicClient = createViemPublicClientForChain(chainId);
-    const [perTokenRawEvents, lockdownEvents] = await Promise.all([
-      mapAsyncBounded(affectedTokens, 10, (token) => fetchRawEventsForToken(address, chainId, token, newCursor)),
-      fetchPermit2LockdownEvents(address, chainId, affectedTokens, newCursor),
-    ]);
-
-    const scopedEvents = await attachTimestampsAndPlaceholderMetadata(
-      sortTokenEventsChronologically([...perTokenRawEvents.flat(), ...lockdownEvents]).reverse(),
-      publicClient,
-    );
-
-    const allowances = await getAllowancesFromEvents(address, scopedEvents, publicClient, chainId);
-    const rows = buildAllowanceRows(address, chainId, allowances);
-
-    await trx
-      .delete(indexerAllowances)
-      .where(
-        and(
-          eq(indexerAllowances.address, address),
-          eq(indexerAllowances.chainId, chainId),
-          inArray(indexerAllowances.tokenAddress, affectedTokens),
-        ),
-      );
 
     if (rows.length > 0) {
       await trx.insert(indexerAllowances).values(rows);
     }
 
     await upsertAllowanceState(trx, address, chainId, newCursor);
-
-    return {
-      skipped: false,
-      computedCount: rows.length,
-      affectedTokenCount: affectedTokens.length,
-      durationMs: Date.now() - start,
-    };
+    return 'committed';
   });
 };
 
@@ -202,19 +248,38 @@ const serializeAllowancePayloadFromRow = (
   } as AllowancePayload;
 };
 
-// Indexer-side enrichment is intentionally minimal: resolve the block timestamp (needed for
-// `indexer.allowances.last_updated_timestamp`) and attach an empty metadata placeholder to satisfy
-// the `EnrichedTokenEvent` type. Real metadata + spam filtering happens at read time.
-const attachTimestampsAndPlaceholderMetadata = async (
-  events: TokenEvent[],
+// Derivation only compares (blockNumber, transactionIndex, logIndex), not timestamps. Populate a placeholder here
+// and resolve timestamps only for the surviving allowances afterwards.
+const attachPlaceholderMetadata = (events: TokenEvent[]): EnrichedTokenEvent[] => {
+  return events.map((event) => {
+    const time = { ...event.time, timestamp: event.time.timestamp ?? 0 };
+    return { ...event, time, metadata: { symbol: '' } };
+  });
+};
+
+const resolveSurvivingAllowanceTimestamps = async (
+  allowances: TokenAllowanceData[],
   publicClient: PublicClient,
-): Promise<EnrichedTokenEvent[]> => {
-  return Promise.all(
-    events.map(async (event) => {
-      const time = await blocksCache.getTimeLog(publicClient, event.time);
-      return { ...event, time, metadata: { symbol: '' } } satisfies EnrichedTokenEvent;
-    }),
-  );
+): Promise<TokenAllowanceData[]> => {
+  const missingBlocks = allowances
+    .filter((allowance) => allowance.payload.lastUpdated.timestamp === 0)
+    .map((allowance) => allowance.payload.lastUpdated.blockNumber);
+
+  if (missingBlocks.length === 0) return allowances;
+
+  const timestampsByBlock = await blocksCache.getBlockTimestamps(publicClient, missingBlocks);
+  return allowances.map((allowance) => {
+    if (allowance.payload.lastUpdated.timestamp !== 0) return allowance;
+
+    const timestamp = timestampsByBlock.get(allowance.payload.lastUpdated.blockNumber) ?? 0;
+    return {
+      ...allowance,
+      payload: {
+        ...allowance.payload,
+        lastUpdated: { ...allowance.payload.lastUpdated, timestamp },
+      },
+    };
+  });
 };
 
 const fetchRawEventsForToken = async (
@@ -327,6 +392,28 @@ const upsertAllowanceState = async (
       target: [indexerAllowanceState.address, indexerAllowanceState.chainId],
       set: successValues,
     });
+};
+
+export const advanceCaughtUpAllowanceCursor = async (
+  writer: DatabaseWriter,
+  address: Address,
+  chainId: DocumentedChainId,
+  previousLastToBlock: number,
+  currentToBlock: number,
+): Promise<boolean> => {
+  const result = await writer
+    .update(indexerAllowanceState)
+    .set({ computedToBlock: currentToBlock })
+    .where(
+      and(
+        eq(indexerAllowanceState.address, address),
+        eq(indexerAllowanceState.chainId, chainId),
+        gte(indexerAllowanceState.computedToBlock, previousLastToBlock),
+        lte(indexerAllowanceState.computedToBlock, currentToBlock),
+      ),
+    );
+
+  return (result.rowCount ?? 0) > 0;
 };
 
 export const recordAllowanceFailure = async (

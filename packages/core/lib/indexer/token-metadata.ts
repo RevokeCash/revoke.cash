@@ -4,14 +4,7 @@ import { indexerEvents, indexerTokenMetadata } from '@revoke.cash/core/db/schema
 import { labelsTokens } from '@revoke.cash/core/db/schema/labels';
 import { lowercaseAddressArray } from '@revoke.cash/core/db/types/lowercase-address';
 import { nullableColumn } from '@revoke.cash/core/db/utils';
-import {
-  ERC721_APPROVAL_FOR_ALL_TOPIC,
-  ERC721_APPROVAL_TOPIC,
-  ERC721_TRANSFER_TOPIC,
-  PERMIT2_APPROVAL_TOPIC,
-  PERMIT2_LOCKDOWN_TOPIC,
-  PERMIT2_PERMIT_TOPIC,
-} from '@revoke.cash/core/events';
+import { ERC721_APPROVAL_FOR_ALL_TOPIC, ERC721_APPROVAL_TOPIC, ERC721_TRANSFER_TOPIC } from '@revoke.cash/core/events';
 import { type MergedTokenMetadata, mergeTokenMetadata, toPublicTokenLabel } from '@revoke.cash/core/labels/merge';
 import { getTokenLabel } from '@revoke.cash/core/labels/tokens';
 import {
@@ -22,16 +15,20 @@ import {
 } from '@revoke.cash/core/tokens';
 import { isSpamError, isTransientError, parseErrorMessage, type SpamReason } from '@revoke.cash/core/utils/errors';
 import { mapAsyncBounded } from '@revoke.cash/core/utils/promises';
-import { and, eq, gte, inArray, isNull, lt, lte, or, type SQL, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import { unionAll } from 'drizzle-orm/pg-core';
-import { type Address, getAddress, type Hex } from 'viem';
-import { deduplicateArray, isNullish } from '../utils';
+import { type Address, getAddress } from 'viem';
+import { chunkArray, deduplicateArray, isNullish } from '../utils';
 
 // An enriched token: its computed row exists, so it has a standard (isUsableTokenMetadata)
 export type UsableTokenMetadata = MergedTokenMetadata & { tokenStandard: TokenStandard };
 export type TokenMetadataByAddress = Map<Address, MergedTokenMetadata>;
 
 type TokenRowKind = 'computed' | 'label';
+
+// A token with a spam result or an enrichment error gets the shorter refresh period for this number of attempts,
+// after that it gets the normal refresh period
+export const TOKEN_METADATA_MAX_FAILED_ATTEMPTS = 7;
 
 export interface TokenEnrichmentResult {
   durationMs: number;
@@ -78,51 +75,65 @@ export const enrichToken = async (
   }
 };
 
+const SEED_CHUNK_SIZE = 1_000;
+
+export const seedObservedTokenMetadata = async (
+  writer: DatabaseWriter,
+  chainId: DocumentedChainId,
+  tokenAddresses: readonly Address[],
+): Promise<void> => {
+  if (tokenAddresses.length === 0) return;
+
+  // Placeholder standard to satisfy NOT NULL; enrichToken infers and overwrites it before setting enrichedAt.
+  const rows = deduplicateArray([...tokenAddresses]).map((tokenAddress) => ({
+    chainId,
+    tokenAddress,
+    tokenStandard: 'erc20' as const,
+  }));
+
+  const chunks = chunkArray(rows, SEED_CHUNK_SIZE);
+  await Promise.all(chunks.map((chunk) => writer.insert(indexerTokenMetadata).values(chunk).onConflictDoNothing()));
+};
+
 export interface UnenrichedTokensQuery {
   chainId: DocumentedChainId;
-  fromBlock?: number;
-  toBlock?: number;
+  tokenAddresses?: readonly Address[];
   staleBefore?: Date;
+  failedStaleBefore?: Date;
   limit?: number | null;
 }
 
 export const findUnenrichedTokens = async (params: UnenrichedTokensQuery): Promise<Address[]> => {
-  const { chainId, fromBlock, toBlock, staleBefore } = params;
+  const { chainId, tokenAddresses, staleBefore, failedStaleBefore } = params;
+  if (tokenAddresses && tokenAddresses.length === 0) return [];
+
   const limit = params.limit === undefined ? 500 : params.limit;
   const db = getDb();
 
-  const tokenFromAddress = sql<string>`${indexerEvents.address}`.as('token');
-  const tokenFromTopic2 = sql<string>`'0x' || substring(${indexerEvents.topic2} from 27 for 40)`.as('token');
-  const tokenFromData = sql<string>`'0x' || substring(${indexerEvents.data} from 27 for 40)`.as('token');
+  const isFailedAndStale = !isNullish(failedStaleBefore)
+    ? and(
+        or(isNotNull(indexerTokenMetadata.spamReason), isNotNull(indexerTokenMetadata.enrichmentError)),
+        lt(indexerTokenMetadata.failedAttempts, TOKEN_METADATA_MAX_FAILED_ATTEMPTS),
+        lt(indexerTokenMetadata.enrichedAt, failedStaleBefore),
+      )
+    : undefined;
 
-  const inBlockRange =
-    !isNullish(fromBlock) && !isNullish(toBlock)
-      ? and(gte(indexerEvents.blockNumber, fromBlock), lte(indexerEvents.blockNumber, toBlock))
-      : undefined;
-
-  const tokensFromSource = (tokenExpr: SQL.Aliased<string>, topic0s: readonly Hex[]) =>
-    db
-      .select({ token: tokenExpr })
-      .from(indexerEvents)
-      .where(and(eq(indexerEvents.chainId, chainId), inArray(indexerEvents.topic0, topic0s), inBlockRange));
-
-  const observed = unionAll(
-    tokensFromSource(tokenFromAddress, [ERC721_APPROVAL_TOPIC, ERC721_APPROVAL_FOR_ALL_TOPIC]),
-    tokensFromSource(tokenFromTopic2, [PERMIT2_APPROVAL_TOPIC, PERMIT2_PERMIT_TOPIC]),
-    tokensFromSource(tokenFromData, [PERMIT2_LOCKDOWN_TOPIC]),
-  ).as('observed');
+  const matchesTokenAddresses = tokenAddresses
+    ? sql`${indexerTokenMetadata.tokenAddress} = any(${sql.param(tokenAddresses, lowercaseAddressArray)}::text[])`
+    : undefined;
 
   const query = db
-    .selectDistinct({ token: observed.token })
-    .from(observed)
-    .leftJoin(
-      indexerTokenMetadata,
-      and(eq(indexerTokenMetadata.chainId, chainId), eq(indexerTokenMetadata.tokenAddress, observed.token)),
-    )
+    .select({ token: indexerTokenMetadata.tokenAddress })
+    .from(indexerTokenMetadata)
     .where(
-      or(
-        isNull(indexerTokenMetadata.enrichedAt),
-        !isNullish(staleBefore) ? lt(indexerTokenMetadata.enrichedAt, staleBefore) : undefined,
+      and(
+        eq(indexerTokenMetadata.chainId, chainId),
+        matchesTokenAddresses,
+        or(
+          isNull(indexerTokenMetadata.enrichedAt),
+          !isNullish(staleBefore) ? lt(indexerTokenMetadata.enrichedAt, staleBefore) : undefined,
+          isFailedAndStale,
+        ),
       ),
     );
 
@@ -241,27 +252,28 @@ const selectTokenLabelBranch = (db: DatabaseWriter, chainId: DocumentedChainId, 
       ),
     );
 
-// Check if the token has an ApprovalForAll event OR if its Transfer/Approval events have 4 topic,
+// Check if the token has an ApprovalForAll event OR if its Transfer/Approval events have 4 topics,
 // then it is ERC721, otherwise it is ERC20 (note that we don't differentiate between ERC721 and ERC1155 here)
 const inferTokenStandardFromEvents = async (chainId: number, tokenAddress: Address): Promise<TokenStandard> => {
-  const result = await getDb()
-    .select({
-      isErc721: sql<boolean>`bool_or(
-        ${indexerEvents.topic3} IS NOT NULL
-        OR ${indexerEvents.topic0} = ${ERC721_APPROVAL_FOR_ALL_TOPIC}
-      )`,
-    })
+  const [erc721Event] = await getDb()
+    .select({ blockNumber: indexerEvents.blockNumber })
     .from(indexerEvents)
     .where(
       and(
         eq(indexerEvents.chainId, chainId),
         eq(indexerEvents.address, tokenAddress),
-        inArray(indexerEvents.topic0, [ERC721_APPROVAL_TOPIC, ERC721_APPROVAL_FOR_ALL_TOPIC, ERC721_TRANSFER_TOPIC]),
+        or(
+          eq(indexerEvents.topic0, ERC721_APPROVAL_FOR_ALL_TOPIC),
+          and(
+            inArray(indexerEvents.topic0, [ERC721_APPROVAL_TOPIC, ERC721_TRANSFER_TOPIC]),
+            isNotNull(indexerEvents.topic3),
+          ),
+        ),
       ),
-    );
+    )
+    .limit(1);
 
-  if (result[0]?.isErc721) return 'erc721';
-  return 'erc20';
+  return erc721Event ? 'erc721' : 'erc20';
 };
 
 type UpsertValues = { tokenStandard: TokenStandard } & Partial<{
@@ -279,11 +291,17 @@ const upsertTokenMetadata = async (
   values: UpsertValues,
 ): Promise<void> => {
   const enrichedAt = new Date();
+  const isFailed = !isNullish(values.spamReason) || !isNullish(values.enrichmentError);
+
   await writer
     .insert(indexerTokenMetadata)
-    .values({ chainId, tokenAddress, enrichedAt, ...values })
+    .values({ chainId, tokenAddress, enrichedAt, failedAttempts: isFailed ? 1 : 0, ...values })
     .onConflictDoUpdate({
       target: [indexerTokenMetadata.chainId, indexerTokenMetadata.tokenAddress],
-      set: { enrichedAt, ...values },
+      set: {
+        enrichedAt,
+        failedAttempts: isFailed ? sql`${indexerTokenMetadata.failedAttempts} + 1` : 0,
+        ...values,
+      },
     });
 };

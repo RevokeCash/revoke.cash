@@ -26,6 +26,7 @@ import { ColdcardExploitGraphic } from './tweet-graphics/ColdcardExploitGraphic'
 import { MagicEdenSavedFundsGraphic } from './tweet-graphics/MagicEdenSavedFundsGraphic';
 import { NetworkSupportGraphic } from './tweet-graphics/NetworkSupportGraphic';
 import { NoApprovalRiskGraphic } from './tweet-graphics/NoApprovalRiskGraphic';
+import { RelayExploitGraphic } from './tweet-graphics/RelayExploitGraphic';
 import './fonts';
 import './style.css';
 
@@ -179,6 +180,13 @@ export const Root = () => {
           width={1200}
           height={675}
           defaultProps={{ date: '26 September 2026' }}
+        />
+        <Still
+          id="RelayExploit"
+          component={RelayExploitGraphic}
+          width={1200}
+          height={675}
+          defaultProps={{ date: '1 January 2027' }}
         />
         {/* The Figma "Revoke Network Support" template; pass --props for other networks. */}
         <Still

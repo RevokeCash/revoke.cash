@@ -9,6 +9,7 @@ export interface TransferDetailsJobData {
 }
 
 interface TransferDetailsQueue {
+  getJobCounts(...types: Array<'wait' | 'delayed'>): Promise<Record<string, number>>;
   addBulk(
     jobs: Array<{
       name: string;
@@ -24,6 +25,11 @@ export const transferDetailsJobId = (chainId: number, transactionHash: Hash): st
   `classify-transfers-${chainId}-${transactionHash.toLowerCase()}`;
 
 const TRACE_JOB_OPTIONS = { attempts: 5, backoff: { type: 'exponential' as const, delay: 2 * MINUTE } };
+const MAX_ENQUEUE_BATCH_SIZE = 5_000;
+// Cap total wait+delayed jobs in Redis so a single heavy wallet cannot create a huge backlog that thrashes
+// the limiter. At 5 traces/s and a 30m scheduler tick (~9,000 traces per provider), 10,000 keeps workers
+// saturated while excess unclassified transfers stay in Postgres for the next scheduler tick.
+const MAX_QUEUE_BACKLOG = 10_000;
 
 export const enqueueUnclassifiedTransferTransactions = async (
   queue: TransferDetailsQueue,
@@ -31,7 +37,13 @@ export const enqueueUnclassifiedTransferTransactions = async (
   source: TransferDetailsJobData['source'],
   ownerAddress?: Address,
 ): Promise<number> => {
-  const transactionHashes = await findUnclassifiedTransferTransactions(chainId, { ownerAddress, limit: 5000 });
+  const counts = await queue.getJobCounts('wait', 'delayed');
+  const currentBacklog = (counts.wait ?? 0) + (counts.delayed ?? 0);
+  const remainingCapacity = MAX_QUEUE_BACKLOG - currentBacklog;
+  if (remainingCapacity <= 0) return 0;
+
+  const limit = Math.min(MAX_ENQUEUE_BATCH_SIZE, remainingCapacity);
+  const transactionHashes = await findUnclassifiedTransferTransactions(chainId, { ownerAddress, limit });
   if (transactionHashes.length === 0) return 0;
 
   await queue.addBulk(

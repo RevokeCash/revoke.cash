@@ -2,10 +2,7 @@ import { BullModule, getQueueToken } from '@nestjs/bullmq';
 import { type DynamicModule, Logger, Module } from '@nestjs/common';
 import { parseErrorMessage } from '@revoke.cash/core/utils/errors';
 import type { JobsOptions, Queue } from 'bullmq';
-import type { Redis } from 'ioredis';
-import { REDIS_CONNECTION } from '../redis/redis.module';
-import { GroupLimiterModule } from './group-limiter.module';
-import type { OverflowBehavior } from './group-limiter.service';
+import { GroupLimiterModule, type GroupLimiterRegisterOptions } from './group-limiter.module';
 
 export const DEFAULT_JOB_OPTIONS = {
   attempts: 3,
@@ -16,17 +13,13 @@ export const DEFAULT_JOB_OPTIONS = {
 
 interface RegisterOptions {
   name: string;
-  limiter?: { groupId: string; maxConcurrent: number; overflow: OverflowBehavior; minTime?: number };
+  limiter?: GroupLimiterRegisterOptions;
   jobOptions?: Partial<JobsOptions>;
 }
 
 @Module({})
 export class QueueModule {
   static register({ name, limiter, jobOptions }: RegisterOptions): DynamicModule {
-    const bullRoot = BullModule.forRootAsync({
-      inject: [REDIS_CONNECTION],
-      useFactory: (connection: Redis) => ({ connection }),
-    });
     const bullQueue = BullModule.registerQueue({
       name,
       defaultJobOptions: { ...DEFAULT_JOB_OPTIONS, ...jobOptions },
@@ -53,7 +46,7 @@ export class QueueModule {
     return {
       module: QueueModule,
       global: true,
-      imports: [bullRoot, bullQueue, ...limiterModule],
+      imports: [bullQueue, ...limiterModule],
       providers: [queueErrorLogger],
       exports: [bullQueue, ...limiterModule],
     };
