@@ -14,7 +14,7 @@ import { mapAsyncSequential } from '@revoke.cash/core/utils/promises';
 import { MINUTE } from '@revoke.cash/core/utils/time';
 import type { Queue } from 'bullmq';
 
-const TICK_INTERVAL_MS = 10 * MINUTE;
+const TICK_INTERVAL_MS = 30 * MINUTE;
 
 @Injectable()
 export class TransferDetailsSchedulerService {

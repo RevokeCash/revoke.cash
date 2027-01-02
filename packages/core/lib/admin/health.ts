@@ -80,6 +80,7 @@ const evaluationBacklogConditions = (db: DatabaseWriter) =>
   and(
     inArray(indexerAllowanceState.chainId, [...AUTO_REVOKE_SUPPORTED_CHAINS]),
     isNotNull(indexerAllowanceState.computedAt),
+    lte(indexerAllowanceState.computedAt, sql`now()`),
     or(
       isNull(indexerAllowanceState.lastEvaluatedAt),
       lt(indexerAllowanceState.lastEvaluatedAt, indexerAllowanceState.computedAt),

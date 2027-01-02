@@ -11,7 +11,8 @@ import {
   type TransferDetailsResult,
 } from '@revoke.cash/core/transfers/trace-classifier';
 import { createTraceClient, type TraceCallFrame } from '@revoke.cash/core/transfers/trace-client';
-import { isNullish } from '@revoke.cash/core/utils';
+import { chunkArray, isNullish } from '@revoke.cash/core/utils';
+import { mapAsyncSequential } from '@revoke.cash/core/utils/promises';
 import { DAY, HOUR } from '@revoke.cash/core/utils/time';
 import { and, eq, exists, gt, inArray, isNull, like, lt, or, sql } from 'drizzle-orm';
 import type { Address, Hash } from 'viem';
@@ -130,18 +131,25 @@ export const resweepFailedTraces = async (chainId: number): Promise<number> => {
         logIndex: indexerTransferDetails.logIndex,
       });
 
-    for (const row of resweptRows) {
+    const RESWEEP_UPDATE_CHUNK_SIZE = 1_000;
+    await mapAsyncSequential(chunkArray(resweptRows, RESWEEP_UPDATE_CHUNK_SIZE), async (chunk) => {
+      const resweptValues = sql.join(
+        chunk.map((row) => sql`(${row.transactionHash}::text, ${row.logIndex}::int)`),
+        sql`, `,
+      );
+
       await trx
         .update(indexerEvents)
         .set({ classifiedAt: null })
+        .from(sql`(VALUES ${resweptValues}) AS reswept(transaction_hash, log_index)`)
         .where(
           and(
             eq(indexerEvents.chainId, chainId),
-            eq(indexerEvents.transactionHash, row.transactionHash),
-            eq(indexerEvents.logIndex, row.logIndex),
+            eq(indexerEvents.transactionHash, sql`reswept.transaction_hash`),
+            eq(indexerEvents.logIndex, sql`reswept.log_index`),
           ),
         );
-    }
+    });
 
     return resweptRows.length;
   });

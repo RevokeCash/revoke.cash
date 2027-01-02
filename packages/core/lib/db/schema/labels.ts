@@ -28,7 +28,7 @@ type SpenderRiskType = (typeof SPENDER_RISK_TYPES)[number];
 
 // The sources of the risk factors in indexer.spender_checks, which labels.spenders.false_positive_risk_factors can hide.
 // Curated, exploit and ScamSniffer factors have their own edits.
-export const CHECK_RISK_SOURCES = ['onchain', 'webacy', 'blockscout'] as const;
+export const CHECK_RISK_SOURCES = ['onchain', 'webacy', 'blockscout', 'chainpatrol'] as const;
 type CheckRiskSource = (typeof CHECK_RISK_SOURCES)[number];
 
 export const labelsSpenders = labelsSchema.table(

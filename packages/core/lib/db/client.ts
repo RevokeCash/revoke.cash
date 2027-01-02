@@ -50,11 +50,11 @@ export type DatabaseWriter = DatabaseClient | DatabaseTransaction;
 // Serverless contexts leave it unset and use the per-request HTTP driver.
 // Note: The return type stays `NeonHttpDatabase` so callers don't have to handle a union
 // because the methods we use (select/insert/update/delete/query/execute) are structurally identical on both drivers.
+export const getTransactionalDb = singleton(() => createPoolDb());
+
 export const getDb = singleton((): DatabaseClient => {
   if (process.env.NEON_USE_WEBSOCKET === 'true') {
-    return createPoolDb() as unknown as DatabaseClient;
+    return getTransactionalDb() as unknown as DatabaseClient;
   }
   return createHttpDb();
 });
-
-export const getTransactionalDb = singleton(() => createPoolDb());

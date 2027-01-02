@@ -1,13 +1,10 @@
 import blocksCache from '@revoke.cash/core/cache/blocks';
-import { createViemPublicClientForChain, type DocumentedChainId } from '@revoke.cash/core/chains';
+import { createViemPublicClientForChain, type DocumentedChainId, ORDERED_CHAINS } from '@revoke.cash/core/chains';
 import { getDb } from '@revoke.cash/core/db/client';
 import { indexerEvents } from '@revoke.cash/core/db/schema/indexer';
-import { mapAsyncBounded } from '@revoke.cash/core/utils/promises';
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import type { PublicClient } from 'viem';
 
 const BATCH_SIZE = 1000;
-const CONCURRENCY = 100;
 
 export interface ResolveTimestampsResult {
   chainId: number;
@@ -16,6 +13,21 @@ export interface ResolveTimestampsResult {
   durationMs: number;
   saturated: boolean;
 }
+
+export const findChainsWithUnresolvedTimestamps = async (): Promise<number[]> => {
+  const result = await getDb().execute<{ chain_id: number }>(sql`
+    SELECT candidate_chain_id AS chain_id
+    FROM unnest(${sql.param([...ORDERED_CHAINS])}::int[]) AS candidate_chain_id
+    WHERE EXISTS (
+      SELECT 1
+      FROM ${indexerEvents}
+      WHERE ${indexerEvents.chainId} = candidate_chain_id
+        AND ${indexerEvents.timestamp} IS NULL
+    )
+  `);
+
+  return result.rows.map((row) => Number(row.chain_id));
+};
 
 export const resolveAndPersistTimestamps = async (chainId: DocumentedChainId): Promise<ResolveTimestampsResult> => {
   const start = Date.now();
@@ -31,10 +43,10 @@ export const resolveAndPersistTimestamps = async (chainId: DocumentedChainId): P
     return { chainId, blocksProcessed: 0, rowsUpdated: 0, durationMs: Date.now() - start, saturated: false };
   }
 
-  // Single client → viem batches concurrent getBlock calls into JSON-RPC batches.
+  // Single client -> viem batches concurrent getBlock calls into JSON-RPC batches.
   const publicClient = createViemPublicClientForChain(chainId);
 
-  const timestampsByBlock = await resolveBlockTimestamps(
+  const timestampsByBlock = await blocksCache.getBlockTimestamps(
     publicClient,
     pending.map((row) => row.blockNumber),
   );
@@ -56,23 +68,8 @@ export const resolveAndPersistTimestampsForBlocks = async (
   if (blockNumbers.length === 0) return new Map();
 
   const publicClient = createViemPublicClientForChain(chainId);
-  const timestampsByBlock = await resolveBlockTimestamps(publicClient, blockNumbers);
+  const timestampsByBlock = await blocksCache.getBlockTimestamps(publicClient, blockNumbers);
   await persistResolvedTimestamps(chainId, timestampsByBlock);
-  return timestampsByBlock;
-};
-
-const resolveBlockTimestamps = async (
-  publicClient: PublicClient,
-  blockNumbers: number[],
-): Promise<Map<number, number>> => {
-  const uniqueBlocks = [...new Set(blockNumbers)];
-  const timestampsByBlock = new Map<number, number>();
-
-  await mapAsyncBounded(uniqueBlocks, CONCURRENCY, async (blockNumber) => {
-    const timestamp = await blocksCache.getBlockTimestamp(publicClient, blockNumber);
-    timestampsByBlock.set(blockNumber, timestamp);
-  });
-
   return timestampsByBlock;
 };
 

@@ -1,3 +1,4 @@
+import { BullModule } from '@nestjs/bullmq';
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
 import IORedis, { type Redis } from 'ioredis';
 
@@ -19,10 +20,24 @@ const redisProvider = {
   providers: [redisProvider],
   exports: [redisProvider],
 })
-export class RedisModule implements OnApplicationShutdown {
+class RedisConnectionModule implements OnApplicationShutdown {
   constructor(@Inject(REDIS_CONNECTION) private readonly redis: Redis) {}
 
   async onApplicationShutdown(): Promise<void> {
     await this.redis.quit().catch(() => {});
   }
 }
+
+@Global()
+@Module({
+  imports: [
+    RedisConnectionModule,
+    BullModule.forRootAsync({
+      imports: [RedisConnectionModule],
+      inject: [REDIS_CONNECTION],
+      useFactory: (connection: Redis) => ({ connection }),
+    }),
+  ],
+  exports: [RedisConnectionModule, BullModule],
+})
+export class RedisModule {}

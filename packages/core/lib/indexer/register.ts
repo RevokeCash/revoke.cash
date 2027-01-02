@@ -1,7 +1,7 @@
 import { ORDERED_CHAINS } from '@revoke.cash/core/chains';
 import type { DatabaseWriter } from '@revoke.cash/core/db/client';
-import { indexerEventsState } from '@revoke.cash/core/db/schema/indexer';
-import { and, eq, inArray, isNull, notInArray } from 'drizzle-orm';
+import { indexerAllowanceState, indexerEventsState } from '@revoke.cash/core/db/schema/indexer';
+import { and, eq, inArray, isNotNull, isNull, notInArray, sql } from 'drizzle-orm';
 import type { Address } from 'viem';
 
 export const registerAddressForIndexing = async (writer: DatabaseWriter, address: Address): Promise<void> => {
@@ -17,10 +17,24 @@ export const scheduleEventsReindex = async (
 ): Promise<void> => {
   if (addresses.length === 0 || chainIds.length === 0) return;
 
-  await writer
-    .update(indexerEventsState)
-    .set({ nextRunAt: runAt })
-    .where(and(inArray(indexerEventsState.address, addresses), inArray(indexerEventsState.chainId, chainIds)));
+  await Promise.all([
+    writer
+      .update(indexerEventsState)
+      .set({ nextRunAt: runAt })
+      .where(and(inArray(indexerEventsState.address, addresses), inArray(indexerEventsState.chainId, chainIds))),
+    // Also nudge allowance_state.computed_at so auto-revoke re-evaluates after rules/permission/exploit changes
+    // even if the follow-up events scan finds zero new logs and advances computed_to_block inline.
+    writer
+      .update(indexerAllowanceState)
+      .set({ computedAt: sql`GREATEST(${indexerAllowanceState.computedAt}, ${runAt}::timestamptz)` })
+      .where(
+        and(
+          inArray(indexerAllowanceState.address, addresses),
+          inArray(indexerAllowanceState.chainId, chainIds),
+          isNotNull(indexerAllowanceState.computedAt),
+        ),
+      ),
+  ]);
 };
 
 // Pauses all chains the address is registered on. An admin reset of the address runs the checks again, so an address

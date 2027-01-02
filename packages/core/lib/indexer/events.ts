@@ -7,10 +7,11 @@ import {
   isBackendSupportedChain,
 } from '@revoke.cash/core/chains';
 import { ChainId } from '@revoke.cash/core/chains/ids';
+import { ADDRESS_ZERO } from '@revoke.cash/core/constants';
 import { type DatabaseTransaction, type DatabaseWriter, getDb, getTransactionalDb } from '@revoke.cash/core/db/client';
 import { indexerApprovalEventsState, indexerEvents, indexerEventsState } from '@revoke.cash/core/db/schema/indexer';
 import { acquireAdvisoryLock, excluded } from '@revoke.cash/core/db/utils';
-import { ERC721_TRANSFER_TOPIC, type Filter, type Log } from '@revoke.cash/core/events';
+import { ERC721_TRANSFER_TOPIC, type Filter, isApprovalTokenEvent, type Log, parseLog } from '@revoke.cash/core/events';
 import { EventDataSourceOutOfSyncError } from '@revoke.cash/core/events/errors';
 import {
   DivideAndConquerLogsProvider,
@@ -23,6 +24,8 @@ import {
 } from '@revoke.cash/core/events/providers';
 import { addressToTopic, getFilterTopic0s } from '@revoke.cash/core/events/utils';
 import { disableIndexingForAddress } from '@revoke.cash/core/indexer/register';
+import { seedObservedSpenderChecks } from '@revoke.cash/core/indexer/spender-metadata';
+import { seedObservedTokenMetadata } from '@revoke.cash/core/indexer/token-metadata';
 import { throwIfNotErc20, throwIfNotErc721 } from '@revoke.cash/core/tokens';
 import { HOUR, MINUTE, SECOND } from '@revoke.cash/core/utils/time';
 import { getAccountType } from '@revoke.cash/core/wallet';
@@ -39,6 +42,7 @@ import {
   parseErrorMessage,
 } from '../utils/errors';
 import { mapAsync, withTimeout } from '../utils/promises';
+import { advanceCaughtUpAllowanceCursor } from './allowances';
 import { TooMuchActivityError } from './errors';
 
 // The busiest subscriber wallet had 82,347 transactions on one chain on 2026-10-02, while the Relay solver that a bug once
@@ -84,6 +88,9 @@ export interface IndexEventsResult {
   logsFetched: number;
   logsWritten: number;
   logsReorgedMarked: number;
+  allowancesCursorAdvanced: boolean;
+  observedTokens: Address[];
+  observedSpenders: Address[];
   nonceZeroSkipped: boolean;
   isCapped: boolean;
   isDisabled: boolean;
@@ -98,6 +105,9 @@ const buildIndexEventsResult = (overrides: Partial<IndexEventsResult> = {}): Ind
   logsFetched: 0,
   logsWritten: 0,
   logsReorgedMarked: 0,
+  allowancesCursorAdvanced: false,
+  observedTokens: [],
+  observedSpenders: [],
   nonceZeroSkipped: false,
   isCapped: false,
   isDisabled: false,
@@ -173,7 +183,7 @@ export const indexEvents = async (address: Address, chainId: DocumentedChainId):
     const isNarrow = currentToBlock - fromBlock <= NARROW_RANGE_THRESHOLD;
     const logsProvider = getScanLogsProvider(chainId, isNarrow);
     const filter = buildTokenEventsFilter(address, fromBlock, currentToBlock);
-    const fetchedFilterEvents = await fetchFilterEvents(chainId, logsProvider, filter);
+    const fetchedFilterEvents = await fetchFilterEvents(chainId, address, logsProvider, filter);
     const latestEventAt = await resolveLatestEventAt(publicClient, fetchedFilterEvents);
 
     const committedFilterEvents = await getTransactionalDb().transaction(async (trx) => {
@@ -200,7 +210,16 @@ export const indexEvents = async (address: Address, chainId: DocumentedChainId):
         committedFilterEvents: committed,
         latestEventAt,
       });
-      return committed;
+
+      // When a scan writes and reorgs zero logs and allowances are already caught up to the previous cursor,
+      // advance computed_to_block inline without bumping computed_at so empty scans skip AllowancesWorker and
+      // avoid waking AutoRevokeEvaluatorWorker every hour.
+      const allowancesCursorAdvanced =
+        committed.logsWritten === 0 && committed.logsReorgedMarked === 0 && !isNullish(currentState?.lastToBlock)
+          ? await advanceCaughtUpAllowanceCursor(trx, address, chainId, currentState.lastToBlock, currentToBlock)
+          : false;
+
+      return { ...committed, allowancesCursorAdvanced };
     });
 
     return buildIndexEventsResult({
@@ -210,6 +229,9 @@ export const indexEvents = async (address: Address, chainId: DocumentedChainId):
       logsFetched: fetchedFilterEvents.logsFetched,
       logsWritten: committedFilterEvents?.logsWritten ?? 0,
       logsReorgedMarked: committedFilterEvents?.logsReorgedMarked ?? 0,
+      allowancesCursorAdvanced: committedFilterEvents?.allowancesCursorAdvanced ?? false,
+      observedTokens: committedFilterEvents ? fetchedFilterEvents.observedTokens : [],
+      observedSpenders: committedFilterEvents ? fetchedFilterEvents.observedSpenders : [],
       isCapped: isCapped || rangeReductions > 0,
       rangeReductions,
       durationMs: Date.now() - start,
@@ -257,7 +279,7 @@ export const indexApprovalEvents = async (
 
   const fromBlock = isNullish(approvalsCursor) ? 0 : Math.max(0, approvalsCursor - REORG_DEPTH + 1);
   const filter = buildTokenEventsFilter(address, fromBlock, toBlock, { includeTransferFromEvents: false });
-  const fetchedFilterEvents = await fetchFilterEvents(chainId, logsProvider, filter);
+  const fetchedFilterEvents = await fetchFilterEvents(chainId, address, logsProvider, filter);
 
   if (fetchedFilterEvents.logsFetched > MAX_ON_DEMAND_LOGS) {
     throw new TooMuchActivityError(chainId, MAX_ON_DEMAND_LOGS);
@@ -656,10 +678,13 @@ interface FetchedFilterEvents {
   logsFetched: number;
   latestLog: Log | null;
   rows: EventsCacheRow[];
+  observedTokens: Address[];
+  observedSpenders: Address[];
 }
 
 const fetchFilterEvents = async (
   chainId: number,
+  address: Address,
   logsProvider: LogsProvider,
   filter: Filter,
 ): Promise<FetchedFilterEvents> => {
@@ -668,23 +693,52 @@ const fetchFilterEvents = async (
   // Drop zero-value ERC20 Transfers, since this is spam and carries no information.
   const meaningfulLogs = fetchedLogs.filter(isMeaningfulLog);
   const rows = meaningfulLogs.map((log) => toEventsCacheRow(chainId, log));
+  const { observedTokens, observedSpenders } = extractObservedMetadataTargets(chainId, address, meaningfulLogs);
 
   return {
     filter,
     logsFetched: fetchedLogs.length,
     latestLog: latestLogByBlock(meaningfulLogs),
     rows,
+    observedTokens,
+    observedSpenders,
   };
+};
+
+const extractObservedMetadataTargets = (
+  chainId: number,
+  ownerAddress: Address,
+  logs: readonly Log[],
+): { observedTokens: Address[]; observedSpenders: Address[] } => {
+  const approvalEvents = logs
+    .filter((log) => log.topics[0] !== ERC721_TRANSFER_TOPIC)
+    .map((log) => parseLog(log, chainId, ownerAddress))
+    .filter((event) => !isNullish(event) && isApprovalTokenEvent(event));
+
+  const observedTokens = deduplicateArray(approvalEvents.map((event) => event.token));
+  const nonZeroSpenders = approvalEvents
+    .map((event) => event.payload.spender)
+    .filter((spender) => !isNullish(spender) && spender !== ADDRESS_ZERO);
+  const observedSpenders = deduplicateArray(nonZeroSpenders);
+
+  return { observedTokens, observedSpenders };
 };
 
 const commitFetchedFilterEvents = async (
   trx: DatabaseTransaction,
-  chainId: number,
+  chainId: DocumentedChainId,
   fetchedFilterEvents: FetchedFilterEvents,
   addressTopic: Hex,
 ): Promise<CommittedFilterEvents> => {
   const logsReorgedMarked = await markFilterEventsAsReorged(trx, chainId, fetchedFilterEvents.filter, addressTopic);
   const logsWritten = await insertEventRowsChunked(trx, fetchedFilterEvents.rows);
+
+  // Seed unenriched skeleton rows inside the same transaction so the hourly metadata schedulers can query
+  // indexer.token_metadata and indexer.spender_checks directly without scanning indexer.events.
+  await Promise.all([
+    seedObservedTokenMetadata(trx, chainId, fetchedFilterEvents.observedTokens),
+    seedObservedSpenderChecks(trx, chainId, fetchedFilterEvents.observedSpenders),
+  ]);
 
   return {
     logsFetched: fetchedFilterEvents.logsFetched,

@@ -13,7 +13,8 @@ import { DAY, HOUR } from '@revoke.cash/core/utils/time';
 import type { Queue } from 'bullmq';
 
 const TICK_INTERVAL_MS = 1 * HOUR;
-const STALE_AFTER_MS = 1 * DAY;
+const STALE_AFTER_MS = 30 * DAY;
+const FAILED_STALE_AFTER_MS = 1 * DAY;
 
 @Injectable()
 export class TokenMetadataSchedulerService {
@@ -24,10 +25,11 @@ export class TokenMetadataSchedulerService {
   @Interval(TICK_INTERVAL_MS)
   async tick(): Promise<void> {
     const staleBefore = new Date(Date.now() - STALE_AFTER_MS);
+    const failedStaleBefore = new Date(Date.now() - FAILED_STALE_AFTER_MS);
 
     const results = await mapAsyncSequential(ORDERED_CHAINS, async (chainId) => {
       try {
-        return await enqueueUnenrichedTokens(this.queue, { chainId, staleBefore }, 'scheduler');
+        return await enqueueUnenrichedTokens(this.queue, { chainId, staleBefore, failedStaleBefore }, 'scheduler');
       } catch (error) {
         this.logger.warn({
           event: 'token_metadata_enqueue_failed',

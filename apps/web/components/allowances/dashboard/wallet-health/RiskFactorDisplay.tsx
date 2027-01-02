@@ -27,6 +27,10 @@ const SOURCES: Record<string, DataSourceLink> = {
     name: 'Blockscout',
     url: 'https://www.blockscout.com/',
   },
+  chainpatrol: {
+    name: 'ChainPatrol',
+    url: 'https://chainpatrol.com/',
+  },
   nefture: {
     name: 'Nefture',
     url: 'https://nefture.com/',

@@ -31,6 +31,8 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { Address } from 'viem';
 import { type CachedAllowanceRow, getCachedAllowances, serializeAllowanceFromRow } from './allowances';
 import {
+  type AllowanceState,
+  type EventsState,
   failFastIfAddressHasTooMuchActivity,
   failFastIfAddressIsSmartContract,
   failFastIfAddressIsTokenContract,
@@ -55,30 +57,25 @@ import {
 
 export const getCachedAddressData = async (address: Address, chainId: DocumentedChainId): Promise<AddressData> => {
   const { eventsState, allowanceState } = await getIndexerReadStates(address, chainId);
+  assertAddressReadStates(eventsState, allowanceState, chainId);
 
-  failFastIfAddressHasTooMuchActivity(eventsState, chainId);
-  failFastIfAddressHasTooMuchActivity(allowanceState, chainId);
-  failFastIfAddressIsTokenContract(eventsState, chainId);
-  failFastIfAddressIsSmartContract(eventsState, chainId);
+  const computedToBlock = allowanceState?.computedToBlock ?? 0;
 
-  failFastIfIndexingIsFailing(eventsState, chainId);
-  failFastIfIndexingIsFailing(allowanceState, chainId);
+  const [{ rows: allowanceRows }, approvals, approvedTransfers] = await Promise.all([
+    getCachedAllowances(address, chainId),
+    fetchApprovalEventsFromCache(address, chainId, computedToBlock),
+    fetchApprovedTransferEvents(address, chainId),
+  ]);
 
-  failFastIfEventsStateHasNoProgress(eventsState);
-  failFastIfEventsStateIsBehind(eventsState);
-  failFastIfAllowanceStateIsBehind(eventsState, allowanceState);
-
-  const allowances = await loadEnrichedAddressAllowances(address, chainId);
-  const { events, pendingTransferClassifications } = await loadEnrichedHistoryEvents(
-    address,
-    chainId,
-    allowanceState?.computedToBlock ?? 0,
-  );
+  const parsedEvents = [...cleanApprovalEvents(approvals), ...approvedTransfers.events];
+  const { allowances, events } = await enrichAllowancesAndEvents(chainId, allowanceRows, parsedEvents);
 
   const state = {
     checkedAt: eventsState?.lastScanAt?.toISOString() ?? null,
     computedToBlock: allowanceState?.computedToBlock ?? null,
-    ...(isApprovedTransfersSupportedChain(chainId) ? { pendingTransferClassifications } : {}),
+    ...(isApprovedTransfersSupportedChain(chainId)
+      ? { pendingTransferClassifications: approvedTransfers.pendingTransferClassifications }
+      : {}),
   };
 
   return { state, allowances, events };
@@ -93,7 +90,7 @@ export const getAddressDataFromApprovalEvents = async (
 ): Promise<AddressData> => {
   const approvalEvents = cleanApprovalEvents(await fetchApprovalEventsFromCache(address, chainId, toBlock));
   // Spender data is left out, because the dashboard looks it up itself for events and allowances without it
-  const events = await enrichHistoryEvents(chainId, approvalEvents, { includeSpenders: false });
+  const { events } = await enrichAllowancesAndEvents(chainId, [], approvalEvents, { includeSpenders: false });
 
   const publicClient = createViemPublicClientForChain(chainId);
   const allowances = await getAllowancesFromEvents(address, events, publicClient, chainId, {
@@ -110,73 +107,72 @@ export const loadEnrichedAddressAllowances = async (
   chainId: DocumentedChainId,
 ): Promise<TokenAllowanceData[]> => {
   const { rows } = await getCachedAllowances(address, chainId);
-
-  const [tokenMetadataByAddress, spenderMetadataByAddress] = await Promise.all([
-    getCompleteTokenMetadata(chainId, deduplicateArray(rows.map((row) => row.tokenAddress))),
-    getCompleteSpenderMetadata(chainId, deduplicateArray(rows.map((row) => row.spenderAddress))),
-  ]);
-
-  return serializeAllowances(rows, tokenMetadataByAddress, spenderMetadataByAddress);
+  const { allowances } = await enrichAllowancesAndEvents(chainId, rows, []);
+  return allowances;
 };
 
-const serializeAllowances = (
-  rows: CachedAllowanceRow[],
-  metadataByToken: TokenMetadataByAddress,
-  spenderMetadataByAddress: SpenderMetadataByAddress,
-): TokenAllowanceData[] => {
-  return rows
-    .map((row) => {
-      const tokenMetadata = metadataByToken.get(row.tokenAddress);
-      if (!isCachedAllowanceActive(row) || !isUsableTokenMetadata(tokenMetadata)) return null;
-      return serializeAllowanceFromRow(row, tokenMetadata, spenderMetadataByAddress.get(row.spenderAddress));
-    })
-    .filter((allowance) => !isNullish(allowance));
-};
-
-interface HistoryEvents<T extends TokenEvent> {
-  events: T[];
-  pendingTransferClassifications: number;
-}
-
-const loadEnrichedHistoryEvents = async (
-  address: Address,
+const assertAddressReadStates = (
+  eventsState: EventsState | undefined,
+  allowanceState: AllowanceState | undefined,
   chainId: DocumentedChainId,
-  toBlock: number,
-): Promise<HistoryEvents<EnrichedTokenEvent>> => {
-  const [approvals, approvedTransfers] = await Promise.all([
-    fetchApprovalEventsFromCache(address, chainId, toBlock),
-    fetchApprovedTransferEvents(address, chainId),
-  ]);
+): void => {
+  failFastIfAddressHasTooMuchActivity(eventsState, chainId);
+  failFastIfAddressHasTooMuchActivity(allowanceState, chainId);
+  failFastIfAddressIsTokenContract(eventsState, chainId);
+  failFastIfAddressIsSmartContract(eventsState, chainId);
 
-  const parsedEvents = [...cleanApprovalEvents(approvals), ...approvedTransfers.events];
-  const events = await enrichHistoryEvents(chainId, parsedEvents, { includeSpenders: true });
+  failFastIfIndexingIsFailing(eventsState, chainId);
+  failFastIfIndexingIsFailing(allowanceState, chainId);
 
-  return {
-    events,
-    pendingTransferClassifications: approvedTransfers.pendingTransferClassifications,
-  };
+  failFastIfEventsStateHasNoProgress(eventsState);
+  failFastIfEventsStateIsBehind(eventsState);
+  failFastIfAllowanceStateIsBehind(eventsState, allowanceState);
 };
 
-const enrichHistoryEvents = async (
+const enrichAllowancesAndEvents = async (
   chainId: DocumentedChainId,
+  allowanceRows: CachedAllowanceRow[],
   events: TokenEvent[],
-  options: { includeSpenders: boolean },
-): Promise<EnrichedTokenEvent[]> => {
-  const uniqueTokens = deduplicateArray(events.map((event) => event.token));
-  const metadataByToken = await getCompleteTokenMetadata(chainId, uniqueTokens);
-  const usableEvents = events.filter((event) => isUsableTokenMetadata(metadataByToken.get(event.token)));
+  options: { includeSpenders?: boolean } = {},
+): Promise<{ allowances: TokenAllowanceData[]; events: EnrichedTokenEvent[] }> => {
+  const includeSpenders = options.includeSpenders ?? true;
+  const activeAllowances = allowanceRows.filter((row) => isCachedAllowanceActive(row));
+
+  const uniqueTokens = deduplicateArray([
+    ...activeAllowances.map((row) => row.tokenAddress),
+    ...events.map((event) => event.token),
+  ]);
+  const tokenMetadataByAddress = await getCompleteTokenMetadata(chainId, uniqueTokens);
+
+  const usableAllowances = activeAllowances.filter((row) =>
+    isUsableTokenMetadata(tokenMetadataByAddress.get(row.tokenAddress)),
+  );
+  const usableEvents = events.filter((event) => isUsableTokenMetadata(tokenMetadataByAddress.get(event.token)));
+
+  const uniqueSpenders = includeSpenders
+    ? deduplicateArray([
+        ...usableAllowances.map((row) => row.spenderAddress),
+        ...usableEvents.map(getHistoryEventSpenderAddress).filter((spender) => !isNullish(spender)),
+      ])
+    : [];
 
   const [timestampedEvents, spenderMetadataByAddress] = await Promise.all([
     attachMissingEventTimestamps(chainId, usableEvents),
-    options.includeSpenders
-      ? getCompleteSpenderMetadata(
-          chainId,
-          deduplicateArray(usableEvents.map(getHistoryEventSpenderAddress).filter((spender) => !isNullish(spender))),
-        )
-      : new Map(),
+    includeSpenders ? getCompleteSpenderMetadata(chainId, uniqueSpenders) : new Map(),
   ]);
 
-  return serializeHistoryRelevantEvents(timestampedEvents, metadataByToken, spenderMetadataByAddress);
+  const allowances = usableAllowances
+    .map((row) => {
+      const tokenMetadata = tokenMetadataByAddress.get(row.tokenAddress);
+      if (!isUsableTokenMetadata(tokenMetadata)) return null;
+      return serializeAllowanceFromRow(row, tokenMetadata, spenderMetadataByAddress.get(row.spenderAddress));
+    })
+    .filter((allowance) => !isNullish(allowance));
+
+  return {
+    allowances,
+    events: serializeHistoryEvents(timestampedEvents, tokenMetadataByAddress, spenderMetadataByAddress),
+  };
 };
 
 // Pull approval events for this user from the events cache up to `toBlock`. Missing timestamps are resolved later,
@@ -196,7 +192,7 @@ const fetchApprovalEventsFromCache = async (
 const fetchApprovedTransferEvents = async (
   address: Address,
   chainId: DocumentedChainId,
-): Promise<HistoryEvents<TransferTokenEvent>> => {
+): Promise<{ events: TransferTokenEvent[]; pendingTransferClassifications: number }> => {
   if (!isApprovedTransfersSupportedChain(chainId)) return { events: [], pendingTransferClassifications: 0 };
 
   const db = getDb();
@@ -227,20 +223,13 @@ const fetchApprovedTransferEvents = async (
       .where(and(outboundTransferConditions, isNull(indexerEvents.classifiedAt))),
   ]);
 
-  const detailsByEventKey = new Map(
-    rows.map(({ event, details }) => [`${event.transactionHash}-${event.logIndex}`, details]),
-  );
-
-  const rawLogs = rows.map(({ event }) => formatDatabaseLog(event));
-
-  const events = rawLogs
-    .map((log) => {
-      const event = parseLog(log, chainId, address);
-      if (isNullish(event) || !isTransferTokenEvent(event)) return null;
-      const details = detailsByEventKey.get(`${log.transactionHash}-${log.logIndex}`);
-      event.payload.spender = details?.spenderAddress ?? undefined;
-      event.payload.permit2Address = details?.permit2Address ?? undefined;
-      return event;
+  const events = rows
+    .map(({ event: rawEvent, details }) => {
+      const parsed = parseLog(formatDatabaseLog(rawEvent), chainId, address);
+      if (isNullish(parsed) || !isTransferTokenEvent(parsed)) return null;
+      parsed.payload.spender = details.spenderAddress ?? undefined;
+      parsed.payload.permit2Address = details.permit2Address ?? undefined;
+      return parsed;
     })
     .filter((event) => !isNullish(event));
 
@@ -269,7 +258,7 @@ const cleanApprovalEvents = (events: TokenEvent[]): ApprovalTokenEvent[] => {
   return removeLoneRevokeEvents(processErc721ApprovalEvents(events.filter(isApprovalTokenEvent)));
 };
 
-const serializeHistoryRelevantEvents = (
+const serializeHistoryEvents = (
   events: TokenEvent[],
   metadataByToken: TokenMetadataByAddress,
   spenderMetadataByAddress: SpenderMetadataByAddress,
@@ -287,13 +276,14 @@ const serializeHistoryEvent = (
   event: TokenEvent,
   metadata: MergedTokenMetadata,
   spenderMetadata?: MergedSpenderMetadata,
-): EnrichedTokenEvent =>
-  ({
+): EnrichedTokenEvent => {
+  return {
     ...event,
     payload: { ...event.payload, spenderData: serializeSpenderMetadata(spenderMetadata) },
     time: { ...event.time, timestamp: event.time.timestamp! },
     metadata: serializeTokenMetadata(metadata),
-  }) as EnrichedTokenEvent;
+  } as EnrichedTokenEvent;
+};
 
 export const isCachedAllowanceActive = (
   row: Pick<CachedAllowanceRow, 'allowanceType' | 'expiration'>,

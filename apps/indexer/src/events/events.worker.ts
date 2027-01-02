@@ -133,28 +133,30 @@ export class EventsWorker extends WorkerHost {
       }
     }
 
-    await this.allowancesQueue
-      .add(
-        'recompute',
-        { address, chainId, eventsScanId },
-        { jobId: allowanceRecomputeJobId(chainId, address, result.toBlock) },
-      )
-      .catch((error) => {
-        this.logger.warn({
-          event: 'allowance_recompute_enqueue_failed',
-          outcome: 'failed',
-          eventsScanId,
-          chainId,
-          address,
-          error: parseErrorMessage(error),
+    if (!result.allowancesCursorAdvanced) {
+      await this.allowancesQueue
+        .add(
+          'recompute',
+          { address, chainId, eventsScanId },
+          { jobId: allowanceRecomputeJobId(chainId, address, result.toBlock) },
+        )
+        .catch((error) => {
+          this.logger.warn({
+            event: 'allowance_recompute_enqueue_failed',
+            outcome: 'failed',
+            eventsScanId,
+            chainId,
+            address,
+            error: parseErrorMessage(error),
+          });
         });
-      });
+    }
 
     if (result.logsWritten === 0) return;
 
     const enqueued = await enqueueUnenrichedTokens(
       this.tokenMetadataQueue,
-      { chainId, fromBlock: result.fromBlock, toBlock: result.toBlock, limit: null },
+      { chainId, tokenAddresses: result.observedTokens, limit: null },
       'events',
     ).catch((error) => {
       this.logger.warn({
@@ -180,7 +182,7 @@ export class EventsWorker extends WorkerHost {
 
     const spenderMetadataEnqueued = await enqueueUnenrichedSpenders(
       this.spenderMetadataQueue,
-      { address, chainId, fromBlock: result.fromBlock, toBlock: result.toBlock, limit: null },
+      { chainId, spenderAddresses: result.observedSpenders, limit: null },
       'events',
     ).catch((error) => {
       this.logger.warn({

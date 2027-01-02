@@ -14,6 +14,10 @@
 # Web-specific (not covered by the patterns above)
 apps/web/cypress
 apps/web/test
+apps/web/public
+apps/web/content
+apps/video/public
+apps/video/src
 
 # Local env / secrets
 .env
